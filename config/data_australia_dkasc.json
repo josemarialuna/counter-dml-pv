@@ -1,0 +1,105 @@
+{
+  "analysis": {
+    "timezone": "Australia/Darwin",
+    "resample_frequency": "5min",
+    "paper_year_start": 2011,
+    "paper_year_end": 2021,
+    "daily_coverage_threshold": 0.8,
+    "min_days_per_year": 300,
+    "counterfactual_eval_mode": "all_other_years",
+    "counterfactual_selected_training_years": [
+      2012,
+      2015,
+      2018,
+      2021
+    ],
+    "rdtools_cases": [
+      {
+        "name": "poa55",
+        "min_poa_year_coverage": 0.55,
+        "min_power_year_coverage": 0.9
+      },
+      {
+        "name": "poa90",
+        "min_poa_year_coverage": 0.9,
+        "min_power_year_coverage": 0.9
+      }
+    ],
+    "rdtools_default_gamma_pdc": -0.0045,
+    "rdtools_default_temperature_model": "open_rack_glass_polymer"
+  },
+  "datasets": [
+    {
+      "id": "61-Site_DKA-M15_A-Phase",
+      "display_name": "DKA-M15 A Phase",
+      "path": "data_australia/dkasc_other/61-Site_DKA-M15_A-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "68-Site_DKA-M8_C-Phase",
+      "display_name": "DKA-M8 C Phase",
+      "path": "data_australia/dkasc/68-Site_DKA-M8_C-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "69-Site_DKA-M4_B-Phase",
+      "display_name": "DKA-M4 B Phase",
+      "path": "data_australia/dkasc_other/69-Site_DKA-M4_B-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "70-Site_DKA-M5_A-Phase",
+      "display_name": "DKA-M5 A Phase",
+      "path": "data_australia/dkasc/70-Site_DKA-M5_A-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "78-Site_DKA-M11_3-Phase",
+      "display_name": "DKA-M11 3 Phase",
+      "path": "data_australia/dkasc_other/78-Site_DKA-M11_3-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "79-Site_DKA-M6_A-Phase",
+      "display_name": "DKA-M6 A Phase",
+      "path": "data_australia/dkasc_other/79-Site_DKA-M6_A-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "86-Site_DKA-M2_B-Phase",
+      "display_name": "DKA-M2 B Phase",
+      "path": "data_australia/dkasc_other/86-Site_DKA-M2_B-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "89-Site_DKA-M3_B-Phase",
+      "display_name": "DKA-M3 B Phase",
+      "path": "data_australia/dkasc_other/89-Site_DKA-M3_B-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    },
+    {
+      "id": "91-Site_DKA-M9_B-Phase",
+      "display_name": "DKA-M9 B Phase",
+      "path": "data_australia/dkasc_other/91-Site_DKA-M9_B-Phase.csv",
+      "power_dc_rated_kw": null,
+      "gamma_pdc": null,
+      "temperature_model": null
+    }
+  ]
+}

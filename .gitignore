@@ -1,0 +1,10 @@
+/.venv/
+/data_australia/**/*.csv
+/outputs/
+/archivo/
+/forecasting-solution/
+/revision_igpl/referencias/
+/revision_igpl/resultados/
+__pycache__/
+*.pyc
+~$*.docx

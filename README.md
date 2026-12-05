@@ -9,7 +9,7 @@ Abre el [plan de trabajo del revisor 2](revision_igpl/revisores/PLAN_REVISOR_2.d
 | Evidencia para la revisión | `revision_igpl/resultados/` · `revision_igpl/referencias/` |
 | Análisis de IGPL | [Código recuperado de DML](double_ml/double_ML.py) · [Tablas y documentación de referencia](double_ml/) |
 | Comparación adicional con RdTools | [Configuraciones](config/) · [Scripts](scripts/) · [Implementación](src/soco2025_rdatools/pipeline.py) · resultados históricos en `outputs/` |
-| Material histórico | Artículo SOCO 2025, paquete de RdTools, figuras RF300 y 7z original en `archivo/` · repositorio histórico en `forecasting-solution/` |
+| Material histórico | Artículo SOCO 2025, paquete de RdTools, figuras RF300 y script original de DML en `archivo/` · repositorio histórico en `forecasting-solution/` |
 
 Guarda las nuevas tablas y figuras en `revision_igpl/resultados/` y los borradores del manuscrito y de la carta en [manuscrito](revision_igpl/manuscrito/) y [revisores](revision_igpl/revisores/), respectivamente. Queda por incorporar los fuentes LaTeX/BibTeX de la versión enviada y los dictámenes originales si están disponibles.
 
@@ -17,7 +17,7 @@ Guarda las nuevas tablas y figuras en `revision_igpl/resultados/` y los borrador
 
 Git guarda el código, la configuración, las tablas de referencia de DML y los documentos de trabajo de la revisión. Los datos crudos, las salidas generadas, la bibliografía y el material histórico se gestionan como archivos locales. El repositorio histórico de SOCO 2025 tiene su propio historial en `forecasting-solution/`.
 
-Para ejecutar los análisis en otra máquina, recupera los 21 CSV del archivo original `SOCO 2026 - Double ML.7z` y coloca sus carpetas `dkasc/`, `dkasc_other/` y `yulara/` dentro de `data_australia/`. Para consultar las corridas históricas o regenerar su paquete de transferencia, recupera también `outputs/` de la copia de trabajo. El informe de trazabilidad enlaza a estos materiales locales.
+Para ejecutar los análisis en otra máquina, copia las carpetas `dkasc/`, `dkasc_other/` y `yulara/` desde `data_australia/` de la copia de trabajo. Para consultar las corridas históricas o regenerar su paquete de transferencia, copia también `outputs/`. El informe de trazabilidad enlaza a estos materiales locales.
 
 ## Datos compartidos
 

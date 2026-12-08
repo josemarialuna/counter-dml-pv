@@ -1,0 +1,22 @@
+system,file_name,data_subdir,dataset_group,technology,mounting,capacity_kw
+DS1,70-Site_DKA-M5_A-Phase.csv,dkasc,DKASC,BP Solar Poly-Si,Tejado,4.95
+DS2,84-Site_DKA-M5_B-Phase.csv,dkasc,DKASC,BP Solar Mono-Si,Suelo,5.1
+DS3,106-Site_DKA-M5_C-Phase.csv,dkasc,DKASC,BP Solar Poly-Si,Suelo,4.95
+DS4,68-Site_DKA-M8_C-Phase.csv,dkasc,DKASC,Sungrid Poly-Si,Suelo,5.04
+DS5,61-Site_DKA-M15_A-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS6,69-Site_DKA-M4_B-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS7,78-Site_DKA-M11_3-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS8,79-Site_DKA-M6_A-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS9,86-Site_DKA-M2_B-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS10,87-Site_DKA-M9_A+C-Phases.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS11,89-Site_DKA-M3_B-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS12,91-Site_DKA-M9_B-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS13,93-Site_DKA-M4_A-Phase.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS14,97-Site_DKA-M10_B+C-Phases.csv,dkasc_other,DKASC Other,N/A,N/A,0.0
+DS15,10-Site_SS-PV1-DB-SS-1A.csv,yulara,Yulara,N/A,N/A,0.0
+DS16,11-Site_LD-PV1-DB-LD-1A.csv,yulara,Yulara,N/A,N/A,0.0
+DS17,5-Site_DG-PV1-DB-DG-M1A.csv,yulara,Yulara,N/A,N/A,0.0
+DS18,6-Site_SD-PV2-DB-SD-3A.csv,yulara,Yulara,N/A,N/A,0.0
+DS19,7-Site_SD-PV2-DB-SD-1A.csv,yulara,Yulara,N/A,N/A,0.0
+DS20,8-Site_CA-PV1-DB-CA-1A.csv,yulara,Yulara,N/A,N/A,0.0
+DS21,9-Site_SD-PV2-DB-SD-2A.csv,yulara,Yulara,N/A,N/A,0.0

@@ -1,0 +1,17 @@
+/.venv/
+/data_australia/**/*.csv
+/outputs/
+/archivo/
+/forecasting-solution/
+/SOCO.zip
+
+# Keep only the submitted manuscript in the shared revision directory.
+/revision_igpl/*
+!/revision_igpl/manuscrito/
+/revision_igpl/manuscrito/*
+!/revision_igpl/manuscrito/SOCO_Special_Issue___Logic_Journal_of_the_IGPL.pdf
+/scripts/revisar_comparacion_interanual.py
+
+__pycache__/
+*.pyc
+~$*.docx

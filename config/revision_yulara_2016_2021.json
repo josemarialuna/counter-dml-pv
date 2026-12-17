@@ -1,0 +1,89 @@
+{
+  "analysis": {
+    "timezone": "Australia/Darwin",
+    "resample_frequency": "5min",
+    "paper_year_start": 2016,
+    "paper_year_end": 2021,
+    "daily_coverage_threshold": 0.8,
+    "min_days_per_year": 300,
+    "counterfactual_eval_mode": "all_other_years",
+    "counterfactual_selected_training_years": [
+      2017,
+      2018,
+      2019,
+      2021
+    ],
+    "rdtools_cases": [
+      {
+        "name": "poa55",
+        "min_poa_year_coverage": 0.55,
+        "min_power_year_coverage": 0.9
+      },
+      {
+        "name": "poa90",
+        "min_poa_year_coverage": 0.9,
+        "min_power_year_coverage": 0.9
+      }
+    ],
+    "rdtools_default_gamma_pdc": -0.0045,
+    "rdtools_default_temperature_model": "open_rack_glass_polymer"
+  },
+  "datasets": [
+    {
+      "id": "10-Site_SS-PV1-DB-SS-1A",
+      "display_name": "Service Station",
+      "path": "data_australia/yulara/10-Site_SS-PV1-DB-SS-1A.csv",
+      "power_dc_rated_kw": 226.8,
+      "gamma_pdc": null,
+      "temperature_model": "open_rack_glass_polymer"
+    },
+    {
+      "id": "11-Site_LD-PV1-DB-LD-1A",
+      "display_name": "Laundry",
+      "path": "data_australia/yulara/11-Site_LD-PV1-DB-LD-1A.csv",
+      "power_dc_rated_kw": 327.6,
+      "gamma_pdc": null,
+      "temperature_model": "open_rack_glass_polymer"
+    },
+    {
+      "id": "5-Site_DG-PV1-DB-DG-M1A",
+      "display_name": "Desert Gardens",
+      "path": "data_australia/yulara/5-Site_DG-PV1-DB-DG-M1A.csv",
+      "power_dc_rated_kw": 1058.4,
+      "gamma_pdc": null,
+      "temperature_model": "open_rack_glass_polymer"
+    },
+    {
+      "id": "6-Site_SD-PV2-DB-SD-3A",
+      "display_name": "Sails in the Desert - 3",
+      "path": "data_australia/yulara/6-Site_SD-PV2-DB-SD-3A.csv",
+      "power_dc_rated_kw": 45.78,
+      "gamma_pdc": null,
+      "temperature_model": "close_mount_glass_polymer"
+    },
+    {
+      "id": "7-Site_SD-PV2-DB-SD-1A",
+      "display_name": "Sails in the Desert - 1",
+      "path": "data_australia/yulara/7-Site_SD-PV2-DB-SD-1A.csv",
+      "power_dc_rated_kw": 22.56,
+      "gamma_pdc": null,
+      "temperature_model": "close_mount_glass_polymer"
+    },
+    {
+      "id": "8-Site_CA-PV1-DB-CA-1A",
+      "display_name": "Connellan Airport",
+      "path": "data_australia/yulara/8-Site_CA-PV1-DB-CA-1A.csv",
+      "power_dc_rated_kw": 105.9,
+      "gamma_pdc": null,
+      "temperature_model": "close_mount_glass_polymer"
+    },
+    {
+      "id": "9-Site_SD-PV2-DB-SD-2A",
+      "display_name": "Sails in the Desert - 2",
+      "path": "data_australia/yulara/9-Site_SD-PV2-DB-SD-2A.csv",
+      "power_dc_rated_kw": 38.26,
+      "gamma_pdc": null,
+      "temperature_model": "close_mount_glass_polymer"
+    }
+  ]
+}

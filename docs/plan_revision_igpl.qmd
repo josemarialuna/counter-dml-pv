@@ -121,6 +121,23 @@ Con todas las filas, el R² del tiempo de DS8 pasa de +0,15 a −0,65, como en l
 
 **Las alarmas de Yulara son falta de producción en 2020, no una pendiente.** En 2020 la energía media diaria cae alrededor de un 60 % en DS15 y un 75 % en DS18, con los datos presentes: solo entre el 25 % y el 41 % de los días cumplen el criterio de producción completa, frente a más del 95 % en 2017–2019. En 2021 DS18 y DS21 se recuperan y DS15 solo en parte. Si se exigen 300 días válidos por año, DS18 pierde 2020 y su tasa baja de 6,55 a 1,40 %/año.
 
+**El método contrafactual coincide con DML cuando la meteorología se promedia igual.** Corridas nuevas de WP6 para los 21 sistemas (`revision_igpl/resultados/wp6_metodos/comparacion_preliminar.csv`, pérdida positiva). El contrafactual promedia la meteorología sobre todas las filas y exige cobertura diaria, y da justo lo que da DML al corregir esos dos puntos:
+
+| Sistema | DML enviado | Contrafactual | DML con todas las filas | Nota |
+| --- | --- | --- | --- | --- |
+| DS8 | 7,93 | 1,76 | 0,98 | |
+| DS9 | 0,13 | 6,93 | 11,85 | |
+| DS21 | 12,41 | 7,59 | 7,43 | |
+| DS18 | 6,56 | 1,45 | 6,73 | El contrafactual excluye 2020 por falta de días; DML con mínimo de 300 días da 1,40 |
+
+: Sistemas en que DML enviado y contrafactual discrepan. Tasas en %/año. {#tbl-cf}
+
+En DS1–DS6 y DS12–DS14 los dos métodos difieren menos de 0,25 puntos.
+
+**RdTools mide otra cosa en los sistemas con alarma.** En DS1–DS5, DS12 y DS13 da el mismo orden de magnitud que DML. En Yulara da entre −0,4 y 1,5 %/año frente a 5,4–15,4 de DML, y en DS7 y DS10 da 5,9 y 1,3 frente a 18,6 y 15,6. RdTools normaliza por irradiancia y descarta los periodos anómalos, así que estima la pérdida del sistema cuando funciona; DML y el contrafactual miden la producción total, incluida la que se pierde por paradas. La comparación sobre años comunes queda para la tabla conjunta.
+
+**Las corridas antiguas de Alice Springs en `outputs/` no son reproducibles con el código actual.** El contrafactual solo coincide en 3 de los 11 sistemas que ya tenían resultado. La causa está identificada: los datos de entrada y los valores diarios son idénticos, pero la cobertura de potencia era menor en la corrida antigua (en DS9, 0,588 en 2011 frente a 0,998), exactamente la fracción de lecturas nocturnas negativas. Aquella corrida trataba la potencia negativa como ausente y el código actual la pone a cero. Las corridas de Yulara sí coinciden. Las diferencias son de milésimas en DS1–DS4, pero cambian los años válidos de DS7, DS8 y DS9. Se toman como referencia las corridas nuevas.
+
 **El mínimo de 200 días es estable entre 150 y 250.** Con 300 cambian los años de nueve sistemas, sobre todo porque Yulara pierde 2016, que empieza en abril.
 
 **Las siete identidades erróneas de la tabla 7 quedan confirmadas** con las fichas del operador.

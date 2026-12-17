@@ -310,8 +310,11 @@ Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos 
 | Rango físico de irradiancia | −20 a 2.000 W/m²; fuera de rango pasa a ausente |
 | Rango físico de temperatura ambiente | −30 a 60 °C |
 | Rango físico de lluvia diaria | 0 a 500 mm |
-| Día con cobertura completa | Al menos el 90 % de los intervalos con irradiancia superior a 50 W/m² tienen potencia válida |
-| Intervalo en producción | Potencia superior al 1 % del percentil 99,5 con irradiancia superior a 200 W/m² |
+| Rango físico de viento y de humedad relativa | Viento 0 a 100 en la unidad del archivo; humedad 0 a 105 % |
+| Tratamiento de una lectura fuera de rango | Solo esa lectura pasa a ausente; la fila y las demás variables se conservan. La media diaria se calcula con las lecturas restantes, sin mínimo |
+| Día con cobertura completa | Están presentes al menos el 90 % de los 288 intervalos del día y al menos el 90 % de los intervalos con irradiancia superior a 50 W/m² tienen potencia válida |
+| Intervalo en producción | Potencia superior al 1 % del percentil 99,5 con irradiancia superior a 200 W/m². El percentil se calcula con las lecturas de potencia positiva de 2011–2021 |
+| Día con producción completa | Al menos el 90 % de los intervalos con irradiancia superior a 200 W/m² están en producción |
 | Retardo principal de HAC | 365 días de calendario; contrastes con 90 días y con selección automática |
 | Remuestreo por bloques | Bloques de 90 días, 999 repeticiones |
 | Franja sin entrenar junto al año reservado | 30 días a cada lado |
@@ -319,6 +322,8 @@ Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos 
 | Simulación | 200 repeticiones por escenario |
 | Fiabilidad alta | R² de energía de al menos 0,4; variación entre especificaciones de como mucho 0,5 puntos o el 25 % de la tasa; intervalo robusto que excluye el cero; recta preferida al salto de nivel |
 | Umbral de alarma | 5 %/año, con sensibilidad a 3 y 7 |
+
+Las filas de viento y humedad, el tratamiento de la lectura fuera de rango, la exigencia de intervalos presentes y el día con producción completa se añadieron el 17 de diciembre de 2026, antes de lanzar WP1 y sin haber calculado todavía ningún indicador de cobertura ni ninguna tasa filtrada.
 
 El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
 

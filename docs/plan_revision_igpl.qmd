@@ -21,7 +21,7 @@ El plan responde a las 30 observaciones con análisis nuevos, no solo con texto.
 2. **Las alarmas se descomponen en lugar de defenderse.** La versión enviada ya decía que las tasas altas son alarmas operativas y no degradación. La revisión lo demuestra: separa disponibilidad, recorte de producción y rendimiento, y lo contrasta con RdTools y con el contrafactual en los 21 sistemas.
 3. **La aportación de DML se mide.** Se compara con tres estimadores más sencillos sobre los mismos días y se valida con pérdidas simuladas de valor conocido.
 
-El material necesario está localizado salvo las predicciones diarias de DML, que hay que regenerar. Quedan seis decisiones abiertas antes de lanzar los trabajos (@sec-decisiones); la primera, dónde se ejecuta, bloquea todo lo demás.
+El material necesario está localizado salvo las predicciones diarias de DML, que hay que regenerar. El entorno de ejecución y los subagentes ya están decididos; quedan cuatro decisiones abiertas (@sec-decisiones), ninguna de las cuales impide empezar por WP0.
 
 ## Criterio de congruencia con la versión enviada {#sec-congruencia}
 
@@ -362,12 +362,17 @@ Entre oleadas la sesión principal revisa lo delegado: lee los cambios, contrast
 
 ## Decisiones abiertas {#sec-decisiones}
 
-1. **Dónde se ejecuta.** Las instrucciones del proyecto indican contenedores Docker con GPU en Linux, pero no hay ningún Dockerfile en el repositorio y el README usa un entorno de Windows. Nada del plan necesita GPU.
-2. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
-3. **Subagentes.** El reparto por niveles remite a definiciones en `.claude/agents/` que no existen todavía.
-4. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
-5. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.
-6. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas.
+Resueltas el 17 de diciembre de 2026:
+
+- **Dónde se ejecuta.** En Windows, con el entorno virtual `.venv` del repositorio (Python 3.12 y las versiones de `requirements.txt`). Nada del plan necesita GPU.
+- **Subagentes.** Las definiciones de `implementador`, `documentador` y `auxiliar` están en `.claude/agents/`.
+
+Pendientes:
+
+1. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
+2. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
+3. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.
+4. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas.
 
 ## Riesgos
 

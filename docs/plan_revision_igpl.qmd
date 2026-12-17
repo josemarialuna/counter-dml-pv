@@ -1,0 +1,380 @@
+---
+title: "Plan de revisión del artículo IGPL"
+subtitle: "Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems (envío 7)"
+date: 2026-12-17
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+---
+
+## Resumen
+
+Los dos revisores piden lo mismo en el fondo: demostrar que la tasa estimada es fiable y que el método aporta algo frente a alternativas más sencillas. El revisor 1 (aceptación débil) lo formula en seis puntos generales. El revisor 2 (dudoso) lo concreta en 24 observaciones, y de su valoración depende el resultado.
+
+El plan responde a las 30 observaciones con análisis nuevos, no solo con texto. Se apoya en tres ideas:
+
+1. **La versión enviada se conserva como referencia.** Sus 21 tasas, las 63 de sensibilidad y las 21 interanuales ya se reproducen con el código recuperado. Todo resultado nuevo se presenta junto al enviado, con la diferencia explicada.
+2. **Las alarmas se descomponen en lugar de defenderse.** La versión enviada ya decía que las tasas altas son alarmas operativas y no degradación. La revisión lo demuestra: separa disponibilidad, recorte de producción y rendimiento, y lo contrasta con RdTools y con el contrafactual en los 21 sistemas.
+3. **La aportación de DML se mide.** Se compara con tres estimadores más sencillos sobre los mismos días y se valida con pérdidas simuladas de valor conocido.
+
+El material necesario está localizado salvo las predicciones diarias de DML, que hay que regenerar. Quedan seis decisiones abiertas antes de lanzar los trabajos (@sec-decisiones); la primera, dónde se ejecuta, bloquea todo lo demás.
+
+## Criterio de congruencia con la versión enviada {#sec-congruencia}
+
+Responder «más que satisfactoriamente» y a la vez ser congruentes con el primer envío exige reglas fijadas antes de ver ningún resultado nuevo.
+
+| Regla | Aplicación |
+| --- | --- |
+| Dos especificaciones con nombre | **Enviada**: la que produjo el PDF, congelada y reproducible. **Revisada**: la enviada más las correcciones de errores documentados. |
+| Solo los errores cambian la especificación principal | Entran en la especificación revisada los códigos de error de sensores en Yulara y las erratas (media de la tabla 2, varianzas de DS8 y DS9, rango de alarmas en §5.2, identidad de siete sistemas en la tabla 7). |
+| Lo demás es análisis de sensibilidad | Otros pliegues, otros modelos, otras covariables, otra escala temporal y otros denominadores se añaden como contraste. No sustituyen al estimador principal. |
+| Tabla de reconciliación | Una tabla de 21 filas muestra tasa enviada, tasa revisada, diferencia y causa. Va en el suplemento y se cita en la carta. |
+| Parámetros fijados de antemano | Umbrales, retardos, filtros y reglas de clasificación se fijan en @sec-prefijado. No se eligen por la tasa que producen. |
+| Los resultados negativos se publican | Si un estimador sencillo iguala a DML, o una alarma desaparece al corregir datos, se dice y se ajusta la conclusión. |
+
+La tesis del artículo no cambia: DML como capa de diagnóstico de la deriva ajustada por meteorología, complementaria a los flujos de pérdida de rendimiento (PLR) establecidos y no un estimador de degradación física.
+
+## Lo que ya sabemos {#sec-hechos}
+
+Estos hechos condicionan el plan. Cada uno indica de dónde sale y qué falta confirmar.
+
+### El R² negativo del tiempo es mecánico
+
+El revisor 2 observa que el modelo del tiempo tiene R² negativo en 20 de 21 sistemas y que la varianza del residuo supera a la del tiempo. Es una consecuencia de los pliegues cronológicos, no un fallo.
+
+El código usa cinco bloques consecutivos sin barajar ([pipeline.py](../src/soco_pv/double_ml/pipeline.py), línea 403). Al reservar un bloque, el modelo solo ha visto otros años. Como la meteorología no permite adivinar el año, predice aproximadamente la media del tiempo de entrenamiento, que queda lejos del bloque reservado.
+
+Un cálculo aritmético hecho para este plan, que supone que el modelo predice exactamente esa media, da R² = −0,53 y varianza residual 0,153 para once años. Los valores publicados de DS1 son −0,661 y 0,166. La diferencia es el ruido que añade el bosque aleatorio.
+
+De aquí sale una predicción comprobable. Si se regresa el residuo de energía sobre el tiempo simplemente centrado, en lugar de sobre el residuo del tiempo, la pendiente se infla un 24 % con estos pliegues. El residuo del tiempo corrige ese desfase porque usa los mismos bloques que el residuo de energía. **Falta confirmarlo con datos** (WP2) y con pérdidas simuladas (WP4).
+
+### Los valores extraños de Yulara proceden de códigos de error
+
+Según el análisis previo del revisor 2 ([ANALISIS_REVISOR_2.docx](../revision_igpl/revisores/ANALISIS_REVISOR_2.docx)), los siete archivos de Yulara contienen lecturas de irradiancia superiores a 90.000 W/m² y una temperatura inferior a −1.000 millones de °C el 15 de abril de 2016. En DS15 la temperatura media de ese día resulta de unos −72 millones de °C y Ridge predice −110.565 para un tiempo que vale 0.
+
+Esto explica los dos síntomas de la tabla 5: los ceros de RF/Ridge (la varianza del residuo del tiempo pasa a millones) y el −387,7 %/año de Ridge/Ridge. **Falta confirmar** el inventario completo de fechas y su efecto sobre RF/RF (WP1).
+
+### RdTools ya da una pista sobre las alarmas de Yulara
+
+Hay corridas de RdTools guardadas para 17 de las 21 series ([resumen conjunto](../outputs/rdtools_double_ml_experiment_summary.csv)). Sus ventanas no coinciden con las de DML, así que el contraste es preliminar. En esa tabla RdTools expresa la pérdida con signo negativo; aquí se da todo como pérdida positiva.
+
+| Grupo | DML enviado | RdTools guardado | Lectura provisional |
+| --- | --- | --- | --- |
+| DS1–DS4 | 1,74 / 0,94 / 0,79 / 1,65 | 1,83–2,03 / 0,84–0,95 / 0,88–0,92 / 1,00–1,43 | Mismo orden de magnitud |
+| DS5, DS6, DS12 | 0,91 / 1,56 / 2,09 | 0,50–0,55 / 0,36–0,40 / 2,31–3,41 | Compatible, con dispersión |
+| DS7 | 18,63 | 9,58–33,63 | Ambos señalan alarma |
+| Yulara salvo DS17 | 5,36–15,35 | 0,17–1,35 | **DML da alarma y RdTools no** |
+| DS17 | −2,60 | −1,96 a −6,90 | Ambos dan ganancia aparente |
+
+RdTools normaliza por irradiancia en el plano de los módulos y filtra periodos anómalos. Que las alarmas de Yulara no aparezcan en RdTools sugiere que proceden de algo que ese filtrado descarta. La respuesta interanual ya preparada apunta en la misma dirección: los seis sistemas caen bruscamente en 2020 y se recuperan en 2021.
+
+::: {.callout-note}
+## Hipótesis propia, sin evidencia todavía
+Yulara es una red aislada que abastece a un complejo turístico. Una caída en 2020 con recuperación en 2021 es compatible con un recorte de producción por baja demanda durante el cierre por la pandemia. Es una conjetura que WP5 debe contrastar con el perfil de potencia a mediodía. No debe aparecer en el manuscrito hasta entonces.
+:::
+
+### El preprocesamiento tiene particularidades que hay que documentar
+
+Leídas en [pipeline.py](../src/soco_pv/double_ml/pipeline.py), líneas 169–223. Ninguna es un error, pero el revisor las pregunta y algunas pueden inflar las tasas.
+
+- **Energía sin exigencia de cobertura.** Se suma la potencia disponible y se multiplica por el intervalo mediano de cinco minutos. Un día con la mitad de las lecturas cuenta la mitad de la energía, así que un hueco de datos se confunde con una pérdida.
+- **Meteorología promediada tras filtrar por potencia.** Las medias diarias de irradiancia y temperatura se calculan solo con las filas de potencia válida. En Yulara ese filtro elimina cerca de la mitad de las filas ([qc_audit.csv](../double_ml/qc_audit.csv)), de modo que la media no cubre el mismo tramo del día que en Alice Springs.
+- **Lluvia como media de un acumulado.** La columna es un contador diario; el pipeline contrafactual usa el máximo y DML la media.
+- **Tiempo en años enteros.** Todos los días de un año comparten valor. El artículo lo describe como derivado de la fecha.
+- **Denominador.** La tasa se divide por la energía media de toda la ventana y por la diferencia entre el último y el primer año (10 para 2011–2021).
+
+DS8 es el único sistema con R² del tiempo positivo (0,154) y perdió 504.529 filas en el filtro de potencia. Es plausible que la disponibilidad se esté filtrando a las covariables meteorológicas. **Falta comprobarlo** (WP1).
+
+### Estado de la reproducción
+
+- La versión enviada se reproduce: 21 tasas principales, 63 de sensibilidad y 21 interanuales ([registro de trazabilidad](../revision_igpl/trazabilidad/ANALISIS_SOCO_IGPL.md)).
+- La función de estimación ya calcula por día el residuo de energía, el del tiempo y las dos predicciones, pero no los guarda. Persistirlos es la primera tarea.
+- La observación 9 del revisor 2 está resuelta: análisis, tabla, texto para §4.6 y §5.3 y borrador de respuesta ([RESPUESTA_REVISOR_2.docx](../revision_igpl/revisores/RESPUESTA_REVISOR_2.docx)).
+- Los datos tienen más variables de las que usa el artículo. Alice Springs trae irradiancia inclinada, difusa horizontal, viento y humedad. Yulara trae un piranómetro adicional, dos sondas de temperatura y viento, pero no difusa.
+
+## Respuesta a cada observación {#sec-respuestas}
+
+Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).
+
+### Revisor 1
+
+**R1.1 · Covariables limitadas.** *Se acepta.* No hay registros de mantenimiento ni de suciedad, pero varios factores operativos se pueden derivar de los datos públicos de cinco minutos: cobertura de datos, fracción del día en producción, días desde la última lluvia como indicador de suciedad y horas con potencia en el máximo como indicador de saturación. Se añaden viento y humedad donde existen y la irradiancia adecuada a cada montaje. Se informará de cuánto cambia cada tasa al incorporarlos y qué queda fuera por falta de datos. *Paquetes WP1 y WP5.*
+
+**R1.2 · Autocorrelación.** *Se acepta.* Los intervalos actuales solo corrigen la heterocedasticidad. Se añaden errores robustos a la autocorrelación (HAC de Newey–West sobre la contribución diaria al ajuste), remuestreo por bloques y exclusión de un año cada vez. Se dirá qué intervalos pasan a incluir el cero y qué etiquetas cambian. *WP3.*
+
+**R1.3 · Comparación con RdTools.** *Se acepta.* Ya existe para 17 series con otras ventanas. Se completa a las 21 sobre los años de DML, con signo unificado y exclusiones documentadas. *WP6.*
+
+**R1.4 · Tasas extremas.** *Se acepta.* Para cada alarma se muestra la evolución temporal del residuo, se cruza con los avisos públicos del operador y se recalcula la tasa con y sin el episodio. DS8 sirve de caso de control: según el análisis previo, el inversor estuvo parado del 13 de noviembre de 2015 al 8 de junio de 2016. *WP5.*
+
+**R1.5 · Sensibilidad a los modelos auxiliares.** *Se acepta y se explica la causa.* La inestabilidad de Yulara procede de códigos de error de sensores, no del método. Se repite tras filtrarlos y se amplía la rejilla de modelos. *WP1 y WP2.*
+
+**R1.6 · Reproducibilidad.** *Se acepta.* Repositorio público con versión citada, entorno fijado, comando de ejecución, manifiesto de los 21 archivos con su huella y descripción completa del preprocesamiento. *WP0 y WP8.*
+
+### Revisor 2 · Aportación de DML y anomalías
+
+**R2.1 · La residualización del tiempo no aporta nada.** *Se matiza con evidencia.* Es la observación central.
+
+- El R² negativo y la varianza inflada son consecuencia de los pliegues cronológicos (@sec-hechos). El artículo lo explicará y añadirá un diagnóstico que compare con la predicción trivial de la media de entrenamiento.
+- Se comparan cuatro estimadores sobre los mismos días (@tbl-estimadores) y se publican las 21 diferencias.
+- Se prueba con pérdidas simuladas, incluido un escenario con un sensor que deriva en el tiempo, que es donde la residualización del tiempo debería proteger.
+
+Respuesta prevista: con pliegues cronológicos, el residuo del tiempo es lo que mantiene la escala correcta de la pendiente; sin él la tasa se sobreestima en torno a una cuarta parte. Cuando la meteorología no tiene tendencia, un ajuste lineal sencillo da tasas parecidas en los sistemas bien comportados, y se dirá. *WP2 y WP4.*
+
+| Clave | Estimador | Qué aísla |
+| --- | --- | --- |
+| A | Recta de la energía diaria sobre el tiempo | Tendencia bruta |
+| L | Regresión lineal de la energía sobre tiempo y meteorología, sin ajuste cruzado | «Algo más sencillo», en palabras del revisor |
+| B | Residuo de energía fuera de muestra sobre el tiempo centrado | Ajuste meteorológico sin residualizar el tiempo |
+| C | DML: residuo de energía sobre residuo del tiempo | Estimador del artículo |
+
+: Estimadores que se comparan. B y C comparten exactamente las mismas predicciones de energía. {#tbl-estimadores}
+
+**R2.2 · Resultados extraños en Yulara.** *Se acepta; es un error de datos.* Inventario de lecturas fuera de rango físico en los 21 archivos, filtro documentado y tres resultados por sistema: enviado, filtrado y filtrado sobre las mismas fechas. Se informará de si las alarmas de RF/RF se mantienen. *WP1.*
+
+**R2.3 · RF/RF frente a RF/Ridge no demuestra robustez.** *Se acepta.* Rejilla completa de cuatro combinaciones, un tercer modelo de producción (potenciación de gradiente) y tres conjuntos de covariables. *WP2.*
+
+**R2.4 · Cinco pliegues que no coinciden con años.** *Se acepta.* Se publican las fechas y la cobertura estacional de cada bloque. Se repite reservando años naturales completos, con y sin una franja de 30 días sin entrenar junto al año reservado. *WP2.*
+
+**R2.5 · Deriva lineal y el 18,63 %/año de DS7.** *Se matiza.* La tasa está referida a la energía media de la ventana, así que no se acumula multiplicando por once. Aun así el revisor acierta en que la forma no es lineal: según el análisis previo, la mediana diaria de DS7 pasa de 100,0 kWh en 2015 a 28,5 en 2016. Se muestran los residuos en el tiempo y se comparan una recta, un salto de nivel y dos tramos. *WP5.*
+
+**R2.6 · Intervalos sin autocorrelación.** *Se acepta.* Igual que R1.2, y la clasificación pasa a usar los intervalos robustos. *WP3 y WP7.*
+
+**R2.7 · Validación con degradación conocida.** *Se acepta.* Dos pruebas: producción simulada con meteorología real y pérdida impuesta, e inyección de una pérdida adicional sobre las series reales de DS1–DS4. *WP4.*
+
+### Revisor 2 · Comparación entre métodos
+
+**R2.8 · Comparación con el congreso sistema a sistema.** *Se acepta.* Las cifras ya existen: 1,750 → 1,741, 0,890 → 0,937, 0,750 → 0,789 y 1,500 → 1,645 %/año, con diferencia máxima de 0,145 puntos en DS4. El contrafactual se extiende de 18 a 21 sistemas añadiendo DS10, DS13 y DS14. *WP6.*
+
+**R2.9 · Definición del YoY y signos opuestos.** *Hecho.* Queda integrar el texto en la fuente LaTeX y repetir la comparación de signos con las tasas revisadas. *WP8.*
+
+**R2.10 · Por qué no RdTools.** *Se acepta.* Igual que R1.3. Se distinguirá el YoY propio del artículo del flujo con sensores de RdTools. *WP6.*
+
+### Revisor 2 · Interpretación física
+
+**R2.11 · Seguidores y concentración.** *Se acepta.* Tecnología y montaje pasan al cuerpo del artículo. Para los seguidores y el sistema de concentración se repite el ajuste con la componente directa de la irradiancia, que en Alice Springs se puede derivar de la global y la difusa. Antes se corrigen las siete identidades erróneas de la tabla 7. Se matizará la asociación que sugiere el revisor: las seis alarmas de Yulara son instalaciones fijas. *WP1 y WP5.*
+
+**R2.12 · Ajuste meteorológico pobre y origen de los datos.** *Se acepta.* Tabla por sistema con estación, sensor, unidad, agregación y cobertura. Se comprueba si la disponibilidad se filtra a las covariables y se informa de qué sistemas mejoran con la irradiancia adecuada. *WP1 y WP5.*
+
+**R2.13 · Criterios de clasificación incoherentes.** *Se acepta.* La clasificación se separa en dos ejes, magnitud y fiabilidad, con reglas numéricas fijadas de antemano (@sec-prefijado). DS6, DS12, DS13 y DS14 pasarán a «magnitud moderada, fiabilidad baja». El umbral del 5 %/año se justifica y se muestra cuántas etiquetas cambian con 3 y 7. *WP7.*
+
+**R2.14 · Las derivas moderadas superan los valores típicos.** *Se matiza.* Se mide la pérdida del sistema completo y no la del módulo. Se contextualiza con la literatura por tecnología, clima y antigüedad, y se comprueba cuánto baja la tasa al exigir cobertura diaria, porque los huecos de datos cuentan hoy como pérdida. *WP5 y WP8.*
+
+### Revisor 2 · Correcciones y forma
+
+**R2.15 · DS17 entre las alarmas.** *Errata.* El rango correcto es DS15–DS16 y DS18–DS21. Además el archivo de DS17 corresponde a Desert Gardens y no a Connellan Airport. *WP8.*
+
+**R2.16 · Media total de la tabla 2.** *Errata.* La media de las 21 tasas es 5,769 y no 5,439. Se corrigen también las varianzas de DS8 (0,085) y DS9 (0,181) en la tabla 6. Las tres cifras se regeneran desde el CSV. *WP8.*
+
+**R2.17 · Detalles de preprocesamiento.** *Se acepta.* Se describe lo que hace el código (@sec-hechos): resolución de cinco minutos, integración de potencia a energía, tratamiento de huecos y unidades. Los 200 días válidos se justifican con una prueba de sensibilidad y se explica por qué DS17 tiene 2.056 días auditados y 2.043 usados. *WP1.*
+
+**R2.18 · De la ecuación (3) a la tasa.** *Se acepta.* Se confirma en el cuaderno del congreso cómo se obtuvo y se añade la fórmula. En el pipeline posterior es la pendiente de la energía media predicha por año de entrenamiento dividida por el valor del primer año. *WP6.*
+
+**R2.19 · Hiperparámetros y uso de DoubleML.** *Se acepta.* La implementación es propia con scikit-learn: bosque de 200 árboles con semilla 42, Ridge estandarizado con penalización 1 y cinco pliegues sin barajar. DoubleML se cita como referencia. Como refuerzo se verificará que el paquete da la misma estimación con los mismos pliegues. *WP2.*
+
+**R2.20 · Normalización y «puntos porcentuales».** *Se acepta.* Se justifica el denominador, se añade la sensibilidad a una referencia del primer año y se rotulan las tasas como %/año. *WP2 y WP8.*
+
+**R2.21 · Figuras.** *Se acepta.* La figura 1 pasa a mostrar las tasas con sus intervalos nominal y robusto y una línea en cero. La figura 2 se sustituye por la evolución temporal de los residuos en cuatro casos representativos. El texto alternativo sale de los pies de figura. *WP8.*
+
+**R2.22 · La introducción no menciona la sección 3.** *Errata.* *WP8.*
+
+**R2.23 · Métodos de regresión del rendimiento.** *Se acepta.* Se añaden a los trabajos relacionados los métodos que ajustan una regresión en condiciones de referencia, como PVUSA, y la comparación internacional de PLR. El estimador L sirve además de puente empírico con esa familia. *WP8.*
+
+**R2.24 · Referencias incompletas.** *Se acepta.* Se completa [10] con arXiv:1907.08279, [15] con los datos editoriales de SOCO (pp. 171–181) y [14] con la versión 3.1.1 de RdTools. Se revisan las demás contra el original. *WP8.*
+
+## Paquetes de trabajo {#sec-paquetes}
+
+Cada paquete indica qué produce y cuándo se da por terminado. El diseño y la interpretación se quedan en la sesión principal; el nivel indica quién ejecuta lo ya especificado.
+
+### WP0 · Base de ejecución
+
+| | |
+| --- | --- |
+| Objetivo | Poder ejecutar y guardar todo lo que los demás paquetes necesitan. |
+| Tareas | Fijar el entorno. Guardar por sistema y configuración el panel diario, los pliegues y las predicciones por día. Construir un panel intermedio con todas las variables de cinco minutos ya agregadas, para no releer los 4,9 GB en cada análisis. |
+| Restricción | [pipeline.py](../src/soco_pv/double_ml/pipeline.py) no se modifica: es la especificación enviada. El código nuevo importa sus funciones, como ya hace [revisar_comparacion_interanual.py](../scripts/revisar_comparacion_interanual.py). |
+| Terminado cuando | La especificación enviada reproduce [dml_results.csv](../double_ml/dml_results.csv) y [robustness_results.csv](../double_ml/robustness_results.csv) con tolerancia 10⁻⁹, y existen los archivos diarios de los 21 sistemas. |
+| Nivel | Implementación. |
+
+### WP1 · Auditoría de datos y preprocesamiento
+
+Responde a R1.1, R1.5, R2.2, R2.11, R2.12 y R2.17.
+
+| Tarea | Salida |
+| --- | --- |
+| Inventario de lecturas fuera de rango físico en los 21 archivos | Tabla por archivo, variable y fecha |
+| Filtro físico aplicado a la lectura, no a la fila | Especificación revisada; tabla enviado / filtrado / mismas fechas |
+| Cobertura de datos y fracción del día en producción | Dos indicadores diarios por sistema |
+| Efecto de promediar la meteorología tras filtrar por potencia | Variante con medias sobre todas las filas |
+| Sensibilidad al mínimo de días por año (150, 200, 250, 300) | Tabla de 21 filas |
+| Origen de la meteorología | Tabla por sistema: estación, sensor, unidad, cobertura |
+| Identidad de los 21 sistemas contra el catálogo del operador | Tablas 1 y 7 corregidas |
+
+Terminado cuando la especificación revisada está fijada por escrito y las tablas anteriores existen. Nivel: implementación para los cálculos y mecánico para el inventario y el cotejo con el catálogo.
+
+### WP2 · Aportación de DML y robustez
+
+Responde a R2.1, R2.3, R2.4, R2.19 y R2.20. Depende de WP1.
+
+| Tarea | Salida |
+| --- | --- |
+| Estimadores A, L, B y C sobre los mismos días | Tabla de 21 filas y figura B frente a C |
+| Diagnóstico del modelo del tiempo frente a la media de entrenamiento | Columna nueva en la tabla 6 |
+| Rejilla de modelos: 2 × 2 más potenciación de gradiente | Tabla de sensibilidad |
+| Pliegues: cinco bloques, año natural reservado, año con franja de 30 días | Tabla con fechas de cada bloque y tasas |
+| Escala temporal: año entero frente a fecha continua | Tabla de 21 filas |
+| Denominador: media de la ventana frente a primer año | Tabla de 21 filas |
+| Comprobación cruzada con el paquete DoubleML | Nota con la diferencia numérica |
+
+Terminado cuando cada tabla cubre los 21 sistemas con la especificación enviada y la revisada. Nivel: implementación.
+
+### WP3 · Incertidumbre
+
+Responde a R1.2 y R2.6. Depende de WP0.
+
+Cuatro intervalos por sistema: el nominal enviado, HAC con el retardo principal, remuestreo por bloques y exclusión de un año cada vez con reajuste completo. La salida es una tabla de 21 filas con los cuatro intervalos, cuáles incluyen el cero y la sensibilidad al retardo. Terminado cuando además se ha medido en simulación (WP4) qué proporción de intervalos contiene el valor verdadero. Nivel: implementación.
+
+### WP4 · Validación con pérdida conocida
+
+Responde a R2.7 y apoya R2.1, R2.5 y R2.6. Depende de WP1.
+
+| Elemento | Diseño |
+| --- | --- |
+| Meteorología | Real, de un sistema de Alice Springs y uno de Yulara |
+| Producción | Modelo físico sencillo, distinto del bosque aleatorio que se evalúa |
+| Ruido | Residuos reales remuestreados por bloques, para conservar la dependencia entre días |
+| Escenarios | Pérdida lineal de 0, 0,5, 1 y 2 %/año; parada con recuperación; salto permanente; sensor de irradiancia con deriva; huecos de datos copiados de un sistema real |
+| Estimadores | A, L, B y C con los mismos días |
+| Medidas | Sesgo, error, falsas alarmas con pérdida cero y cobertura de cada intervalo |
+| Segunda prueba | Pérdida adicional de 0,5 y 1 %/año inyectada en DS1–DS4; se evalúa el cambio respecto a la serie original |
+
+Terminado con 200 repeticiones por escenario y una tabla resumen por estimador. Nivel: implementación.
+
+### WP5 · Diagnóstico de alarmas e interpretación física
+
+Responde a R1.1, R1.4, R2.5, R2.11, R2.12 y R2.14. Depende de WP1.
+
+| Tarea | Salida |
+| --- | --- |
+| Evolución del residuo de energía, mediana mensual y cobertura | Figura por sistema en el suplemento; cuatro casos en el artículo |
+| Recta, salto de nivel y dos tramos comparados | Tabla con el modelo preferido por sistema |
+| Tasa solo con días de cobertura y producción completas | Descomposición de cada alarma en disponibilidad y rendimiento |
+| Cruce con los avisos públicos del operador | Ficha por alarma, con DS8 como caso de control |
+| Irradiancia adecuada al montaje | Tasas y R² con irradiancia inclinada, directa derivada o piranómetro |
+| Perfil de potencia a mediodía por año en Yulara | Contraste de la hipótesis de recorte de producción |
+| Indicadores de suciedad y saturación como covariables | Cambio de tasa por sistema |
+
+Terminado cuando cada sistema con tasa superior al umbral de alarma tiene su ficha. Nivel: implementación; el cotejo de avisos es mecánico; la interpretación es de decisión.
+
+### WP6 · Comparación entre métodos
+
+Responde a R1.3, R2.8, R2.10 y R2.18. Puede empezar sin esperar a WP1.
+
+| Tarea | Salida |
+| --- | --- |
+| Contrafactual en DS10, DS13 y DS14, y Yulara desde 2016 | 21 tasas contrafactuales |
+| RdTools sobre los años de DML, con exclusiones documentadas | Hasta 21 tasas con intervalo |
+| Procedimiento del congreso para pasar de la ecuación (3) a la tasa | Fórmula confirmada en el cuaderno |
+| Tabla conjunta | 21 filas: DML, contrafactual, YoY del artículo y RdTools, con años, días y signo comunes |
+
+Terminado cuando cada celda vacía tiene una explicación. Nivel: implementación; la lectura del cuaderno es mecánica.
+
+### WP7 · Clasificación
+
+Responde a R2.13, R2.14, R2.15 y R1.5. Depende de WP2, WP3 y WP5.
+
+Aplica las reglas de @sec-prefijado a los resultados y produce la tabla de dos ejes, la comparación con las etiquetas enviadas y el recuento de cambios con umbrales de 3, 5 y 7 %/año. La definición de las reglas es de decisión; su aplicación es mecánica.
+
+### WP8 · Manuscrito y carta
+
+Responde a R1.6, R2.9, R2.15, R2.16 y R2.20–R2.24, e integra todo lo demás.
+
+Las erratas, las referencias y los trabajos relacionados no dependen de ningún resultado y pueden empezar ya. La carta conserva las 30 observaciones en su orden y para cada una indica qué se acepta, qué se hizo, qué salió y dónde está en la versión revisada. Nivel: documentación, con guion cerrado en la sesión principal.
+
+## Parámetros fijados de antemano {#sec-prefijado}
+
+Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos exige anotarlo antes de ejecutar.
+
+| Elemento | Valor |
+| --- | --- |
+| Rango físico de irradiancia | −20 a 2.000 W/m²; fuera de rango pasa a ausente |
+| Rango físico de temperatura ambiente | −30 a 60 °C |
+| Rango físico de lluvia diaria | 0 a 500 mm |
+| Día con cobertura completa | Al menos el 90 % de los intervalos con irradiancia superior a 50 W/m² tienen potencia válida |
+| Intervalo en producción | Potencia superior al 1 % del percentil 99,5 con irradiancia superior a 200 W/m² |
+| Retardo principal de HAC | 365 días de calendario; contrastes con 90 días y con selección automática |
+| Remuestreo por bloques | Bloques de 90 días, 999 repeticiones |
+| Franja sin entrenar junto al año reservado | 30 días a cada lado |
+| Modelos | Bosque de 200 árboles con semilla 42; Ridge estandarizado con penalización 1; potenciación de gradiente con valores por defecto y semilla 42 |
+| Simulación | 200 repeticiones por escenario |
+| Fiabilidad alta | R² de energía de al menos 0,4; variación entre especificaciones de como mucho 0,5 puntos o el 25 % de la tasa; intervalo robusto que excluye el cero; recta preferida al salto de nivel |
+| Umbral de alarma | 5 %/año, con sensibilidad a 3 y 7 |
+
+El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
+
+## Escenarios de resultado {#sec-escenarios}
+
+El plan funciona salga lo que salga. Esta tabla fija de antemano qué se escribe en cada caso.
+
+| Pregunta | Si se confirma | Si no se confirma |
+| --- | --- | --- |
+| ¿El residuo del tiempo corrige la escala con pliegues cronológicos? | Se explica como la aportación concreta de la residualización y se mantiene el planteamiento | La aportación se acota al diagnóstico y a la comparación empírica, como ya preveía el plan previo |
+| ¿RF/RF apenas cambia al filtrar los códigos de error? | Las alarmas de Yulara se mantienen y Ridge deja de fallar | Se regeneran tablas, resumen y conclusiones con la especificación revisada |
+| ¿Las alarmas de Yulara son disponibilidad o recorte? | Se reinterpretan como alarmas operativas con causa identificada, coherente con el envío | Quedan como alarmas pendientes de diagnóstico |
+| ¿Los intervalos robustos conservan las etiquetas? | Se mantienen con intervalos más anchos | Las etiquetas afectadas pasan a «dirección indeterminada» |
+| ¿DML recupera la pérdida simulada? | Validación directa del método | Se publica el sesgo y se corrige o se limita el alcance |
+| ¿Coinciden DML y RdTools en ventanas comunes? | Refuerza las tasas moderadas | Se documenta el mecanismo de cada discrepancia |
+
+## Cambios previstos en el manuscrito {#sec-manuscrito}
+
+| Sección | Cambio |
+| --- | --- |
+| Resumen y conclusiones | Cifras de la especificación revisada; mención de la validación y de RdTools |
+| §1 | Párrafo de organización con la sección 3; contribuciones actualizadas |
+| §2 | Métodos de regresión del rendimiento; RdTools deja de ser trabajo futuro |
+| §3 | Tabla de sistemas con tecnología, montaje e irradiancia usada; preprocesamiento completo; origen de la meteorología; media corregida |
+| §4 | Escala temporal como se ejecutó; explicación del R² del tiempo; fórmula de la tasa contrafactual; definición del YoY; hiperparámetros; inferencia robusta |
+| §5 | Tabla de estimadores; intervalos robustos; validación simulada; comparación de cuatro métodos; clasificación en dos ejes; rango de alarmas corregido |
+| §6 | Qué explica cada alarma; tasas moderadas frente a la literatura; limitaciones restantes |
+| Figuras | Figura 1 con intervalos; figura 2 sustituida por residuos en el tiempo |
+| Apéndices | Metadatos corregidos; tabla de reconciliación; resultados completos |
+| Disponibilidad | Repositorio y versión citables |
+
+::: {.callout-warning}
+## Extensión
+La revisión añade al menos cinco tablas y dos figuras. Conviene confirmar el límite de páginas de la revista antes de decidir qué va al cuerpo y qué al suplemento.
+:::
+
+## Orden de lanzamiento {#sec-orden}
+
+| Oleada | Paquetes | Condición |
+| --- | --- | --- |
+| 0 | WP0 | Bloquea todo lo demás |
+| 1, en paralelo | WP1; WP6 (configuraciones y corridas); WP8 (erratas, referencias, trabajos relacionados) | WP0 terminado |
+| 2, en paralelo | WP2, WP3, WP4, WP5 | Especificación revisada fijada en WP1 |
+| 3 | WP6 (tabla conjunta), WP7 | Resultados de la oleada 2 revisados |
+| 4 | WP8 (manuscrito completo y carta) | Clasificación cerrada |
+
+Entre oleadas la sesión principal revisa lo delegado: lee los cambios, contrasta las cifras con su archivo de origen y decide el escenario de @sec-escenarios que corresponde.
+
+## Decisiones abiertas {#sec-decisiones}
+
+1. **Dónde se ejecuta.** Las instrucciones del proyecto indican contenedores Docker con GPU en Linux, pero no hay ningún Dockerfile en el repositorio y el README usa un entorno de Windows. Nada del plan necesita GPU.
+2. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
+3. **Subagentes.** El reparto por niveles remite a definiciones en `.claude/agents/` que no existen todavía.
+4. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
+5. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.
+6. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas.
+
+## Riesgos
+
+| Riesgo | Efecto | Mitigación |
+| --- | --- | --- |
+| Los intervalos robustos dejan pocas tasas significativas | Menos casos «compatibles con degradación» | La clasificación en dos ejes ya lo contempla |
+| La especificación revisada cambia tasas de Yulara | Cifras distintas a las enviadas | Tabla de reconciliación con la causa |
+| Falta irradiancia adecuada en algunos años | Celdas vacías en la comparación | Documentar la exclusión y limitar la conclusión |
+| No hay avisos públicos para todas las alarmas | Causa sin identificar | Describir la forma observada y dejar abierta la causa |
+| El volumen de análisis desborda el plazo | Respuesta incompleta | Prioridad: WP1, WP2, WP3 y WP4 responden a las objeciones que deciden la aceptación |

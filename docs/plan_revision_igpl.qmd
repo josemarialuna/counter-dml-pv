@@ -100,13 +100,13 @@ DS8 es el único sistema con R² del tiempo positivo (0,154) y perdió 504.529 f
 
 Resultados de WP1 ya revisados. Las cifras salen de `revision_igpl/resultados/wp1_auditoria/`: `especificaciones/resultados.csv`, `especificaciones/reconciliacion.csv`, `sensibilidad_min_dias.csv`, `indicadores_resumen_anual.csv` e `identidad_sistemas.csv`.
 
-**El filtro de códigos de error corrige Ridge y no mueve el estimador principal.** Con las lecturas fuera de rango físico pasadas a ausentes, ninguna tasa RF/RF cambia más de 0,07 puntos. En Yulara, Ridge/Ridge deja de dar valores absurdos (DS17 pasa de −387,7 a −2,3 %/año) y RF/Ridge deja de dar cero. Las tres configuraciones quedan a menos de 0,5 puntos entre sí en los siete sistemas.
+**El filtro de códigos de error corrige Ridge y no mueve el estimador principal.** Con las lecturas fuera de rango físico pasadas a ausentes, ninguna tasa RF/RF cambia más de 0,07 puntos. En Yulara, Ridge/Ridge deja de dar valores absurdos (DS17 pasa de −387,7 a −2,3 %/año) y RF/Ridge deja de dar cero. Las tres configuraciones quedan a menos de 0,6 puntos entre sí en los siete sistemas.
 
 **La meteorología diaria se promedia solo sobre las filas con potencia no negativa, y eso contamina las covariables.** Es el hallazgo de más consecuencia. De noche, unos inversores registran potencia cero y otros una potencia ligeramente negativa. El filtro de potencia descarta las filas negativas, así que la irradiancia media del día es unas veces una media de 24 horas y otras una media solo diurna, según el inversor y el año. En DS8 la irradiancia media que ve el modelo pasa de 247 W/m² en 2011 a 626 en 2019, mientras que la media real de todas las filas se mantiene entre 241 y 290. El salto coincide con el cambio de inversor de junio de 2018.
 
 | Sistema | Tasa revisada | Con meteorología de todas las filas | Qué ocurre |
 | --- | --- | --- | --- |
-| DS8 | 7,96 | 0,98 | La alarma era en su mayor parte un artefacto: la energía media diaria de 2019–2021 es igual a la de 2011 |
+| DS8 | 7,96 | 0,98 | La alarma era en su mayor parte un artefacto: la energía media diaria de 2019–2021 (30,7 a 32,6 kWh) es similar a la de 2011 (32,5 kWh) |
 | DS9 | 0,12 | 11,85 | El sistema estuvo sin producir en 2014–2016 y 2020; la covariable codificaba el apagado y lo ocultaba |
 | DS21 | 12,40 | 7,43 | El primer año (2016) registra ceros nocturnos y los siguientes no |
 | DS7 | 18,60 | 17,84 | Cambio menor; el ajuste de energía mejora 0,34 en R² |

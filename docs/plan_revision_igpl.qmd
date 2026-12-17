@@ -96,6 +96,35 @@ DS8 es el único sistema con R² del tiempo positivo (0,154) y perdió 504.529 f
 - La observación 9 del revisor 2 está resuelta: análisis, tabla, texto para §4.6 y §5.3 y borrador de respuesta ([RESPUESTA_REVISOR_2.docx](../revision_igpl/revisores/RESPUESTA_REVISOR_2.docx)).
 - Los datos tienen más variables de las que usa el artículo. Alice Springs trae irradiancia inclinada, difusa horizontal, viento y humedad. Yulara trae un piranómetro adicional, dos sondas de temperatura y viento, pero no difusa.
 
+### Hallazgos de la oleada 1 (18 de diciembre de 2026) {#sec-oleada1}
+
+Resultados de WP1 ya revisados. Las cifras salen de `revision_igpl/resultados/wp1_auditoria/`: `especificaciones/resultados.csv`, `especificaciones/reconciliacion.csv`, `sensibilidad_min_dias.csv`, `indicadores_resumen_anual.csv` e `identidad_sistemas.csv`.
+
+**El filtro de códigos de error corrige Ridge y no mueve el estimador principal.** Con las lecturas fuera de rango físico pasadas a ausentes, ninguna tasa RF/RF cambia más de 0,07 puntos. En Yulara, Ridge/Ridge deja de dar valores absurdos (DS17 pasa de −387,7 a −2,3 %/año) y RF/Ridge deja de dar cero. Las tres configuraciones quedan a menos de 0,5 puntos entre sí en los siete sistemas.
+
+**La meteorología diaria se promedia solo sobre las filas con potencia no negativa, y eso contamina las covariables.** Es el hallazgo de más consecuencia. De noche, unos inversores registran potencia cero y otros una potencia ligeramente negativa. El filtro de potencia descarta las filas negativas, así que la irradiancia media del día es unas veces una media de 24 horas y otras una media solo diurna, según el inversor y el año. En DS8 la irradiancia media que ve el modelo pasa de 247 W/m² en 2011 a 626 en 2019, mientras que la media real de todas las filas se mantiene entre 241 y 290. El salto coincide con el cambio de inversor de junio de 2018.
+
+| Sistema | Tasa revisada | Con meteorología de todas las filas | Qué ocurre |
+| --- | --- | --- | --- |
+| DS8 | 7,96 | 0,98 | La alarma era en su mayor parte un artefacto: la energía media diaria de 2019–2021 es igual a la de 2011 |
+| DS9 | 0,12 | 11,85 | El sistema estuvo sin producir en 2014–2016 y 2020; la covariable codificaba el apagado y lo ocultaba |
+| DS21 | 12,40 | 7,43 | El primer año (2016) registra ceros nocturnos y los siguientes no |
+| DS7 | 18,60 | 17,84 | Cambio menor; el ajuste de energía mejora 0,34 en R² |
+| DS1 | 1,70 | 1,87 | Cambio menor |
+| Resto | — | — | Diferencias inferiores a 0,25 puntos |
+
+: Efecto de promediar la meteorología sobre todas las filas del día. Tasas RF/RF en %/año. {#tbl-meteo}
+
+Con todas las filas, el R² del tiempo de DS8 pasa de +0,15 a −0,65, como en los demás sistemas, lo que confirma la sospecha previa de que la disponibilidad se filtraba a las covariables.
+
+**Las alarmas de Alice Springs tienen causa documentada por el operador.** Las fichas públicas recogen: en DS7, seguidor desactivado en septiembre de 2012, cadena dañada en 2015 y dos de tres inversores parados en noviembre de 2018; en DS10, cambio de módulos en agosto de 2013, inversores averiados y seguidores que han ido fallando; en DS9, desconexión para otro proyecto entre mayo de 2013 y octubre de 2017. La sesión principal contrastó estas tres fichas ([contraste](../revision_igpl/resultados/wp1_auditoria/contraste_notas_operador.md)); las demás notas proceden solo del cotejo automático. DS7 y DS9 figuran en la tabla 7 como seguidores de dos ejes, pero estuvieron fijos durante la ventana analizada.
+
+**Las alarmas de Yulara son falta de producción en 2020, no una pendiente.** En 2020 la energía media diaria cae alrededor de un 60 % en DS15 y un 75 % en DS18, con los datos presentes: solo entre el 25 % y el 41 % de los días cumplen el criterio de producción completa, frente a más del 95 % en 2017–2019. En 2021 DS18 y DS21 se recuperan y DS15 solo en parte. Si se exigen 300 días válidos por año, DS18 pierde 2020 y su tasa baja de 6,55 a 1,40 %/año.
+
+**El mínimo de 200 días es estable entre 150 y 250.** Con 300 cambian los años de nueve sistemas, sobre todo porque Yulara pierde 2016, que empieza en abril.
+
+**Las siete identidades erróneas de la tabla 7 quedan confirmadas** con las fichas del operador.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).
@@ -381,6 +410,7 @@ Resueltas el 17 de diciembre de 2026:
 
 Pendientes:
 
+0. **Meteorología de la especificación revisada.** WP1 muestra que promediar la meteorología solo sobre las filas con potencia no negativa distorsiona DS8, DS9 y DS21 (@tbl-meteo). Hay que decidir si la especificación revisada principal pasa a usar todas las filas del día o si esa variante queda como análisis de sensibilidad. Condiciona WP2 a WP5.
 1. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
 2. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
 3. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.

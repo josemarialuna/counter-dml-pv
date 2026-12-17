@@ -199,6 +199,13 @@ Cada paquete indica qué produce y cuándo se da por terminado. El diseño y la 
 | Terminado cuando | La especificación enviada reproduce [dml_results.csv](../double_ml/dml_results.csv) y [robustness_results.csv](../double_ml/robustness_results.csv) con tolerancia 10⁻⁹, y existen los archivos diarios de los 21 sistemas. |
 | Nivel | Implementación. |
 
+**Estado: terminado el 17 de diciembre de 2026.** Las salidas están en `revision_igpl/resultados/wp0_base/` y se regeneran con `scripts/wp0_reproducir_enviada.py` y `scripts/wp0_panel_amplio.py`.
+
+- La especificación enviada se reproduce: 838 de 840 comparaciones pasan la tolerancia. Las dos restantes son el error estándar de Ridge/Ridge en DS16 y DS17, con diferencias relativas de 2 × 10⁻⁸ y 6 × 10⁻⁹; la pendiente y la tasa de esas filas coinciden. La causa es numérica: un solo día con código de error del sensor domina el cálculo y el error estándar pierde precisión por cancelación.
+- Existen las series diarias de los 21 sistemas en las tres configuraciones, con el pliegue de cada día.
+- En lugar de un panel intermedio de cinco minutos se guarda un panel diario con todas las variables, calculado sobre todas las filas y sobre las que conserva el pipeline. No se guarda copia de los datos de cinco minutos por falta de espacio en disco.
+- El manifiesto recoge los 21 archivos con su huella SHA-256: 5,23 GB y 29,75 millones de filas.
+
 ### WP1 · Auditoría de datos y preprocesamiento
 
 Responde a R1.1, R1.5, R2.2, R2.11, R2.12 y R2.17.

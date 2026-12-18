@@ -181,6 +181,49 @@ Las tres especificaciones están calculadas para los 21 sistemas y las tres conf
 
 **La tasa RF/RF tiene un ruido numérico de milésimas a centésimas.** Al recalcular con una energía que difiere en el decimoquinto dígito, la tasa de DS21 varía entre 7,426 y 7,440 y la de DS8 entre 0,976 y 0,980; Ridge/Ridge no cambia en doce dígitos. El bosque aleatorio resuelve empates entre cortes casi equivalentes de forma distinta ante perturbaciones mínimas. Consecuencias: las tasas RF/RF se publicarán con dos decimales como mucho, y WP2 añade la sensibilidad a la semilla. El guardado es reproducible: el panel guardado devuelve la tasa guardada con nueve dígitos.
 
+### La irradiancia medida no es estable en el tiempo (18 de diciembre de 2026, preliminar) {#sec-sensor}
+
+Apareció al revisar el generador de la simulación: con pérdida nula y sin ruido, la tendencia bruta de la energía simulada en Alice Springs es una ganancia de 1,07 %/año, porque la irradiancia medida sube. Tres contrastes hechos en la sesión principal sobre la irradiancia global de la estación (media diaria de la especificación revisada, DS3 y DS17):
+
+| Contraste | Alice Springs, 2011–2021 | Yulara, 2016–2021 |
+| --- | --- | --- |
+| Tendencia de la irradiancia de la estación | +1,13 %/año | +0,18 %/año |
+| Tendencia de la irradiancia por satélite (NASA POWER, mensual) | +0,66 %/año | +0,55 %/año |
+| Tendencia del cociente estación / satélite | +0,55 %/año | −0,26 %/año |
+| Cociente estación / satélite por año | 0,98 en 2011–2012; 1,00–1,02 en 2013–2018 y 2020; 1,04 en 2019 y 2021 | 1,00 en 2016; 0,95–0,98 después |
+| Percentil 90 anual del índice de cielo claro (modelo de Haurwitz) | de 1,07 en 2011 a 1,14–1,16 en 2018–2021 | 1,07 en 2016; 1,05–1,06 después |
+
+Dos datos más de la misma estación, tomados del panel diario amplio:
+
+- En Alice Springs, el cociente entre el sensor inclinado y el horizontal es 1,08 en 2014 y 1,09–1,11 en 2015–2018 y 2020, y baja a 1,05 en 2019 y 1,07 en 2021: los mismos dos años en que el horizontal lee alto frente al satélite. El número de filas por día es constante (288), así que no es un efecto de cobertura.
+- En Yulara, el mínimo diario medio de la irradiancia es +6,9 W/m² en 2016 y entre −5,5 y −6,1 W/m² de 2017 en adelante: el cero del sensor cambió unos 12 W/m², cerca del 5 % de la media diaria.
+
+Lectura provisional. Una parte de la subida de Alice Springs es real (2011 fue un año húmedo y 2019 uno muy seco, y el satélite lo recoge), pero la estación sube aproximadamente medio punto por año más que el satélite. Si esa parte es un sesgo del sensor, las tasas ajustadas por meteorología de los catorce sistemas de Alice Springs, que comparten sensor, estarían infladas en una cantidad de ese orden: es el caso del escenario `sensor` de la simulación. Afectaría sobre todo a la lectura de las derivas moderadas (R2.14). El satélite tiene su propia incertidumbre, de modo que la conclusión no es firme.
+
+**Con la irradiancia por satélite, las tasas de Alice Springs bajan en torno a 0,3 puntos.** Ajuste de la especificación revisada sustituyendo la irradiancia de la estación por la del satélite, con los mismos días (`tasas_irradiancia_satelite.csv`):
+
+| Sistema | Estación | Satélite | Diferencia |
+| --- | --- | --- | --- |
+| DS1 | 1,87 | 1,58 | −0,29 |
+| DS2 | 0,90 | 0,61 | −0,30 |
+| DS3 | 0,75 | 0,45 | −0,29 |
+| DS4 | 1,61 | 1,28 | −0,33 |
+| DS5 | 0,90 | 0,57 | −0,33 |
+| DS6 | 1,52 | 1,13 | −0,39 |
+| DS8 | 0,98 | 0,40 | −0,58 |
+| DS12 | 2,11 | 1,74 | −0,37 |
+| DS13 | 2,52 | 2,23 | −0,28 |
+| DS14 | 2,30 | 1,71 | −0,58 |
+
+: Tasas RF/RF en %/año con la irradiancia de la estación y con la del satélite. Sistemas de Alice Springs sin alarma. {#tbl-satelite}
+
+- En los catorce sistemas de Alice Springs la tasa baja: entre 0,10 y 0,58 puntos con RF/RF (mediana 0,30) y entre 0,27 y 0,62 con Ridge/Ridge (mediana 0,34). Las cuatro alarmas del emplazamiento apenas cambian en términos relativos.
+- En Yulara el cambio es pequeño y sin signo constante: entre −0,17 y +0,07 con RF/RF y entre +0,17 y +0,33 con Ridge/Ridge.
+- El ajuste de energía empeora algo con el satélite (R² de DS3: 0,83 frente a 0,90), como cabe esperar de una celda de satélite frente a un sensor local. La correlación diaria entre las dos irradiancias es 0,95 en Alice Springs y 0,89 en Yulara.
+- DS2, DS3 y DS5 quedan entre 0,45 y 0,61 %/año, dentro de los valores típicos publicados.
+
+Qué falta: comparar con el conjunto de irradiancia inclinada de WP5 y contrastar el índice de cielo claro con los datos de cinco minutos a mediodía, para separar lo que es sesgo del sensor de lo que es incertidumbre del satélite. Los datos de satélite y los cálculos de este apartado están en `revision_igpl/resultados/wp5_referencia_satelite/` y se generan con `scripts/wp5_referencia_satelite.py`.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).
@@ -432,6 +475,7 @@ Los parámetros siguientes se añadieron el 18 de diciembre de 2026, antes de la
 | Indicador de suciedad | Días desde el último día con lluvia de al menos 1 mm (máximo diario del contador), con tope de 365 |
 | Indicador de saturación | Fracción de los intervalos con irradiancia superior a 200 W/m² en que la potencia alcanza el 99 % del percentil 99,5 |
 | Perfil de mediodía | Intervalos entre las 11:00 y las 13:00 con irradiancia superior a 600 W/m² |
+| Irradiancia de referencia independiente | Irradiancia global diaria por satélite de NASA POWER (parámetro `ALLSKY_SFC_SW_DWN`) en las coordenadas de cada emplazamiento (−23,762, 133,875 y −25,24, 130,98). Sustituye a la irradiancia de la estación en la especificación revisada; temperatura y lluvia siguen siendo las de la estación. RF/RF y Ridge/Ridge. Añadida tras ver @sec-sensor y antes de calcular ninguna tasa con ella |
 
 El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
 

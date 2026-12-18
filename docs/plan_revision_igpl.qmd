@@ -249,6 +249,14 @@ La recta solo es el modelo preferido en DS5. En el resto de Alice Springs se pre
 
 **Generador de la simulación (WP4).** DS3 y DS17 como base. El modelo físico ajusta con R² de 0,69 en DS3 y 0,36 en DS17, cuyo ruido es tres veces mayor. Con pérdida nula y sin ruido la tendencia bruta es una ganancia de 1,07 %/año en Alice Springs y de 0,64 en Yulara, por la subida de la irradiancia. En el escenario de huecos, una pérdida de 0,5 %/año se convierte en una ganancia aparente de 0,32 con la cobertura real de DS14.
 
+**Clasificación en dos ejes (WP7, R2.13).** Aplicadas las reglas de @sec-prefijado sin cambios (`revision_igpl/resultados/wp7_clasificacion/clasificacion.csv`). La variación entre especificaciones se mide como el rango de la tasa sobre los 13 ajustes de WP2 (rejilla, pliegues y fecha continua), y el intervalo robusto es el HAC de 365 días.
+
+- **Fiabilidad alta: solo DS1–DS5**, todos de magnitud moderada (0,75 a 1,87 %/año).
+- **Ninguna alarma tiene fiabilidad alta.** Con el umbral de 5 %/año hay diez (DS7, DS9, DS10, DS11, DS15, DS16 y DS18–DS21); con 3 son las mismas diez y con 7 quedan seis.
+- Las condiciones que más fallan son el R² de energía y la forma (14 sistemas cada una); el intervalo robusto falla en 4. La variación entre especificaciones no falla en ningún sistema.
+- DS7 y DS10 solo incumplen el R² de energía. Ese R² es negativo por construcción cuando la pérdida es grande, porque el modelo de energía no ve el tiempo. Como dato descriptivo, el R² del modelo completo (con el término del tiempo) es 0,52 en DS7 y 0,68 en DS10, frente a 0,04–0,11 en las seis alarmas de Yulara. Queda por decidir si el artículo mantiene el corte del revisor tal cual o lo complementa con este segundo indicador.
+- DS14 y DS17 solo incumplen la forma; DS6 y DS13, el R² y la forma.
+
 ### La irradiancia medida no es estable en el tiempo (18 de diciembre de 2026, preliminar) {#sec-sensor}
 
 Apareció al revisar el generador de la simulación: con pérdida nula y sin ruido, la tendencia bruta de la energía simulada en Alice Springs es una ganancia de 1,07 %/año, porque la irradiancia medida sube. Tres contrastes hechos en la sesión principal sobre la irradiancia global de la estación (media diaria de la especificación revisada, DS3 y DS17):

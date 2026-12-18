@@ -29,10 +29,10 @@ Responder «más que satisfactoriamente» y a la vez ser congruentes con el prim
 
 | Regla | Aplicación |
 | --- | --- |
-| Dos especificaciones con nombre | **Enviada**: la que produjo el PDF, congelada y reproducible. **Revisada**: la enviada más las correcciones de errores documentados. |
-| Solo los errores cambian la especificación principal | Entran en la especificación revisada los códigos de error de sensores en Yulara y las erratas (media de la tabla 2, varianzas de DS8 y DS9, rango de alarmas en §5.2, identidad de siete sistemas en la tabla 7). |
+| Tres especificaciones con nombre | **Enviada**: la que produjo el PDF, congelada y reproducible. **Filtrada**: la enviada más el filtro de rango físico sobre cada lectura; solo sirve para aislar el efecto de los códigos de error. **Revisada**: la filtrada con la meteorología diaria promediada sobre todas las filas del día. Es la principal de la revisión desde el 18 de diciembre de 2026. |
+| Solo los errores cambian la especificación principal | Entran en la especificación revisada los códigos de error de sensores, el promedio de la meteorología condicionado a la potencia (@sec-oleada1) y las erratas (media de la tabla 2, varianzas de DS8 y DS9, rango de alarmas en §5.2, identidad de siete sistemas en la tabla 7). |
 | Lo demás es análisis de sensibilidad | Otros pliegues, otros modelos, otras covariables, otra escala temporal y otros denominadores se añaden como contraste. No sustituyen al estimador principal. |
-| Tabla de reconciliación | Una tabla de 21 filas muestra tasa enviada, tasa revisada, diferencia y causa. Va en el suplemento y se cita en la carta. |
+| Tabla de reconciliación | Una tabla de 21 filas muestra tasa enviada, filtrada y revisada, las diferencias y la causa. Va en el suplemento y se cita en la carta. |
 | Parámetros fijados de antemano | Umbrales, retardos, filtros y reglas de clasificación se fijan en @sec-prefijado. No se eligen por la tasa que producen. |
 | Los resultados negativos se publican | Si un estimador sencillo iguala a DML, o una alarma desaparece al corregir datos, se dice y se ajusta la conclusión. |
 
@@ -98,7 +98,7 @@ DS8 es el único sistema con R² del tiempo positivo (0,154) y perdió 504.529 f
 
 ### Hallazgos de la oleada 1 (18 de diciembre de 2026) {#sec-oleada1}
 
-Resultados de WP1 ya revisados. Las cifras salen de `revision_igpl/resultados/wp1_auditoria/`: `especificaciones/resultados.csv`, `especificaciones/reconciliacion.csv`, `sensibilidad_min_dias.csv`, `indicadores_resumen_anual.csv` e `identidad_sistemas.csv`.
+Resultados de WP1 ya revisados. En esta sección «tasa revisada» designa lo que desde la decisión del 18 de diciembre se llama especificación filtrada (solo filtro de sensores). Las cifras salen de `revision_igpl/resultados/wp1_auditoria/`: `especificaciones/resultados.csv`, `especificaciones/reconciliacion.csv`, `sensibilidad_min_dias.csv`, `indicadores_resumen_anual.csv` e `identidad_sistemas.csv`.
 
 **El filtro de códigos de error corrige Ridge y no mueve el estimador principal.** Con las lecturas fuera de rango físico pasadas a ausentes, ninguna tasa RF/RF cambia más de 0,07 puntos. En Yulara, Ridge/Ridge deja de dar valores absurdos (DS17 pasa de −387,7 a −2,3 %/año) y RF/Ridge deja de dar cero. Las tres configuraciones quedan a menos de 0,6 puntos entre sí en los siete sistemas.
 
@@ -358,6 +358,7 @@ Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos 
 | Rango físico de lluvia diaria | 0 a 500 mm |
 | Rango físico de viento y de humedad relativa | Viento 0 a 100 en la unidad del archivo; humedad 0 a 105 % |
 | Tratamiento de una lectura fuera de rango | Solo esa lectura pasa a ausente; la fila y las demás variables se conservan. La media diaria se calcula con las lecturas restantes, sin mínimo |
+| Meteorología diaria de la especificación revisada | Media de las lecturas en rango de todas las filas del día, tengan o no potencia válida. La energía se sigue sumando sobre las filas con potencia válida. El filtro de días con irradiancia nula y energía positiva se aplica sobre esa media. La lluvia sigue siendo la media del contador; el máximo diario queda como contraste |
 | Día con cobertura completa | Están presentes al menos el 90 % de los 288 intervalos del día y al menos el 90 % de los intervalos con irradiancia superior a 50 W/m² tienen potencia válida |
 | Intervalo en producción | Potencia superior al 1 % del percentil 99,5 con irradiancia superior a 200 W/m². El percentil se calcula con las lecturas de potencia positiva de 2011–2021 |
 | Día con producción completa | Al menos el 90 % de los intervalos con irradiancia superior a 200 W/m² están en producción |
@@ -425,9 +426,12 @@ Resueltas el 17 de diciembre de 2026:
 - **Dónde se ejecuta.** En Windows, con el entorno virtual `.venv` del repositorio (Python 3.12 y las versiones de `requirements.txt`). Nada del plan necesita GPU.
 - **Subagentes.** Las definiciones de `implementador`, `documentador` y `auxiliar` están en `.claude/agents/`.
 
+Resuelta el 18 de diciembre de 2026:
+
+- **Meteorología de la especificación revisada.** Se promedia sobre todas las filas del día (@tbl-meteo). La variante con solo el filtro de sensores se conserva con el nombre de «filtrada» para la tabla de reconciliación.
+
 Pendientes:
 
-0. **Meteorología de la especificación revisada.** WP1 muestra que promediar la meteorología solo sobre las filas con potencia no negativa distorsiona DS8, DS9 y DS21 (@tbl-meteo). Hay que decidir si la especificación revisada principal pasa a usar todas las filas del día o si esa variante queda como análisis de sensibilidad. Condiciona WP2 a WP5.
 1. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
 2. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
 3. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.

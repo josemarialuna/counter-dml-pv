@@ -158,14 +158,21 @@ def tasas_estimadores(panel: pd.DataFrame) -> dict[str, float]:
 
 
 def cambio_esperado(panel: pd.DataFrame, p: float, r: float) -> float:
-    """p' - p con rho = p/(100 + p*tau_medio), p' = 100*(rho + r)/(1 - (rho + r)*tau_medio)."""
+    """Cambio de tasa p' - p esperado al multiplicar por (1 - r*tau) una energía con pérdida lineal de tasa p.
+
+    Con E = E0*(1 - rho*tau) y rho = p/(100 + p*tau_medio), la energía inyectada es
+    E0*(1 - (rho + r)*tau + rho*r*tau^2). Su pendiente por mínimos cuadrados sobre tau es
+    -E0*((rho + r) - rho*r*c), con c = cov(tau^2, tau)/var(tau), y su media E0*(1 - (rho + r)*tau_medio + rho*r*media(tau^2)).
+    """
     modelo = panel.dropna(subset=pipeline.FEATURES + ["energy_kwh", "year"])
     fechas = pd.to_datetime(panel["date"])
     tau_todo = (fechas - fechas.min()).dt.days.to_numpy(dtype=float) / 365.25
-    tau = pd.Series(tau_todo, index=panel.index).loc[modelo.index]
+    tau = pd.Series(tau_todo, index=panel.index).loc[modelo.index].to_numpy(dtype=float)
     tau_m = float(tau.mean())
+    m2 = float(np.mean(tau ** 2))
+    c = float(np.cov(tau ** 2, tau, ddof=0)[0, 1] / np.var(tau))
     rho = p / (100.0 + p * tau_m)
-    p2 = 100.0 * (rho + r) / (1.0 - (rho + r) * tau_m)
+    p2 = 100.0 * ((rho + r) - rho * r * c) / (1.0 - (rho + r) * tau_m + rho * r * m2)
     return float(p2 - p)
 
 

@@ -1,4 +1,4 @@
-"""WP1-A (parte 1): inventario fuera de rango, paneles de la especificación revisada, indicadores y cobertura.
+"""WP1-A (parte 1): inventario fuera de rango, paneles de las especificaciones filtrada y revisada, indicadores y cobertura.
 
 Uso:
     .venv/Scripts/python.exe scripts/wp1_auditoria_datos.py [--sistemas DS1 DS15 ...] [--salida CARPETA]
@@ -155,10 +155,10 @@ def main() -> None:
         if s not in pipeline.SYSTEMS:
             raise SystemExit(f"Sistema desconocido: {s}")
     salida = Path(args.salida)
-    for sub in ("revisada/panel_diario", "especificaciones/paneles", "indicadores_diarios"):
+    for sub in ("filtrada/panel_diario", "revisada/panel_diario", "especificaciones/paneles", "indicadores_diarios"):
         (salida / sub).mkdir(parents=True, exist_ok=True)
 
-    inv_dias, inv_res, cobertura, anual, filtradas, verif = [], [], [], [], [], []
+    inv_dias, inv_res, cobertura, anual, filtradas, verif, medias = [], [], [], [], [], [], []
     t0 = time.time()
     for s in sistemas:
         ts = time.time()
@@ -201,26 +201,46 @@ def main() -> None:
         for col, v in recuento.items():
             filtradas.append({"system": s, "variable": col, **v})
 
-        # Panel revisado, variantes y umbrales de mínimo de días.
-        panel, audit = pipeline.apply_qc_pipeline(filtrado, s)
+        # Paneles de las especificaciones filtrada y revisada, variante de lluvia y umbrales de mínimo de días.
+        panel_filtrada, _ = esp.construir_panel(filtrado, s, 200, "potencia_valida")
+        panel, audit = esp.construir_panel(filtrado, s, 200, "todas_filas")
+        panel_filtrada.to_csv(salida / "filtrada" / "panel_diario" / f"{s}.csv", index=False)
         panel.to_csv(salida / "revisada" / "panel_diario" / f"{s}.csv", index=False)
-        for variante in ("revisada_meteo_todas_filas", "revisada_lluvia_max"):
-            esp.aplicar_variante(panel, filtrado, variante).to_csv(
-                salida / "especificaciones" / "paneles" / f"{s}__{variante}.csv", index=False
-            )
+        esp.aplicar_variante(panel, filtrado, "revisada_lluvia_max").to_csv(
+            salida / "especificaciones" / "paneles" / f"{s}__revisada_lluvia_max.csv", index=False
+        )
         for umbral in esp.UMBRALES_MIN_DIAS:
-            p_u, _ = esp.construir_panel(filtrado, s, umbral)
+            p_u, _ = esp.construir_panel(filtrado, s, umbral, "todas_filas")
             p_u.to_csv(salida / "especificaciones" / "paneles" / f"{s}__min{umbral}.csv", index=False)
 
-        # Control: ninguna media diaria fuera de rango en el panel revisado.
-        malas = 0
-        for col, rango in esp.RANGOS_PIPELINE.items():
-            nombre_panel = {"ghi_wm2": "ghi_mean", "temp_c": "temp_mean", "rainfall_mm": "rainfall"}[col]
-            v = panel[nombre_panel].dropna()
-            malas += int(((v < rango[0]) | (v > rango[1])).sum())
-        fila_ver["medias_diarias_fuera_de_rango_panel_revisado"] = malas
-        fila_ver["dias_panel_revisado"] = int(len(panel))
+        # Control: ninguna media diaria fuera de rango en los paneles filtrado y revisado.
+        nombres_panel = {"ghi_wm2": "ghi_mean", "temp_c": "temp_mean", "rainfall_mm": "rainfall"}
+        fila_ver["dias_panel_filtrada"] = int(len(panel_filtrada))
+        fila_ver["dias_panel_revisada"] = int(len(panel))
+        for etiqueta, p in (("filtrada", panel_filtrada), ("revisada", panel)):
+            malas = 0
+            for col, rango in esp.RANGOS_PIPELINE.items():
+                v = p[nombres_panel[col]].dropna()
+                malas += int(((v < rango[0]) | (v > rango[1])).sum())
+            fila_ver[f"medias_diarias_fuera_de_rango_panel_{etiqueta}"] = malas
         verif.append(fila_ver)
+
+        # Media anual de la meteorología en las tres especificaciones (días de cada panel).
+        p_env, _ = pipeline.apply_qc_pipeline(raw, s)
+        validas = raw["power_kw"].notna() & (raw["power_kw"] >= 0)
+        filas_validas = validas.groupby(raw["datetime"].dt.floor("D")).sum()
+        tabla = None
+        for nombre_esp, p in (("enviada", p_env), ("filtrada", panel_filtrada), ("revisada", panel)):
+            p = p[(p["year"] >= esp.VENTANA[0]) & (p["year"] <= esp.VENTANA[1])].copy()
+            p["filas_validas"] = p["date"].map(filas_validas).to_numpy()
+            g = p.groupby("year").agg(
+                n_dias=("date", "size"), ghi_mean=("ghi_mean", "mean"), temp_mean=("temp_mean", "mean"),
+                rainfall=("rainfall", "mean"), filas_potencia_valida_por_dia=("filas_validas", "mean"),
+            ).add_prefix(f"{nombre_esp}__")
+            tabla = g if tabla is None else tabla.join(g, how="outer")
+        tabla.insert(0, "system", s)
+        medias.append(tabla.reset_index())
+        del p_env, panel_filtrada
 
         ind, p995 = esp.indicadores_diarios(filtrado)
         ind.insert(0, "system", s)
@@ -236,6 +256,7 @@ def main() -> None:
     pd.concat(cobertura, ignore_index=True).to_csv(salida / "cobertura_meteorologia.csv", index=False)
     pd.concat(anual, ignore_index=True).to_csv(salida / "indicadores_resumen_anual.csv", index=False)
     pd.DataFrame(filtradas).to_csv(salida / "especificaciones" / "lecturas_filtradas.csv", index=False)
+    pd.concat(medias, ignore_index=True).to_csv(salida / "media_meteorologia_anual.csv", index=False)
     pd.DataFrame(verif).to_csv(salida / "verificacion_equivalencia.csv", index=False)
     print(pd.DataFrame(verif).to_string())
     print(f"Tiempo total: {time.time() - t0:.0f} s")

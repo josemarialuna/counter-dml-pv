@@ -1,4 +1,4 @@
-"""WP1-A (parte 2): ajustes DML de las especificaciones, reconciliación, sensibilidad y tablas conjuntas.
+"""WP1-A (parte 2): ajustes DML de las especificaciones (enviada, filtrada, revisada y variantes), reconciliación, sensibilidad y tablas conjuntas.
 
 Uso (después de ``scripts/wp1_auditoria_datos.py``, con la misma ``--salida``):
     .venv/Scripts/python.exe scripts/wp1_especificaciones.py [--sistemas DS1 DS15 ...] [--salida CARPETA]
@@ -96,7 +96,8 @@ def main() -> None:
         if s not in pipeline.SYSTEMS:
             raise SystemExit(f"Sistema desconocido: {s}")
     salida = Path(args.salida)
-    (salida / "revisada" / "predicciones").mkdir(parents=True, exist_ok=True)
+    for e in ("filtrada", "revisada"):
+        (salida / e / "predicciones").mkdir(parents=True, exist_ok=True)
     (salida / "especificaciones").mkdir(parents=True, exist_ok=True)
 
     env_rob = pd.read_csv(base.CARPETA_BASE / "enviada" / "robustness_results.csv", float_precision="round_trip")
@@ -114,24 +115,23 @@ def main() -> None:
             filas.append({"system": s, "especificacion": "enviada", "config": r["config"],
                           **{c: r[c] for c in COLS_RES}, "error": ""})
 
-        panel = esp.leer_panel_revisado(s, salida)
+        panel_f = esp.leer_panel(s, "filtrada", salida)
+        panel = esp.leer_panel(s, "revisada", salida)
         paneles = {
+            "filtrada": panel_f,
+            "filtrada_mismas_fechas": panel_f[panel_f["date"].isin(muestra_env)].reset_index(drop=True),
             "revisada": panel,
             "revisada_mismas_fechas": panel[panel["date"].isin(muestra_env)].reset_index(drop=True),
-            "revisada_meteo_todas_filas": esp.leer_panel_especificacion(s, "revisada_meteo_todas_filas", salida),
             "revisada_lluvia_max": esp.leer_panel_especificacion(s, "revisada_lluvia_max", salida),
         }
-        res_revisada_A = None
         for nombre, p in paneles.items():
             for config in base.CONFIGURACIONES:
                 res, err = ajustar(p, config)
                 if err:
                     print(f"[{s}] ERROR {nombre} {config}: {err}", flush=True)
                 filas.append(fila_resultado(s, nombre, config, res, err))
-                if nombre == "revisada" and res is not None:
-                    res["diagnostics_df"].to_csv(salida / "revisada" / "predicciones" / f"{s}__{config}.csv", index=False)
-                    if config == "A_RF_RF":
-                        res_revisada_A = res
+                if nombre in ("filtrada", "revisada") and res is not None:
+                    res["diagnostics_df"].to_csv(salida / nombre / "predicciones" / f"{s}__{config}.csv", index=False)
         # Sensibilidad al mínimo de días por año (A_RF_RF sobre la revisada).
         for umbral in esp.UMBRALES_MIN_DIAS:
             p = esp.leer_panel_especificacion(s, f"min{umbral}", salida)
@@ -149,7 +149,7 @@ def main() -> None:
             )
 
         # Días que el panel conserva pero el estimador descarta por covariable ausente.
-        for nombre, p in (("enviada", base.leer_panel_diario(s)), ("revisada", panel)):
+        for nombre, p in (("enviada", esp.leer_panel(s, "enviada")), ("filtrada", panel_f), ("revisada", panel)):
             falta = p[pipeline.FEATURES].isna()
             sel = falta.any(axis=1)
             for idx in p.index[sel]:
@@ -162,7 +162,7 @@ def main() -> None:
                 )
 
         pd.DataFrame(filas).to_csv(salida / "especificaciones" / "resultados.csv", index=False)
-        del paneles, panel, res_revisada_A
+        del paneles, panel, panel_f
         gc.collect()
         print(f"[{s}] listo en {time.time() - ts:.0f} s", flush=True)
 
@@ -177,32 +177,31 @@ def main() -> None:
     pd.DataFrame(sin_meteo, columns=["system", "especificacion", "date", "covariables_ausentes", "energy_kwh"]).to_csv(salida / "dias_sin_meteorologia.csv", index=False)
     grupos_meteorologia(sistemas).to_csv(salida / "grupos_meteorologia.csv", index=False)
 
-    # Reconciliación (A_RF_RF).
+    # Reconciliación (A_RF_RF): enviada, filtrada y revisada.
     rec = []
     for s in sistemas:
         a = resultados[(resultados.system == s) & (resultados.config == "A_RF_RF")].set_index("especificacion")
-        env = set(esp.leer_muestra_enviada(s))
-        try:
-            rev = set(esp.leer_predicciones_revisada(s, "A_RF_RF", salida)["date"])
-        except FileNotFoundError:
-            rev = set()
+        env = set(esp.leer_predicciones(s, "enviada")["date"])
+        rev = set(esp.leer_predicciones(s, "revisada", "A_RF_RF", salida)["date"])
         f = filtradas[filtradas.system == s].set_index("variable")["n_fuera_potencia_valida_2011_2021"]
-        pe, pr, pm = (a.loc[k, "plr_pct"] for k in ("enviada", "revisada", "revisada_mismas_fechas"))
-        rec.append(
-            {
-                "system": s,
-                "plr_enviada": pe, "plr_revisada": pr, "plr_revisada_mismas_fechas": pm,
-                "dif_revisada_menos_enviada": pr - pe,
-                "dif_mismas_fechas_menos_enviada": pm - pe,
-                "dif_revisada_menos_mismas_fechas": pr - pm,
-                "n_dias_enviada": len(env), "n_dias_revisada": len(rev),
-                "n_dias_mismas_fechas": int(a.loc["revisada_mismas_fechas", "n_obs"]),
-                "n_dias_solo_enviada": len(env - rev), "n_dias_solo_revisada": len(rev - env),
-                "lecturas_filtradas_ghi": int(f.get("ghi_wm2", 0)),
-                "lecturas_filtradas_temperatura": int(f.get("temp_c", 0)),
-                "lecturas_filtradas_lluvia": int(f.get("rainfall_mm", 0)),
-            }
-        )
+        fila = {"system": s}
+        for k in esp.ESPECIFICACIONES_PRINCIPALES:
+            fila[f"plr_{k}"] = a.loc[k, "plr_pct"]
+        fila["dif_filtrada_menos_enviada"] = fila["plr_filtrada"] - fila["plr_enviada"]
+        fila["dif_revisada_menos_filtrada"] = fila["plr_revisada"] - fila["plr_filtrada"]
+        fila["dif_revisada_menos_enviada"] = fila["plr_revisada"] - fila["plr_enviada"]
+        for k in esp.ESPECIFICACIONES_PRINCIPALES:
+            fila[f"n_obs_{k}"] = int(a.loc[k, "n_obs"])
+        fila["n_dias_solo_enviada"] = len(env - rev)
+        fila["n_dias_solo_revisada"] = len(rev - env)
+        for k in esp.ESPECIFICACIONES_PRINCIPALES:
+            fila[f"r2_energia_{k}"] = a.loc[k, "r2_nuisance_y"]
+        for k in esp.ESPECIFICACIONES_PRINCIPALES:
+            fila[f"r2_tiempo_{k}"] = a.loc[k, "r2_nuisance_d"]
+        fila["lecturas_filtradas_ghi"] = int(f.get("ghi_wm2", 0))
+        fila["lecturas_filtradas_temperatura"] = int(f.get("temp_c", 0))
+        fila["lecturas_filtradas_lluvia"] = int(f.get("rainfall_mm", 0))
+        rec.append(fila)
     pd.DataFrame(rec).to_csv(salida / "especificaciones" / "reconciliacion.csv", index=False)
     print(pd.DataFrame(rec).to_string())
     print(f"Tiempo total: {time.time() - t0:.0f} s")

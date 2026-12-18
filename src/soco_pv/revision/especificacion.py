@@ -1,8 +1,11 @@
-"""Especificación revisada (WP1): filtro de rango físico sobre la lectura y control de calidad parametrizado.
+"""Especificaciones de la revisión (WP1): filtro de rango físico y meteorología diaria de todas las filas.
 
-No modifica ``soco_pv.double_ml.pipeline``: lo importa. La especificación revisada es la enviada
-(``load_system_raw`` + ``apply_qc_pipeline``) con un filtro de rango físico aplicado a cada lectura
-de irradiancia, temperatura y lluvia antes del control de calidad.
+No modifica ``soco_pv.double_ml.pipeline``: lo importa. Hay tres especificaciones con nombre:
+
+- ``enviada``: ``load_system_raw`` + ``apply_qc_pipeline`` sin cambios.
+- ``filtrada``: la enviada con un filtro de rango físico sobre cada lectura de irradiancia, temperatura y lluvia.
+- ``revisada`` (principal): la filtrada con la meteorología diaria promediada sobre todas las filas del día
+  (la enviada y la filtrada solo promedian las filas con potencia no negativa).
 """
 from __future__ import annotations
 
@@ -37,8 +40,10 @@ RANGOS_PIPELINE: dict[str, tuple[float, float]] = {
     _INVERSO[orig]: rango for orig, rango in RANGOS_ORIGINALES.items() if orig in _INVERSO
 }  # ghi_wm2, temp_c, rainfall_mm
 
-VARIANTES = ("revisada_mismas_fechas", "revisada_meteo_todas_filas", "revisada_lluvia_max")
-ESPECIFICACIONES = ("enviada", "revisada", *VARIANTES)
+VARIANTES = ("filtrada_mismas_fechas", "revisada_mismas_fechas", "revisada_lluvia_max")
+ESPECIFICACIONES = ("enviada", "filtrada", "filtrada_mismas_fechas", "revisada", "revisada_mismas_fechas", "revisada_lluvia_max")
+ESPECIFICACIONES_PRINCIPALES = ("enviada", "filtrada", "revisada")
+METEO = ("potencia_valida", "todas_filas")
 UMBRALES_MIN_DIAS = (150, 200, 250, 300)
 VENTANA = (2011, 2021)
 
@@ -75,12 +80,17 @@ def filtrar_lecturas(
 
 
 def construir_panel(
-    raw_df: pd.DataFrame, system_id: str, min_dias_anio: int = 200
+    raw_df: pd.DataFrame, system_id: str, min_dias_anio: int = 200, meteo: str = "potencia_valida"
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Reimplementación de ``pipeline.apply_qc_pipeline`` con el mínimo de días por año parametrizado.
+    """Reimplementación de ``pipeline.apply_qc_pipeline`` con el mínimo de días por año y la meteorología parametrizados.
 
-    Con ``min_dias_anio=200`` devuelve exactamente lo mismo que la función original.
+    Con los valores por defecto (``min_dias_anio=200``, ``meteo="potencia_valida"``) devuelve exactamente
+    lo mismo que la función original. Con ``meteo="todas_filas"``, ``ghi_mean``, ``temp_mean`` y ``rainfall``
+    son la media de las lecturas de todas las filas del día (tengan o no potencia válida) y el filtro 2
+    se evalúa sobre esa ``ghi_mean``. La energía se suma siempre sobre las filas con potencia válida.
     """
+    if meteo not in METEO:
+        raise ValueError(f"meteo desconocido: {meteo}")
     sorted_df = raw_df.sort_values("datetime").reset_index(drop=True)
     diffs = sorted_df["datetime"].diff().dt.total_seconds().dropna()
     positive_diffs = diffs[diffs > 0]
@@ -93,6 +103,10 @@ def construir_panel(
 
     daily = pipeline.aggregate_daily(step1_df, median_interval_hours=median_interval_hours, system_id=system_id)
     daily = daily[daily["year"].isin(pipeline.TARGET_YEARS)].copy()
+    if meteo == "todas_filas":
+        todas = medias_diarias_todas_filas(sorted_df)
+        for col in ("ghi_mean", "temp_mean", "rainfall"):
+            daily[col] = daily["date"].map(todas[col]).to_numpy()
     days_before_step2 = int(len(daily))
     step2_mask = ~((daily["ghi_mean"].fillna(0) <= 0) & (daily["energy_kwh"] > 0))
     step2_df = daily.loc[step2_mask].copy()
@@ -133,22 +147,31 @@ def medias_diarias_todas_filas(filtrado: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def construir_panel_especificacion(
+    system_id: str, especificacion: str, min_dias_anio: int = 200
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Lee los datos de cinco minutos y devuelve (panel, auditoría) de ``enviada``, ``filtrada`` o ``revisada``."""
+    if especificacion not in ESPECIFICACIONES_PRINCIPALES:
+        raise ValueError(f"Especificación desconocida: {especificacion}")
+    raw = pipeline.load_system_raw(pipeline.SYSTEMS[system_id])
+    if especificacion == "enviada":
+        return pipeline.apply_qc_pipeline(raw, system_id) if min_dias_anio == 200 else construir_panel(raw, system_id, min_dias_anio)
+    filtrado, _ = filtrar_lecturas(raw)
+    del raw
+    meteo = "todas_filas" if especificacion == "revisada" else "potencia_valida"
+    return construir_panel(filtrado, system_id, min_dias_anio, meteo)
+
+
 def aplicar_variante(panel: pd.DataFrame, filtrado: pd.DataFrame, variante: str) -> pd.DataFrame:
     """Variante de covariables sobre los mismos días del panel revisado.
 
-    ``revisada_meteo_todas_filas``: ghi_mean, temp_mean y rainfall con todas las filas del día.
-    ``revisada_lluvia_max``: rainfall = máximo diario del contador (resto como la revisada).
+    ``revisada_lluvia_max``: ``rainfall`` = máximo diario del contador sobre todas las filas (lecturas en rango).
     """
-    if variante not in ("revisada_meteo_todas_filas", "revisada_lluvia_max"):
+    if variante != "revisada_lluvia_max":
         raise ValueError(f"Variante desconocida: {variante}")
     todas = medias_diarias_todas_filas(filtrado)
     salida = panel.copy()
-    fechas = salida["date"]
-    if variante == "revisada_meteo_todas_filas":
-        for col in ("ghi_mean", "temp_mean", "rainfall"):
-            salida[col] = fechas.map(todas[col]).to_numpy()
-    else:
-        salida["rainfall"] = fechas.map(todas["rainfall_max"]).to_numpy()
+    salida["rainfall"] = salida["date"].map(todas["rainfall_max"]).to_numpy()
     return salida
 
 
@@ -203,17 +226,29 @@ def leer_muestra_enviada(system_id: str, carpeta: Path | str = base.CARPETA_BASE
     return pd.DatetimeIndex(pred["date"])
 
 
-def leer_panel_revisado(system_id: str, carpeta: Path | str = CARPETA_WP1) -> pd.DataFrame:
-    return _leer(Path(carpeta) / "revisada" / "panel_diario" / f"{system_id}.csv", ["date"])
+def _carpeta_especificacion(especificacion: str, carpeta_wp1: Path | str) -> Path:
+    if especificacion == "enviada":
+        return base.CARPETA_BASE / "enviada"
+    if especificacion in ("filtrada", "revisada"):
+        return Path(carpeta_wp1) / especificacion
+    raise ValueError(f"Especificación desconocida: {especificacion}")
 
 
-def leer_predicciones_revisada(system_id: str, config: str = "A_RF_RF", carpeta: Path | str = CARPETA_WP1) -> pd.DataFrame:
-    return _leer(Path(carpeta) / "revisada" / "predicciones" / f"{system_id}__{config}.csv", ["date"])
+def leer_panel(system_id: str, especificacion: str, carpeta_wp1: Path | str = CARPETA_WP1) -> pd.DataFrame:
+    """Panel diario guardado de ``enviada`` (WP0), ``filtrada`` o ``revisada`` (WP1)."""
+    return _leer(_carpeta_especificacion(especificacion, carpeta_wp1) / "panel_diario" / f"{system_id}.csv", ["date"])
+
+
+def leer_predicciones(
+    system_id: str, especificacion: str, config: str = "A_RF_RF", carpeta_wp1: Path | str = CARPETA_WP1
+) -> pd.DataFrame:
+    """diagnostics_df + fold guardados de ``enviada`` (WP0), ``filtrada`` o ``revisada`` (WP1)."""
+    return _leer(_carpeta_especificacion(especificacion, carpeta_wp1) / "predicciones" / f"{system_id}__{config}.csv", ["date"])
 
 
 def leer_panel_especificacion(system_id: str, nombre: str, carpeta: Path | str = CARPETA_WP1) -> pd.DataFrame:
-    """Panel guardado de una variante (``revisada_meteo_todas_filas``, ``revisada_lluvia_max``)
-    o de un umbral (``min150``, ``min200``, ``min250``, ``min300``)."""
+    """Panel guardado de una variante (``revisada_lluvia_max``) o de un umbral sobre la revisada
+    (``min150``, ``min200``, ``min250``, ``min300``)."""
     return _leer(Path(carpeta) / "especificaciones" / "paneles" / f"{system_id}__{nombre}.csv", ["date"])
 
 

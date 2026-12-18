@@ -181,6 +181,74 @@ Las tres especificaciones están calculadas para los 21 sistemas y las tres conf
 
 **La tasa RF/RF tiene un ruido numérico de milésimas a centésimas.** Al recalcular con una energía que difiere en el decimoquinto dígito, la tasa de DS21 varía entre 7,426 y 7,440 y la de DS8 entre 0,976 y 0,980; Ridge/Ridge no cambia en doce dígitos. El bosque aleatorio resuelve empates entre cortes casi equivalentes de forma distinta ante perturbaciones mínimas. Consecuencias: las tasas RF/RF se publicarán con dos decimales como mucho, y WP2 añade la sensibilidad a la semilla. El guardado es reproducible: el panel guardado devuelve la tasa guardada con nueve dígitos.
 
+### Hallazgos de la oleada 2 (18 de diciembre de 2026) {#sec-oleada2}
+
+Resultados de WP2, WP3 y WP5 ya revisados por la sesión principal, todos sobre la especificación revisada y con RF/RF salvo que se diga otra cosa. Carpetas: `revision_igpl/resultados/wp2_robustez/`, `wp3_incertidumbre/`, `wp5_diagnostico/` y `wp5_covariables/`.
+
+**La residualización del tiempo corrige la escala, como se predijo, pero una regresión lineal sencilla da casi lo mismo (R2.1).** Tabla `estimadores.csv`:
+
+| Sistema | A, tendencia bruta | L, regresión lineal | B, sin residualizar el tiempo | C, DML |
+| --- | --- | --- | --- | --- |
+| DS1 | 1,10 | 1,88 | 2,25 | 1,87 |
+| DS2 | 0,11 | 0,90 | 1,09 | 0,90 |
+| DS3 | −0,06 | 0,75 | 0,89 | 0,75 |
+| DS4 | 0,82 | 1,57 | 1,92 | 1,61 |
+| DS5 | 0,00 | 0,85 | 1,07 | 0,90 |
+| DS7 | 16,98 | 17,87 | 21,51 | 17,84 |
+| DS15 | 14,09 | 14,63 | 19,48 | 15,44 |
+| DS17 | −4,21 | −2,59 | −3,00 | −2,34 |
+
+: Cuatro estimadores sobre los mismos días. Tasas en %/año. {#tbl-albc}
+
+- B infla la tasa entre un 17 % y un 28 % (media 22,5 %), frente al 24 % previsto por el cálculo aritmético de @sec-hechos. El R² del predictor trivial (media del tiempo de entrenamiento) es −0,53 en promedio, también como se predijo; el bosque del tiempo es peor que el trivial en los 21 sistemas y Ridge es equivalente a él.
+- L y C difieren menos de 0,06 puntos en DS1–DS5 y menos de 0,25 en 18 sistemas (máximo 0,84 en DS9). El revisor tiene razón en que un ajuste más sencillo basta en estos datos. Lo que mueve la tasa es el ajuste meteorológico, no el aprendizaje automático: de A a C hay entre 0,75 y 0,9 puntos en DS1–DS5.
+- **En DS2, DS3 y DS5 la energía bruta no tiene tendencia.** Toda su pérdida estimada procede de que la irradiancia medida sube. Por eso la estabilidad del sensor (@sec-sensor) es decisiva para las derivas moderadas.
+
+**Las tasas son robustas a modelos, pliegues, escala temporal y semilla (R2.3, R2.4, R2.19).**
+
+- Rejilla de cinco combinaciones de modelos: rango mediano de 0,28 puntos por sistema; máximo 2,7 en DS15. La combinación Ridge para la energía y bosque para el tiempo queda sistemáticamente por debajo, en torno a un 10 %.
+- Pliegues por año natural, con o sin franja de 30 días: cambian la tasa menos de 0,05 puntos en DS1–DS5 y como mucho 0,58 (DS9).
+- Fecha continua en lugar de año entero: menos de 0,04 puntos en DS1–DS5; en Yulara cambia entre −0,15 (DS17) y +0,64 puntos porque la ventana pasa de 5 a 5,75 años.
+- Diez semillas: rango de 0,005 a 0,17 puntos.
+- Denominador: con la energía del primer año en lugar de la media de la ventana, DS1–DS6 no cambian (menos de 0,05 puntos) y las alarmas bajan mucho (DS7 de 17,8 a 8,1; DS9 de 11,9 a 4,9; DS10 de 15,4 a 11,2).
+
+**Los intervalos nominales son demasiado estrechos (R1.2, R2.6).** Tabla `resumen.csv` de WP3. El error estándar HAC con retardo de 365 días es entre 1,9 y 10,9 veces el nominal. En DS1–DS5 todos los intervalos excluyen el cero, incluido el jackknife por años (DS3: 0,75, HAC 0,54–0,95, jackknife 0,33–1,17). Con HAC de 365 días incluyen el cero DS8, DS12, DS18 y DS20; con el jackknife, doce sistemas (DS6, DS8, DS9, DS11–DS14 y DS17–DS21). DS7, DS10, DS15 y DS16 lo excluyen con todos.
+
+**Las alarmas de Yulara son una parada simultánea de seis sistemas (R1.4, R2.5).**
+
+- De junio a noviembre de 2020, DS15, DS16, DS18, DS19, DS20 y DS21 producen entre el 0,4 % y el 1,7 % de lo esperado, con datos presentes. A mediodía y con irradiancia superior a 600 W/m², la potencia mediana de mayo a diciembre es cero (en DS18, de junio a diciembre). DS15 y DS16 vuelven a pararse de septiembre a diciembre de 2021.
+- DS17, la planta de 1 MW, produce en esos mismos meses entre un 9 % y un 91 % más de lo esperado. Su perfil de mediodía es irregular durante toda la ventana. El patrón es el de una red aislada que reparte la producción entre plantas.
+- Con solo los días de producción completa, las tasas de los seis sistemas quedan entre −0,6 y 1,2 %/año. Sin el año 2020, entre 0,0 y 1,7 en DS18–DS21 y en 10,4–10,7 en DS15 y DS16, que conservan la parada de 2021.
+- Al excluir un año cada vez, la tasa de DS18–DS21 va de 0,0–1,7 (sin 2020) a 13,3–16,8 (sin 2021).
+- El salto de nivel es el modelo preferido en seis de los siete sistemas, con cambio en mayo de 2020.
+
+**En Alice Springs hay dos pérdidas reales de capacidad y varias paradas.**
+
+| Sistema | Tasa | Solo días de producción completa | Lo que muestran los datos |
+| --- | --- | --- | --- |
+| DS7 | 17,84 | 17,91 | De 167 kWh/día en 2011 a 22 en 2017 y unos 44 desde 2019, sin días parados |
+| DS10 | 15,35 | 15,32 | Estable en 145 kWh/día en 2014–2016; después baja cada año hasta 56–62 |
+| DS9 | 11,85 | 1,07 | Sin producción en más de 260 días de cada año de 2014 a 2016 y de 2020 |
+| DS11 | 6,12 | 3,86 | Baja hasta 2016, se recupera hasta 2020 y se para en 2021 |
+| DS13 | 2,52 | 1,02 | Plano hasta 2020; solo el 68 % de días con producción completa en 2021 |
+| DS6 | 1,52 | 0,54 | Bajada puntual en 2019 |
+| DS8 | 0,98 | 1,60 | Sin los dos episodios de avería del inversor: 0,15 |
+
+: Descomposición de las tasas de Alice Springs que cambian al exigir producción completa, más DS7 y DS10. {#tbl-alice}
+
+La recta solo es el modelo preferido en DS5. En el resto de Alice Springs se prefieren dos tramos (salto en DS9 y DS14).
+
+**Covariables adicionales (R1.1, R2.11, R2.12).**
+
+- Los días desde la última lluvia cambian las tasas de DS1–DS5 menos de 0,1 puntos.
+- El viento falta en Alice Springs desde 2017 en los catorce sistemas; no sirve como covariable para la ventana completa.
+- El contador de lluvia de Yulara no supera 0,29 mm en ningún día: la covariable de lluvia es nula allí.
+- La irradiancia inclinada de Alice Springs ajusta peor que la horizontal (R² de DS3: 0,82 frente a 0,89) y lee bajo en 2013; no es concluyente. El piranómetro de Yulara cambia las tasas menos de 0,25 puntos.
+- El indicador de saturación y los de disponibilidad se calculan con la propia potencia. Como covariables absorben parte de la pérdida, así que sus tasas se leen como descomposición y no como tasas alternativas. Con cobertura y fracción de producción como covariables, los seis sistemas de Yulara con alarma quedan entre −0,5 y 1,8 %/año, coherente con la restricción a días completos.
+- La tasa de los sistemas estables depende de la ventana: con 2011–2016, DS2 y DS3 dan −0,1 %/año; con 2013–2021, 1,4 y 1,1.
+
+**Generador de la simulación (WP4).** DS3 y DS17 como base. El modelo físico ajusta con R² de 0,69 en DS3 y 0,36 en DS17, cuyo ruido es tres veces mayor. Con pérdida nula y sin ruido la tendencia bruta es una ganancia de 1,07 %/año en Alice Springs y de 0,64 en Yulara, por la subida de la irradiancia. En el escenario de huecos, una pérdida de 0,5 %/año se convierte en una ganancia aparente de 0,32 con la cobertura real de DS14.
+
 ### La irradiancia medida no es estable en el tiempo (18 de diciembre de 2026, preliminar) {#sec-sensor}
 
 Apareció al revisar el generador de la simulación: con pérdida nula y sin ruido, la tendencia bruta de la energía simulada en Alice Springs es una ganancia de 1,07 %/año, porque la irradiancia medida sube. Tres contrastes hechos en la sesión principal sobre la irradiancia global de la estación (media diaria de la especificación revisada, DS3 y DS17):

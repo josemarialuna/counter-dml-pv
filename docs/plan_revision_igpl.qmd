@@ -257,7 +257,7 @@ La recta solo es el modelo preferido en DS5. En el resto de Alice Springs se pre
 - DS7 y DS10 solo incumplen el R² de energía. Ese R² es negativo por construcción cuando la pérdida es grande, porque el modelo de energía no ve el tiempo. Como dato descriptivo, el R² del modelo completo (con el término del tiempo) es 0,52 en DS7 y 0,68 en DS10, frente a 0,04–0,11 en las seis alarmas de Yulara. Queda por decidir si el artículo mantiene el corte del revisor tal cual o lo complementa con este segundo indicador.
 - DS14 y DS17 solo incumplen la forma; DS6 y DS13, el R² y la forma.
 
-### La irradiancia medida no es estable en el tiempo (18 de diciembre de 2026, preliminar) {#sec-sensor}
+### La irradiancia medida no es estable en el tiempo (18 de diciembre de 2026) {#sec-sensor}
 
 Apareció al revisar el generador de la simulación: con pérdida nula y sin ruido, la tendencia bruta de la energía simulada en Alice Springs es una ganancia de 1,07 %/año, porque la irradiancia medida sube. Tres contrastes hechos en la sesión principal sobre la irradiancia global de la estación (media diaria de la especificación revisada, DS3 y DS17):
 
@@ -274,7 +274,7 @@ Dos datos más de la misma estación, tomados del panel diario amplio:
 - En Alice Springs, el cociente entre el sensor inclinado y el horizontal es 1,08 en 2014 y 1,09–1,11 en 2015–2018 y 2020, y baja a 1,05 en 2019 y 1,07 en 2021: los mismos dos años en que el horizontal lee alto frente al satélite. El número de filas por día es constante (288), así que no es un efecto de cobertura.
 - En Yulara, el mínimo diario medio de la irradiancia es +6,9 W/m² en 2016 y entre −5,5 y −6,1 W/m² de 2017 en adelante: el cero del sensor cambió unos 12 W/m², cerca del 5 % de la media diaria.
 
-Lectura provisional. Una parte de la subida de Alice Springs es real (2011 fue un año húmedo y 2019 uno muy seco, y el satélite lo recoge), pero la estación sube aproximadamente medio punto por año más que el satélite. Si esa parte es un sesgo del sensor, las tasas ajustadas por meteorología de los catorce sistemas de Alice Springs, que comparten sensor, estarían infladas en una cantidad de ese orden: es el caso del escenario `sensor` de la simulación. Afectaría sobre todo a la lectura de las derivas moderadas (R2.14). El satélite tiene su propia incertidumbre, de modo que la conclusión no es firme.
+Lectura provisional. Una parte de la subida de Alice Springs es real (2011 fue un año húmedo y 2019 uno muy seco, y el satélite lo recoge), pero la estación sube aproximadamente medio punto por año más que el satélite. Si esa parte es un sesgo del sensor, las tasas ajustadas por meteorología de los catorce sistemas de Alice Springs, que comparten sensor, estarían infladas en una cantidad de ese orden: es el caso del escenario `sensor` de la simulación. Afectaría sobre todo a la lectura de las derivas moderadas (R2.14). El satélite tiene su propia incertidumbre; el contraste a mediodía que cierra este apartado no depende de él.
 
 **Con la irradiancia por satélite, las tasas de Alice Springs bajan en torno a 0,3 puntos.** Ajuste de la especificación revisada sustituyendo la irradiancia de la estación por la del satélite, con los mismos días (`tasas_irradiancia_satelite.csv`):
 
@@ -298,7 +298,88 @@ Lectura provisional. Una parte de la subida de Alice Springs es real (2011 fue u
 - El ajuste de energía empeora algo con el satélite (R² de DS3: 0,83 frente a 0,90), como cabe esperar de una celda de satélite frente a un sensor local. La correlación diaria entre las dos irradiancias es 0,95 en Alice Springs y 0,89 en Yulara.
 - DS2, DS3 y DS5 quedan entre 0,45 y 0,61 %/año, dentro de los valores típicos publicados.
 
-Qué falta: comparar con el conjunto de irradiancia inclinada de WP5 y contrastar el índice de cielo claro con los datos de cinco minutos a mediodía, para separar lo que es sesgo del sensor de lo que es incertidumbre del satélite. Los datos de satélite y los cálculos de este apartado están en `revision_igpl/resultados/wp5_referencia_satelite/` y se generan con `scripts/wp5_referencia_satelite.py`.
+**Contraste a mediodía en días despejados: la deriva es del sensor de Alice Springs.** En un día despejado la irradiancia global a mediodía depende casi solo de la geometría solar, así que un modelo de cielo claro, que no cambia de un año a otro, sirve de referencia fija. Con los datos de cinco minutos se toman los días en que la lectura de 11:30 a 13:30 sigue la forma del modelo (coeficiente de variación del cociente lectura/modelo de hasta el 1 %), sin seleccionar por el nivel de la lectura. Quedan 1546 días en Alice Springs y 1050 en Yulara (`scripts/wp5_sensor_mediodia.py`, `sensor_mediodia_anual.csv`).
+
+| Año | Alice Springs: días | Lectura / modelo | Estación / satélite | Yulara: días | Lectura / modelo |
+| --- | --- | --- | --- | --- | --- |
+| 2011 | 46 | 1,037 | 0,998 | | |
+| 2012 | 119 | 1,048 | 0,989 | | |
+| 2013 | 160 | 1,057 | 1,010 | | |
+| 2014 | 154 | 1,062 | 1,015 | | |
+| 2015 | 170 | 1,070 | 1,024 | | |
+| 2016 | 115 | 1,064 | 1,019 | 108 | 1,042 |
+| 2017 | 188 | 1,070 | 1,023 | 186 | 1,029 |
+| 2018 | 161 | 1,098 | 1,050 | 194 | 1,043 |
+| 2019 | 163 | 1,119 | 1,073 | 210 | 1,040 |
+| 2020 | 123 | 1,116 | 1,061 | 176 | 1,041 |
+| 2021 | 147 | 1,108 | 1,060 | 176 | 1,044 |
+
+: Mediana anual, en días despejados, del cociente entre la irradiancia global leída a mediodía y el modelo de cielo claro de Ineichen, y del cociente diario estación/satélite en esos mismos días. {#tbl-mediodia}
+
+- **Alice Springs.** La lectura pasa de 1,04 veces el modelo en 2011 a 1,11–1,12 en 2019–2021: +0,64 %/año con efecto fijo por mes, igual con el modelo de Haurwitz que con el de Ineichen. Hay una subida gradual hasta 2017 y dos escalones, en 2018 y 2019. Los percentiles 10 y 90 también suben (un 4 % y un 8 % entre 2011 y 2021), así que no es un efecto de unos pocos días. Con un criterio de día despejado más estricto (0,5 %) la pendiente es +0,55 %/año.
+- **Dos referencias independientes coinciden.** En esos mismos días el cociente estación/satélite sube +0,59 %/año. El sensor lee en 2019–2021 en torno a un 7 % más que en 2011 para el mismo cielo.
+- **Yulara es estable.** La lectura se mantiene entre 1,03 y 1,04 veces el modelo (+0,13 %/año) y el cociente entre el piranómetro y el sensor global no tiene tendencia (+0,02 %/año). El cambio de cero de 2016 afecta a la media diaria pero no a la lectura de mediodía. Los dos emplazamientos leen 1,04 veces el modelo cuando son estables, lo que apunta a que el nivel correcto de Alice Springs es el de 2011.
+- **El sensor inclinado tampoco es fiable en 2019.** Su cobertura anual cae al 55 % ese año, y por eso RdTools lo excluye de su selección de años.
+
+**Cuánto afecta a las tasas.** La potencia media de mediodía en esos días despejados se puede normalizar por la irradiancia del modelo o por la del sensor. La pérdida que resulta, con corrección de temperatura ambiente y efecto fijo por mes:
+
+| Sistema | Mediodía despejado, normalizado por el modelo | Mediodía despejado, normalizado por el sensor | DML con irradiancia de la estación | DML con irradiancia del satélite |
+| --- | --- | --- | --- | --- |
+| DS1 | 1,16 | 1,88 | 1,87 | 1,58 |
+| DS2 | 0,66 | 1,34 | 0,90 | 0,61 |
+| DS3 | 0,65 | 1,36 | 0,75 | 0,45 |
+| DS4 | 1,82 | 2,54 | 1,61 | 1,28 |
+| DS5 | 0,63 | 1,33 | 0,90 | 0,57 |
+
+: Pérdida en %/año de los cinco sistemas de fiabilidad alta según la referencia de irradiancia. Las dos primeras columnas miden potencia de mediodía en días despejados; las dos últimas, energía diaria de todos los días. {#tbl-referencias}
+
+- Una tasa calculada dividiendo la potencia por la lectura del sensor absorbe la deriva entera: 0,7 puntos de más en los cinco sistemas.
+- DML con la irradiancia de la estación absorbe menos: está 0,3 puntos por encima de DML con el satélite. En DS2, DS3 y DS5 la tasa normalizada por el modelo (0,63–0,66) queda entre las dos versiones de DML.
+- Las columnas no miden lo mismo (potencia de mediodía frente a energía diaria), así que no son intercambiables; en DS1 y DS4 no quedan en el mismo orden. Lo que sí sostienen las cuatro es que DS2, DS3 y DS5 pierden entre 0,45 y 0,90 %/año y que DS1 y DS4 pierden más.
+- El escenario `sensor` de la simulación medirá cuánto sesga a cada estimador una deriva del 1 %/año.
+
+Los datos de satélite y los cálculos de este apartado están en `revision_igpl/resultados/wp5_referencia_satelite/` y se generan con `scripts/wp5_referencia_satelite.py` y `scripts/wp5_sensor_mediodia.py`.
+
+### Hallazgos de la oleada 3 (18 de diciembre de 2026) {#sec-oleada3}
+
+**Tabla conjunta de métodos (WP6; R1.3, R2.8, R2.10, R2.18).** DML revisada se reajusta sobre los años que usó cada método de referencia, para comparar con los mismos años (`revision_igpl/resultados/wp6_metodos/comparacion_conjunta.csv`). RdTools es el caso con cobertura mínima anual del 55 % en la irradiancia inclinada.
+
+| Sistema | DML revisada | DML, días completos | Contrafactual | DML, años del contrafactual | RdTools | DML, años de RdTools | YoY del artículo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,87 | 1,90 | 1,76 | 1,87 | 1,83 | 2,31 | 0,27 |
+| DS2 | 0,90 | 0,92 | 0,90 | 0,90 | 0,84 | 1,33 | −0,75 |
+| DS3 | 0,75 | 0,76 | 0,77 | 0,75 | 0,88 | 1,04 | −0,71 |
+| DS4 | 1,61 | 1,60 | 1,52 | 1,61 | 1,00 | 2,04 | 0,91 |
+| DS5 | 0,90 | 0,87 | 0,88 | 0,90 | 0,55 | 0,88 | 2,87 |
+| DS6 | 1,52 | 0,54 | 1,58 | 1,52 | 0,36 | 0,58 | 2,63 |
+| DS7 | 17,84 | 17,91 | 9,41 | 17,84 | 5,85 | 16,31 | 8,42 |
+| DS8 | 0,98 | 1,60 | 1,76 | 2,04 | 1,34 | −3,22 | 4,30 |
+| DS9 | 11,85 | 1,07 | 6,93 | 11,85 | −8,60 | −5,29 | −8,85 |
+| DS10 | 15,35 | 15,32 | 10,04 | 15,35 | 1,31 | 14,04 | 9,68 |
+| DS11 | 6,12 | 3,86 | 4,67 | 6,12 | 1,12 | 5,60 | 1,63 |
+| DS12 | 2,11 | 2,09 | 2,13 | 2,11 | 2,31 | 2,54 | 7,14 |
+| DS13 | 2,52 | 1,02 | 2,26 | 2,52 | 1,68 | 3,64 | 0,62 |
+| DS14 | 2,30 | 2,51 | 2,03 | 2,13 | 5,39 | 4,01 | 6,82 |
+| DS15 | 15,44 | 1,15 | 13,46 | 19,46 | 1,30 | 15,44 | −1,66 |
+| DS16 | 14,67 | 0,75 | 13,09 | 18,86 | 1,46 | 14,67 | −0,77 |
+| DS17 | −2,34 | −1,99 | −2,12 | −3,25 | 0,20 | −2,34 | −16,29 |
+| DS18 | 6,77 | 0,74 | 1,44 | 1,29 | 1,31 | 6,77 | −1,80 |
+| DS19 | 6,63 | 0,37 | 7,29 | 8,07 | 0,72 | 6,63 | −1,57 |
+| DS20 | 5,59 | −0,59 | 6,74 | 7,38 | −0,39 | 5,59 | −1,45 |
+| DS21 | 7,44 | 0,76 | 7,59 | 9,02 | 0,95 | 7,44 | −1,49 |
+
+: Tasas en %/año, pérdida positiva. Años del contrafactual: 2011–2021 en Alice Springs (sin 2014 en DS8 y sin un año en DS14; desde 2014 en DS10 y DS12) y 2017–2021 en Yulara. Años de RdTools: 2013–2018, 2020 y 2021 en Alice Springs y 2016–2021 en Yulara. {#tbl-conjunta}
+
+- **DML y el contrafactual coinciden donde la pérdida es regular.** Con los mismos años, la diferencia en DS1–DS5 no pasa de 0,11 puntos (mediana 0,02). En los 21 sistemas el orden es casi el mismo (correlación de rangos 0,99) y ningún par tiene signo opuesto. Las magnitudes se separan en los sistemas con paradas: 17,8 frente a 9,4 en DS7 y 19,5 frente a 13,5 en DS15.
+- **RdTools no ve las alarmas de Yulara, y DML tampoco cuando se limita a los días con producción completa.** RdTools da entre −0,4 y 1,5 %/año en los siete sistemas de Yulara. DML revisada da entre 5,6 y 15,4 en los seis con alarma, y entre −0,6 y 1,2 con solo días de producción completa. En esos seis, la diferencia entre DML con días completos y RdTools queda entre −0,71 y −0,14 puntos. Los dos métodos discrepan por la disponibilidad, no por el estado de los módulos.
+- **En DS1–DS5, DML queda por encima de RdTools con los mismos años**: 0,16 a 1,04 puntos, 0,50 de media, con el mismo orden salvo un par (correlación de rangos 0,90). Los años de RdTools dan además tasas de DML más altas que la ventana completa (DS1: 2,31 frente a 1,87), otra muestra de que la tasa depende de la ventana.
+- **El YoY del artículo no concuerda con ningún método.** Es la mediana de los cambios anuales de la energía bruta, sin ajuste meteorológico: correlación de rangos −0,06 con DML revisada y signo opuesto en 9 sistemas. Sirve como referencia ingenua, no como validación.
+- **El valor de −699 %/año de RdTools en DS9 (caso de cobertura del 90 %) es degenerado, no un error de cálculo.** DS9 produce 0,1–0,3 kWh/día en 2014–2016 y en 2020, frente a 10 en 2011–2012. Con 2016 como año base, casi todos los cocientes interanuales son de un orden de magnitud. Ese caso no se cita como tasa.
+- El informe del subagente traía mal copiada una fila del resumen (Yulara frente al YoY); el archivo `comparacion_conjunta_resumen.csv` es correcto (diferencia media 11,32).
+
+**Comprobación por inyección (WP4, R2.7).** A los paneles revisados de DS1–DS4 se les añade una pérdida lineal conocida de 0,5 y 1 %/año y se mide cuánto cambia cada estimador (`wp4_simulacion/corridas/inyeccion.csv`). Los estimadores A, L y C, con bosque aleatorio y con Ridge, recuperan el cambio esperado con un error menor de 0,03 puntos. El estimador B lo sobrestima en torno a un 20 % (0,09–0,11 puntos de más con 0,5 %/año), coherente con el cociente entre B y C de @tbl-albc. La fórmula del cambio esperado que fijé al principio omitía un término de segundo orden; está corregida en el código.
+
+**Simulación completa (WP4).** En curso: 200 repeticiones por escenario en los dos emplazamientos. Sus resultados se añadirán aquí.
 
 ## Respuesta a cada observación {#sec-respuestas}
 
@@ -616,7 +697,10 @@ Pendientes:
 1. **Plazo y formato.** La carta no trae fecha límite ni decisión del editor.
 2. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
 3. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.
-4. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas.
+4. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas. La parada de Yulara de junio a noviembre de 2020 no tiene causa documentada.
+5. **Cambio de mensaje del artículo.** Con la revisión, las alarmas pasan a leerse como pérdidas de disponibilidad y no como degradación, y solo DS1–DS5 tienen fiabilidad alta. Conviene validarlo con los coautores antes de redactar el manuscrito (oleada 4).
+6. **Deriva del sensor de Alice Springs.** Hay que decidir cuánto entra en el artículo. El contraste a mediodía (@tbl-mediodia) solo usa datos de la propia estación y un modelo de cielo claro; el del satélite añade una fuente externa. Propuesta: el primero en el artículo, como limitación de los datos, y el segundo en la carta.
+7. **Criterio de R² de energía.** Mantener el corte de 0,4 pedido por el revisor tal cual, o complementarlo con el R² del modelo completo (afecta a DS7 y DS10).
 
 ## Riesgos
 

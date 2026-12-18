@@ -21,7 +21,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue y la parte 4.
 ## Resumen
 
 1. Los revisores pidieron, en el fondo, dos cosas: demostrar que las cifras del artículo son fiables y demostrar que el método aporta algo frente a alternativas más sencillas.
-2. Hemos hecho casi todos los análisis que pedían. Queda terminar una simulación (acaba hoy) y escribir el manuscrito revisado y la carta de respuesta.
+2. Hemos hecho casi todos los análisis que pedían, incluida la simulación, que ya ha terminado. Queda escribir el manuscrito revisado y la carta de respuesta.
 3. Al hacerlos hemos descubierto que tres de las 21 cifras del artículo enviado estaban mal, por un defecto en la preparación de los datos que nadie había visto. Las otras 18 apenas cambian.
 4. Las «alarmas» del artículo (sistemas que parecían perder mucho rendimiento) no son degradación de los paneles. Son paradas de las plantas o averías, y en la mayoría sabemos cuáles.
 5. El revisor más crítico decía que nuestro método (DML) no aportaba nada frente a algo más sencillo. Tiene razón en parte: un método sencillo da casi las mismas cifras en estos datos.
@@ -324,7 +324,7 @@ Tomamos los datos reales de DS1 a DS4 y les restamos artificialmente una pérdid
 
 #### Prueba 2: instalaciones simuladas
 
-Construimos instalaciones ficticias en las que sabemos exactamente cuánto se pierde. Usan la meteorología real de la estación, una fórmula física sencilla para la producción y unas fluctuaciones copiadas de las reales. Repetimos cada caso 200 veces. Los ocho casos de Alice Springs han terminado; los de Yulara están calculándose.
+Construimos instalaciones ficticias en las que sabemos exactamente cuánto se pierde. Usan la meteorología real de la estación, una fórmula física sencilla para la producción y unas fluctuaciones copiadas de las reales. Repetimos cada caso 200 veces en cada emplazamiento, 3.200 simulaciones en total. Primero los resultados de Alice Springs:
 
 | Caso simulado | Pérdida verdadera | Sin descontar la meteorología | Regresión sencilla | DML |
 | --- | --- | --- | --- | --- |
@@ -340,7 +340,7 @@ Qué se lee en la tabla:
 
 1. **Descontar la meteorología es imprescindible.** Sin hacerlo (tercera columna) el error es de 1,1 puntos, porque la radiación sube durante el periodo.
 2. **El método distingue bien los casos**: ordena correctamente las pérdidas y responde casi punto por punto cuando la pérdida aumenta.
-3. **No inventa alarmas.** En ninguna de las 1.600 repeticiones la tasa supera el 3 %/año. Ni una pérdida moderada ni una caída del 15 % producen las tasas de dos cifras del artículo.
+3. **No inventa alarmas.** En ninguna de las 1.600 repeticiones de Alice Springs la tasa supera el 3 %/año. Ni una pérdida moderada ni una caída del 15 % producen las tasas de dos cifras del artículo.
 4. **Se queda sistemáticamente 0,23 puntos por debajo de la verdad.** Esto no lo esperábamos, y lo explico a continuación.
 5. **Los días con datos incompletos también mueven la tasa.** En el octavo caso, que no está en la tabla, se impone una pérdida de 0,5 %/año y se copian los huecos de datos de una instalación real. DML da −0,02 en lugar del 0,28 que da sin huecos: los huecos por sí solos desplazan la tasa 0,3 puntos. Es otra razón para mirar también la tasa con solo los días de producción normal.
 6. **Un sensor que lee de más infla la tasa.** Con una deriva del 1 %/año, DML pasa de −0,23 a 0,42: sube 0,65 puntos. La deriva real del sensor de Alice Springs es de unos 0,6 %/año, lo que supondría unos 0,4 puntos. Es coherente con los 0,3 puntos que bajan las tasas reales al usar el satélite (hallazgo 8).
@@ -355,12 +355,22 @@ He buscado la causa y está identificada:
 
 Comprobaciones: sin las fluctuaciones, todos los métodos dan 0,00 exacto; con las fluctuaciones desordenadas al azar, también. Y si a la regresión se le añade la época del año como variable, el sesgo baja de −0,24 a −0,09.
 
+#### Qué añade la simulación de Yulara
+
+En Yulara solo hay seis años de datos y la producción real se explica peor con la meteorología. La simulación lo refleja:
+
+- **El resultado es mucho más incierto.** Entre una repetición y otra, la tasa varía con una desviación de 1,5 puntos, frente a 0,12 en Alice Springs. Una instalación simulada sin ninguna pérdida puede dar cualquier valor entre −3 y +3 %/año. Con seis años de datos no se puede medir una pérdida moderada.
+- **El mismo sesgo, algo mayor:** el método se queda entre 0,3 y 0,4 puntos por debajo de la verdad.
+- **Sin pérdida no hay alarmas:** la tasa supera el 3 %/año en 1 de 200 repeticiones y el 5 %/año en ninguna.
+- **Una parada sí produce una alarma.** Simulamos una instalación que pierde solo un 0,5 %/año pero que pasa nueve meses produciendo al 30 %. En seis años de datos, eso da una tasa media de 4,1 %/año, y supera el 5 %/año en el 30 % de las repeticiones. Es justo lo que vimos en las instalaciones reales de Yulara (hallazgo 4), donde la parada fue más severa: seis meses prácticamente a cero.
+- **El sensor con deriva infla la tasa** en unos 0,9 puntos por cada 1 % anual de deriva, algo más que en Alice Springs.
+
 **Qué implica.**
 
 - La validación sale bien en lo esencial y hay que contarla así: el método responde a la pérdida, no inventa alarmas y necesita el ajuste meteorológico.
 - Hay que publicar también el sesgo de 0,2 puntos. Es un resultado negativo, pero pequeño y con causa conocida, y según nuestras reglas se publica.
 - En las instalaciones reales de Alice Springs actúan dos errores de signo contrario: el del sensor infla la tasa (unos 0,3–0,4 puntos) y el de la estacionalidad la reduce (unos 0,2). No se compensan exactamente. Como estimación gruesa, las tasas de DS1 a DS5 podrían estar infladas entre 0,1 y 0,3 puntos.
-- Los márgenes de error no recogen estos sesgos. En la simulación, el margen robusto principal contiene el valor verdadero solo en el 35 % de las repeticiones con bosque aleatorio y en torno al 60 % con el modelo lineal; el más exigente, que se calcula con el modelo lineal, en el 84–89 %. Lo deseable sería el 95 %. Y con pérdida nula, el margen enviado afirma que hay pérdida o ganancia en el 86 % de las repeticiones. Hay que ser prudentes al decir que una tasa pequeña es «significativa».
+- Los márgenes de error no recogen estos sesgos. En la simulación de Alice Springs, el margen robusto principal contiene el valor verdadero solo en el 35 % de las repeticiones con bosque aleatorio y en torno al 60 % con el modelo lineal; el más exigente, que se calcula con el modelo lineal, en el 84–89 %. Lo deseable sería el 95 %. Y con pérdida nula, el margen enviado afirma que hay pérdida o ganancia en el 86 % de las repeticiones. En Yulara, donde el ruido es mucho mayor que el sesgo, los márgenes funcionan mejor: el principal contiene la verdad en el 80–84 % de las repeticiones y el más exigente en el 97–98 %. Hay que ser prudentes al decir que una tasa pequeña es «significativa».
 - Se puede intentar reducir el sesgo añadiendo la época del año al modelo. Es la decisión 3.
 
 ### Hallazgo 10. Cuántas tasas son fiables
@@ -456,7 +466,7 @@ Una comprobación que sí preocupa: **la tasa depende del periodo analizado.** C
 | Revisor 2 | La prueba de robustez no demuestra nada | Análisis hecho | Cinco combinaciones de modelos y varios conjuntos de variables |
 | Revisor 2 | Los bloques no coinciden con años completos | Análisis hecho | Con años completos la tasa cambia menos de 0,05 puntos |
 | Revisor 2 | 18 %/año es imposible; la caída no es lineal | Análisis hecho | Se le da la razón (hallazgo 4) |
-| Revisor 2 | Falta validar con degradación conocida | Casi hecho | Hallazgo 9. Falta la simulación de Yulara |
+| Revisor 2 | Falta validar con degradación conocida | Análisis hecho | Hallazgo 9 |
 | Revisor 2 | Comparar con el congreso instalación a instalación | Análisis hecho | Hallazgo 7 |
 | Revisor 2 | No se explica el YoY ni sus signos opuestos | Análisis hecho | Hallazgo 7 |
 | Revisor 2 | Seguidores solares y radiación inadecuada | Hecho en parte | Datos de las instalaciones corregidos. La radiación en el plano de los paneles no es utilizable (faltan años) |
@@ -578,7 +588,7 @@ La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce
 
 ### Lo que falta, por orden
 
-1. **Hoy:** termina la simulación. Reviso los resultados completos y actualizo el plan y este documento.
+1. **Hecho hoy:** la simulación ha terminado y sus resultados están en el plan y en este documento.
 2. **Tú:** decisiones 1 a 4.
 3. **Si las apruebas:** el análisis con la época del año (decisión 3) y la comprobación por periodos (punto débil 1).
 4. **Escritura:** manuscrito revisado y carta de respuesta. Incluye rehacer todas las tablas con la versión revisada, las dos figuras nuevas, la tabla que compara enviada y revisada, la descripción de la preparación de datos, los trabajos relacionados y las referencias.

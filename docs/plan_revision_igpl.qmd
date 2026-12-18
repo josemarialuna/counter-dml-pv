@@ -379,7 +379,59 @@ Los datos de satélite y los cálculos de este apartado están en `revision_igpl
 
 **Comprobación por inyección (WP4, R2.7).** A los paneles revisados de DS1–DS4 se les añade una pérdida lineal conocida de 0,5 y 1 %/año y se mide cuánto cambia cada estimador (`wp4_simulacion/corridas/inyeccion.csv`). Los estimadores A, L y C, con bosque aleatorio y con Ridge, recuperan el cambio esperado con un error menor de 0,03 puntos. El estimador B lo sobrestima en torno a un 20 % (0,09–0,11 puntos de más con 0,5 %/año), coherente con el cociente entre B y C de @tbl-albc. La fórmula del cambio esperado que fijé al principio omitía un término de segundo orden; está corregida en el código.
 
-**Simulación completa (WP4).** En curso: 200 repeticiones por escenario en los dos emplazamientos. Sus resultados se añadirán aquí.
+**Simulación completa (WP4, R2.7; apoya R2.1, R2.5 y R2.6).** 200 repeticiones por escenario en los dos emplazamientos, 3.200 en total, sin fallos (`wp4_simulacion/corridas/resumen_estimadores.csv` y `resumen_intervalos.csv`). Media de la tasa estimada:
+
+| Emplazamiento | Escenario | Pérdida verdadera total | A | L | B, RF | C, RF | C, Ridge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Alice Springs | Sin pérdida | 0,00 | −1,10 | −0,22 | −0,29 | −0,23 | −0,20 |
+| | Lineal 0,5 | 0,51 | −0,59 | 0,29 | 0,33 | 0,28 | 0,32 |
+| | Lineal 1 | 1,06 | −0,05 | 0,83 | 0,98 | 0,82 | 0,86 |
+| | Lineal 2 | 2,25 | 1,14 | 2,02 | 2,40 | 2,00 | 2,06 |
+| | Parada | 1,27 | 0,15 | 0,99 | 1,21 | 1,03 | 1,15 |
+| | Salto | 2,22 | 1,12 | 2,00 | 2,35 | 1,95 | 2,03 |
+| | Sensor con deriva | 0,00 | −1,10 | 0,59 | 0,49 | 0,42 | 0,63 |
+| | Huecos | −0,32 | −1,27 | −0,05 | −0,06 | −0,02 | −0,01 |
+| Yulara | Sin pérdida | 0,00 | −1,41 | −0,35 | −0,37 | −0,32 | −0,34 |
+| | Lineal 0,5 | 0,50 | −0,93 | 0,14 | 0,24 | 0,16 | 0,15 |
+| | Lineal 1 | 1,01 | −0,44 | 0,63 | 0,87 | 0,65 | 0,65 |
+| | Lineal 2 | 2,09 | 0,60 | 1,68 | 2,19 | 1,68 | 1,69 |
+| | Parada | 4,07 | 2,73 | 3,44 | 5,12 | 4,06 | 3,67 |
+| | Salto | 4,23 | 2,70 | 3,78 | 4,84 | 3,77 | 3,81 |
+| | Sensor con deriva | 0,00 | −1,41 | 0,52 | 0,75 | 0,64 | 0,53 |
+| | Huecos | 0,15 | −1,40 | −0,35 | −0,35 | −0,31 | −0,31 |
+
+: Media de 200 repeticiones, en %/año. La pérdida subyacente es 0,5 %/año en los escenarios de parada y de huecos y nula en los de salto y de sensor. Desviación típica entre repeticiones de C: 0,12 puntos en Alice Springs y 1,5 en Yulara. {#tbl-simulacion}
+
+- **El ajuste meteorológico es imprescindible.** La tendencia bruta (A) se equivoca en 1,1 puntos en Alice Springs y en 1,4 en Yulara, porque la irradiancia medida sube en la ventana.
+- **C y L responden a la pérdida casi punto por punto, con un sesgo constante.** En Alice Springs, C con bosque queda entre 0,23 y 0,25 puntos por debajo de la pérdida lineal verdadera; en Yulara, entre 0,32 y 0,41. L da lo mismo que C: el error cuadrático medio de ambos es de 0,26 puntos en Alice Springs y de 1,5 en Yulara. La simulación no muestra ventaja de C sobre L.
+- **Causa del sesgo, diagnosticada en la sesión principal.** Sin ruido, todos los estimadores dan 0,00 en Alice Springs, y con el ruido barajado también. El ruido, que procede de los residuos reales, tiene un patrón estacional: la energía real es 0,88 veces la del modelo físico en diciembre y enero y 1,18 veces en junio, como cabe esperar de módulos inclinados cuando se usa irradiancia horizontal. Ese patrón reduce un 13 % el coeficiente de la irradiancia (0,087 frente a 0,101), y como la irradiancia sube en la ventana, la parte no ajustada aparece como ganancia. Con armónicos estacionales en L, el sesgo baja de −0,24 a −0,09 (20 repeticiones). El mecanismo afecta a cualquier estimador que ajuste con irradiancia horizontal diaria.
+- **B no es mejor, aunque a veces acierte.** Su inflación de un 20 % compensa el sesgo negativo en algunas pérdidas (lineal 1 en Alice Springs) y lo sobrepasa en otras (lineal 2, parada de Yulara: 5,12 frente a 4,07).
+- **Un sensor con deriva del 1 %/año infla C** en 0,65 puntos con bosque y 0,83 con Ridge en Alice Springs, y en 0,96 y 0,87 en Yulara. Con la deriva medida en Alice Springs, de unos 0,6 %/año (@sec-sensor), serían unos 0,4–0,5 puntos, del orden de los 0,3 que bajan las tasas reales al usar el satélite. La residualización del tiempo no protege de una covariable con tendencia espuria, al contrario de lo que el plan dejaba abierto en R2.1.
+- **Los huecos de datos desplazan la tasa.** En Alice Springs, con la cobertura real de DS14, C pasa de 0,28 a −0,02 para la misma pérdida subyacente; en Yulara, de 0,16 a −0,31.
+- **Falsas alarmas.** En Alice Springs ninguna repetición de ningún escenario supera el 3 %/año. En Yulara, sin pérdida, C con bosque supera el 3 %/año en 1 de 200 repeticiones y el 5 en ninguna. Con una parada de 270 días al 30 % en una ventana de seis años, lo supera en el 75 % y el 30 %: una parada en una ventana corta basta para producir tasas de alarma sin degradación, que es lo observado en los datos reales de Yulara.
+- **Yulara no permite medir una pérdida moderada.** Con seis años y el ruido de DS17, la tasa de una repetición se mueve ±3 puntos (dos desviaciones típicas) alrededor de su media.
+
+Cobertura del valor verdadero total por los intervalos al 95 %, en los cuatro escenarios lineales:
+
+| Intervalo | Alice Springs, RF | Alice Springs, Ridge | Yulara, RF | Yulara, Ridge |
+| --- | --- | --- | --- | --- |
+| Nominal | 12–14 % | 18–20 % | 36–39 % | 38 % |
+| HAC, 365 días | 35–36 % | 56–66 % | 80 % | 84 % |
+| HAC, 90 días | 41–45 % | 78–84 % | 84–86 % | 89–90 % |
+| HAC, retardo automático | 21–23 % | 38–42 % | 63–66 % | 68–69 % |
+| Remuestreo por bloques | 35–36 % | 69–73 % | 86–88 % | 92 % |
+| Jackknife por años | | 84–89 % | | 97–98 % |
+
+: Proporción de repeticiones en que el intervalo contiene la pérdida verdadera. {#tbl-cobertura}
+
+- **Ningún intervalo alcanza el 95 % en Alice Springs**, porque el sesgo de 0,2 puntos es comparable a la semianchura de los intervalos (cuya anchura total es de 0,4–0,8 puntos). En Yulara, donde el ruido domina al sesgo, el HAC de 365 días cubre el 80–84 % y el jackknife el 97–98 %.
+- **El intervalo nominal es inservible**: cubre entre el 12 % y el 39 %, y con pérdida nula excluye el cero en el 86 % de las repeticiones de Alice Springs y en el 64 % de las de Yulara.
+- El retardo automático es demasiado corto. El HAC de 365 días, fijado como principal, es el más ancho de los HAC en las paradas y cubre algo menos que el de 90 días en los escenarios lineales.
+- Con RF la cobertura es menor que con Ridge a igual intervalo, porque los intervalos de RF son más estrechos y el sesgo es el mismo.
+
+Consecuencia para la clasificación: la condición «el intervalo robusto excluye el cero» no basta para afirmar que una tasa pequeña es distinta de cero. En DS1–DS5 las tasas (0,75–1,87) superan en varias veces el sesgo simulado, pero la lectura de sus intervalos debe añadir una incertidumbre sistemática de unos 0,3 puntos.
+
+Nota de ejecución: el registro repite un aviso de scikit-learn sobre la propagación de su configuración a los hilos, que no afecta a los resultados; el ajuste cruzado propio reproduce `estimar_dml` exactamente.
 
 ## Respuesta a cada observación {#sec-respuestas}
 
@@ -701,6 +753,8 @@ Pendientes:
 5. **Cambio de mensaje del artículo.** Con la revisión, las alarmas pasan a leerse como pérdidas de disponibilidad y no como degradación, y solo DS1–DS5 tienen fiabilidad alta. Conviene validarlo con los coautores antes de redactar el manuscrito (oleada 4).
 6. **Deriva del sensor de Alice Springs.** Hay que decidir cuánto entra en el artículo. El contraste a mediodía (@tbl-mediodia) solo usa datos de la propia estación y un modelo de cielo claro; el del satélite añade una fuente externa. Propuesta: el primero en el artículo, como limitación de los datos, y el segundo en la carta.
 7. **Criterio de R² de energía.** Mantener el corte de 0,4 pedido por el revisor tal cual, o complementarlo con el R² del modelo completo (afecta a DS7 y DS10).
+8. **Sesgo por estacionalidad.** La simulación muestra que el ajuste con irradiancia horizontal diaria subestima la pérdida unos 0,2–0,4 puntos cuando la irradiancia tiene tendencia (@tbl-simulacion). Hay que decidir si solo se documenta o si se añade una sensibilidad con términos estacionales como covariables, en la simulación y en los 21 sistemas. Si se añade, sus parámetros se fijan en @sec-prefijado antes de ejecutarla.
+9. **Presentación de la aportación de DML.** La regresión lineal L iguala a C en los datos reales y en la simulación. Propuesta: presentar la aportación como el marco de diagnóstico completo y reconocer que la versión lineal basta en estos datos.
 
 ## Riesgos
 

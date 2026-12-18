@@ -142,6 +142,45 @@ En DS1–DS6 y DS12–DS14 los dos métodos difieren menos de 0,25 puntos.
 
 **Las siete identidades erróneas de la tabla 7 quedan confirmadas** con las fichas del operador.
 
+### Especificación revisada definitiva (18 de diciembre de 2026) {#sec-revisada}
+
+Las tres especificaciones están calculadas para los 21 sistemas y las tres configuraciones. Las cifras salen de `revision_igpl/resultados/wp1_auditoria/especificaciones/reconciliacion.csv` y `resultados.csv`. La sesión principal recalculó por separado los paneles revisados de DS8, DS14 y DS21 a partir de los datos de cinco minutos: fechas y covariables coinciden exactamente y la energía difiere menos de 10⁻¹³ kWh.
+
+| Sistema | Enviada | Filtrada | Revisada | R² energía enviada | R² energía revisada | R² tiempo revisada |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,74 | 1,70 | 1,87 | 0,82 | 0,78 | −0,65 |
+| DS2 | 0,94 | 0,89 | 0,90 | 0,87 | 0,86 | −0,65 |
+| DS3 | 0,79 | 0,75 | 0,75 | 0,91 | 0,90 | −0,65 |
+| DS4 | 1,65 | 1,60 | 1,61 | 0,80 | 0,79 | −0,65 |
+| DS5 | 0,91 | 0,86 | 0,90 | 0,84 | 0,78 | −0,65 |
+| DS6 | 1,56 | 1,49 | 1,52 | 0,29 | 0,28 | −0,65 |
+| DS7 | 18,63 | 18,60 | 17,84 | −0,84 | −0,50 | −0,65 |
+| DS8 | 7,93 | 7,96 | 0,98 | −0,07 | −0,02 | −0,65 |
+| DS9 | 0,13 | 0,12 | 11,85 | 0,27 | −0,44 | −0,65 |
+| DS10 | 15,60 | 15,53 | 15,35 | −0,34 | −0,33 | −0,70 |
+| DS11 | 6,14 | 6,12 | 6,12 | −0,07 | −0,08 | −0,65 |
+| DS12 | 2,09 | 2,08 | 2,11 | 0,36 | 0,34 | −0,70 |
+| DS13 | 2,51 | 2,47 | 2,52 | 0,38 | 0,35 | −0,65 |
+| DS14 | 2,22 | 2,17 | 2,30 | 0,17 | 0,46 | −0,65 |
+| DS15 | 15,35 | 15,28 | 15,44 | −0,30 | −0,36 | −0,80 |
+| DS16 | 14,70 | 14,65 | 14,67 | −0,28 | −0,33 | −0,80 |
+| DS17 | −2,60 | −2,58 | −2,34 | 0,50 | 0,50 | −0,80 |
+| DS18 | 6,56 | 6,55 | 6,77 | −0,05 | −0,08 | −0,78 |
+| DS19 | 6,52 | 6,54 | 6,63 | −0,01 | −0,02 | −0,80 |
+| DS20 | 5,36 | 5,36 | 5,59 | 0,04 | 0,01 | −0,81 |
+| DS21 | 12,41 | 12,40 | 7,44 | −0,37 | −0,04 | −0,81 |
+
+: Tasas RF/RF en %/año (pérdida positiva) y ajuste de los modelos auxiliares en las tres especificaciones. {#tbl-tres}
+
+- **El filtro de sensores no mueve ninguna tasa RF/RF más de 0,07 puntos.** Toda la diferencia relevante procede de la meteorología de todas las filas, y se concentra en DS8, DS9 y DS21. En los otros 18 sistemas el cambio es inferior a 0,8 puntos, y en 17 de ellos inferior a 0,25.
+- **Con el umbral de 5 %/año siguen siendo diez las alarmas, pero no las mismas:** sale DS8 y entra DS9. La media de las 21 tasas apenas cambia (5,77 enviada, 5,75 revisada).
+- **El R² del tiempo es prácticamente el mismo en todos los sistemas de un emplazamiento** (−0,65 en Alice Springs con once años, −0,70 con ocho, en torno a −0,80 en Yulara). Como la meteorología ya es común y no depende del inversor, el modelo del tiempo es el mismo para todos. Refuerza la explicación mecánica del R² negativo.
+- **Las tres configuraciones concuerdan en la revisada:** el rango entre RF/RF, Ridge/Ridge y RF/Ridge es inferior a 0,55 puntos en 19 sistemas y de 1,1 y 1,2 puntos en DS16 y DS15, cuyas tasas rondan el 15 %/año.
+- **Mínimo de días por año:** entre 150 y 250 solo cambia DS10 (14,31 con 150). Con 300, Yulara pierde 2016 y las tasas de DS15 y DS16 suben a 19,5 y 18,9, mientras DS18 pierde además 2020 y baja de 6,77 a 1,29.
+- **El filtro de irradiancia nula cambia un día** en ocho sistemas respecto a la variante provisional. En Yulara sale el 20 de octubre de 2018, con irradiancia media de todas las filas ligeramente negativa (−0,8 W/m²) y energía positiva. Ninguna tasa se mueve más de 0,04 puntos por ello.
+
+**La tasa RF/RF tiene un ruido numérico de milésimas a centésimas.** Al recalcular con una energía que difiere en el decimoquinto dígito, la tasa de DS21 varía entre 7,426 y 7,440 y la de DS8 entre 0,976 y 0,980; Ridge/Ridge no cambia en doce dígitos. El bosque aleatorio resuelve empates entre cortes casi equivalentes de forma distinta ante perturbaciones mínimas. Consecuencias: las tasas RF/RF se publicarán con dos decimales como mucho, y WP2 añade la sensibilidad a la semilla. El guardado es reproducible: el panel guardado devuelve la tasa guardada con nueve dígitos.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).
@@ -371,6 +410,28 @@ Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos 
 | Umbral de alarma | 5 %/año, con sensibilidad a 3 y 7 |
 
 Las filas de viento y humedad, el tratamiento de la lectura fuera de rango, la exigencia de intervalos presentes y el día con producción completa se añadieron el 17 de diciembre de 2026, antes de lanzar WP1 y sin haber calculado todavía ningún indicador de cobertura ni ninguna tasa filtrada.
+
+Los parámetros siguientes se añadieron el 18 de diciembre de 2026, antes de lanzar la oleada 2 y sin haber calculado ningún intervalo robusto, ninguna simulación ni ninguna tasa con otras covariables.
+
+| Elemento | Valor |
+| --- | --- |
+| Sensibilidad a la semilla | Semillas 0 a 9 en los dos bosques, sobre la especificación revisada |
+| HAC | Núcleo de Bartlett sobre la contribución diaria colocada en el calendario completo; los días ausentes aportan cero. Retardo automático: parte entera de 4·(n/100)^(2/9), con n el número de días de calendario |
+| Remuestreo por bloques | De pares (residuo de energía, residuo del tiempo) con los modelos auxiliares fijos; bloques móviles de 90 días de calendario; intervalo por percentiles |
+| Exclusión de un año | Reajuste completo sin ese año, solo RF/RF. De las tasas resultantes sale además un intervalo jackknife por años, con la t de Student de G − 1 grados de libertad |
+| Sistemas base de la simulación | El de mayor R² de energía en la especificación revisada de cada emplazamiento: DS3 y DS17 |
+| Modelo físico de la simulación | Energía = k · insolación diaria · [1 − 0,004 · (temperatura media − 25)]; k se calibra en los días con cobertura y producción completas |
+| Ruido de la simulación | Cociente entre la energía real y el modelo físico, sin tendencia; se copia por tramos del año (días 1–90, 91–180, 181–270, 271–366) desde un año donante elegido al azar |
+| Escenario de parada | Pérdida lineal de 0,5 %/año más 270 días al 30 % de la producción, a partir del 60 % de la ventana |
+| Escenario de salto | Sin pérdida lineal; caída permanente del 15 % a mitad de la ventana |
+| Escenario de sensor | Sin pérdida; la irradiancia que ve el estimador crece un 1 %/año respecto a la real |
+| Escenario de huecos | Pérdida lineal de 0,5 %/año; la energía de cada día se multiplica por la cobertura diurna real del sistema del mismo emplazamiento con menor cobertura media, y se descartan los días que ese sistema no tiene |
+| Forma de la tendencia | Recta, salto de nivel y dos tramos ajustados a la media mensual del residuo de energía (meses con al menos 10 días); fecha de cambio buscada mes a mes, sin los primeros ni los últimos 180 días; se prefiere el modelo de menor BIC |
+| Tasa con días completos | Tras restringir a los días con cobertura completa, o con cobertura y producción completas, se vuelve a exigir el mínimo de 200 días por año |
+| Episodios que se excluyen | DS8: 13-11-2015 a 8-6-2016 y enero a junio de 2018. DS9: mayo de 2013 a octubre de 2017. Yulara: año 2020 |
+| Indicador de suciedad | Días desde el último día con lluvia de al menos 1 mm (máximo diario del contador), con tope de 365 |
+| Indicador de saturación | Fracción de los intervalos con irradiancia superior a 200 W/m² en que la potencia alcanza el 99 % del percentil 99,5 |
+| Perfil de mediodía | Intervalos entre las 11:00 y las 13:00 con irradiancia superior a 600 W/m² |
 
 El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
 

@@ -1,134 +1,229 @@
-# Situación de la revisión del artículo IGPL
+# Situación de la revisión del artículo IGPL, explicada paso a paso
 
-Fecha: 18 de diciembre de 2026. Rama `revision-igpl`.
+Fecha: 18 de diciembre de 2026.
 
-Artículo: *Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems* (envío 7, *Logic Journal of the IGPL*), ampliación del trabajo de SOCO 2025.
+Artículo: *Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems* (envío 7, *Logic Journal of the IGPL*), ampliación del trabajo presentado en SOCO 2025.
 
-Este documento resume dónde estamos, qué ha salido de los análisis y qué decisiones dependen de ti. El detalle completo, con todas las tablas, está en [plan_revision_igpl.qmd](plan_revision_igpl.qmd). Todas las tasas van en %/año con pérdida positiva.
+## Cómo leer este documento
 
-## 1. Lo esencial
+Está escrito para que se entienda sin haber seguido el trabajo de estos días. Tiene cinco partes:
 
-1. **Los análisis que piden los revisores están hechos, salvo la simulación, que está corriendo.** Falta escribir el manuscrito revisado y la carta de respuesta (oleada 4), que no he empezado.
-2. **La versión enviada tenía dos errores de datos.** Uno lo señaló el revisor 2 (códigos de error de sensores en Yulara) y no cambia el estimador principal. El otro lo hemos encontrado nosotros: la meteorología diaria se promediaba solo sobre las filas con potencia válida. Este sí cambia tres tasas: DS8 pasa de 7,93 a 0,98, DS9 de 0,13 a 11,85 y DS21 de 12,41 a 7,44.
-3. **Las diez alarmas no son degradación.** Las seis de Yulara son una parada simultánea de junio a noviembre de 2020. En Alice Springs, DS7 y DS10 son pérdidas reales de capacidad documentadas por el operador, y DS9 y DS11 son paradas.
-4. **El revisor 2 tiene razón en su objeción central, a medias.** Una regresión lineal sencilla da casi la misma tasa que DML en estos datos. La residualización del tiempo sí hace algo concreto (corrige una inflación del 22 %), pero lo que mueve la tasa es el ajuste meteorológico, no el aprendizaje automático.
-5. **Solo cinco sistemas (DS1–DS5) tienen una tasa fiable**, entre 0,75 y 1,87 %/año.
-6. **Hay dos fuentes de sesgo de signo contrario en esas tasas moderadas**, cada una de 0,2–0,3 puntos:
-   - el sensor de irradiancia de Alice Springs lee cada vez más alto (un 7 % en la década), lo que infla la pérdida;
-   - la simulación muestra que DML se queda corto cuando la irradiancia tiene tendencia (resultado parcial, de hoy).
-7. **El mensaje del artículo cambia de tono, no de tesis.** La tesis enviada (DML como capa de diagnóstico, no como estimador de degradación física) sale reforzada. Lo que cambia es que ahora lo demostramos, y que hay que reconocer limitaciones que el envío no veía.
+- **Parte 1.** Lo mínimo para situarse: qué pregunta hace el artículo, cómo la responde y qué han dicho los revisores.
+- **Parte 2.** Lo que hemos encontrado, en diez hallazgos. Cada uno sigue el mismo esquema: qué queríamos saber, qué salió, un ejemplo y qué implica.
+- **Parte 3.** Cómo queda el artículo: qué se mantiene y qué cambia.
+- **Parte 4.** Las decisiones que dependen de ti, con sus opciones y mi recomendación.
+- **Parte 5.** Los puntos débiles que quedan y lo que falta por hacer.
 
-Las decisiones que necesito de ti están en el apartado 7. Las tres que bloquean la redacción son: validar el cambio de mensaje con los coautores, decidir cómo se presenta la aportación de DML y decidir si se añade el análisis de estacionalidad que sugiere la simulación.
+Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
-## 2. De dónde venimos
+Si solo tienes cinco minutos, lee el resumen que sigue y la parte 4.
+
+## Resumen
+
+1. Los revisores pidieron, en el fondo, dos cosas: demostrar que las cifras del artículo son fiables y demostrar que el método aporta algo frente a alternativas más sencillas.
+2. Hemos hecho casi todos los análisis que pedían. Queda terminar una simulación (acaba hoy) y escribir el manuscrito revisado y la carta de respuesta.
+3. Al hacerlos hemos descubierto que tres de las 21 cifras del artículo enviado estaban mal, por un defecto en la preparación de los datos que nadie había visto. Las otras 18 apenas cambian.
+4. Las «alarmas» del artículo (sistemas que parecían perder mucho rendimiento) no son degradación de los paneles. Son paradas de las plantas o averías, y en la mayoría sabemos cuáles.
+5. El revisor más crítico decía que nuestro método (DML) no aportaba nada frente a algo más sencillo. Tiene razón en parte: un método sencillo da casi las mismas cifras en estos datos.
+6. Solo cinco de los 21 sistemas dan una cifra en la que se puede confiar.
+7. Incluso en esos cinco hay dos fuentes de error que no conocíamos: el sensor de sol de uno de los emplazamientos se ha ido descalibrando, y el método se queda algo corto cuando la radiación solar cambia de un año a otro.
+8. La idea central del artículo no cambia, y de hecho sale reforzada: el método sirve para detectar que algo pasa en una planta, no para medir cuánto se degradan los paneles.
+9. Lo que cambia es el tono: el artículo revisado tiene que reconocer errores y limitaciones que el primero no veía.
+10. Necesito que decidas, con los coautores, si estáis de acuerdo con contar todo esto, y cómo presentar el papel del método. Hasta entonces no empiezo a escribir el manuscrito.
+
+---
+
+## Parte 1. Lo mínimo para situarse
+
+### 1.1 Qué pregunta hace el artículo
+
+El artículo estudia 21 instalaciones fotovoltaicas de Australia, con datos públicos:
+
+- **Alice Springs**: 14 instalaciones, que el artículo llama DS1 a DS14. Datos de 2011 a 2021.
+- **Yulara**: 7 instalaciones, DS15 a DS21. Datos de 2016 a 2021.
+
+De cada instalación tenemos la potencia que produce cada cinco minutos. De cada emplazamiento tenemos una estación meteorológica que mide la radiación solar, la temperatura y la lluvia. Esa estación es la misma para todas las instalaciones del emplazamiento. Este detalle importa más adelante.
+
+La pregunta es: **¿cuánto menos produce cada instalación cada año, una vez descontado el efecto del tiempo meteorológico?** Si un año hace más sol, la planta produce más, y eso no significa que haya mejorado. Hay que separar las dos cosas.
+
+La respuesta es una cifra por instalación, que llamamos **tasa**, en porcentaje por año. Una tasa de 1 %/año significa que, a igualdad de meteorología, la instalación produce cada año un 1 % menos. En todo este documento un número positivo es una pérdida y uno negativo una ganancia.
+
+Como referencia, la degradación normal de los paneles solares está entre 0,5 y 1 %/año. Una tasa de 15 %/año no puede ser degradación de paneles: tiene que ser otra cosa.
+
+### 1.2 Cómo calcula el artículo esa tasa
+
+El método se llama Double Machine Learning, abreviado DML. Dicho en llano, hace esto:
+
+1. **Prepara los datos por días.** Para cada instalación y cada día calcula la energía producida y la radiación, temperatura y lluvia medias.
+2. **Un primer modelo aprende a predecir la energía a partir de la meteorología.** Lo que ese modelo no consigue explicar (la energía real menos la predicha) se llama *residuo de energía*. Es la parte de la producción que no se debe al tiempo meteorológico.
+3. **Un segundo modelo intenta predecir la fecha a partir de la meteorología.** Parece extraño, pero sirve para comprobar si la meteorología ha ido cambiando con los años. Lo que no consigue explicar es el *residuo del tiempo*.
+4. **Se compara un residuo con otro.** Si el residuo de energía baja a medida que avanza el tiempo, la instalación está perdiendo rendimiento. La pendiente de esa relación, dividida por la energía media, es la tasa.
+
+Dos detalles técnicos que aparecen después:
+
+- **Los modelos se prueban con datos que no han visto.** Los años se dividen en cinco bloques consecutivos; cada bloque se predice con modelos entrenados en los otros cuatro. A esos bloques los llamamos *pliegues*.
+- **Hay dos tipos de modelo.** El *bosque aleatorio* es flexible y capta relaciones complicadas. *Ridge* es una regresión lineal, más rígida. El artículo usa bosque aleatorio para los dos modelos como configuración principal, y prueba las otras combinaciones como contraste.
+
+### 1.3 Los otros métodos que aparecen en la discusión
+
+- **El método contrafactual.** Es el del trabajo de SOCO 2025. Entrena un modelo con los primeros años y le pregunta cuánto habría producido la instalación después si siguiera como al principio. La diferencia con lo que produjo de verdad es la pérdida.
+- **RdTools.** Es la herramienta de referencia en el sector, del laboratorio estadounidense de energías renovables. Divide la producción por la radiación medida en el plano de los paneles, descarta los periodos anómalos y calcula la mediana de los cambios de un año al siguiente.
+- **El YoY del artículo.** Es una comparación muy simple que se incluyó en el envío: la mediana de los cambios de energía de un año al siguiente, sin descontar la meteorología.
+
+### 1.4 Qué dijeron los revisores
 
 | | Revisor 1 | Revisor 2 |
 | --- | --- | --- |
-| Valoración | 1, aceptación débil | 0, dudoso |
-| Observaciones | 6, generales | 24, concretas |
-| Tono | Reconoce el interés y la cautela de los autores | Bien escrito y cauto, pero con carencias importantes en la justificación de DML, la validación y los resultados anómalos |
+| Nota | Aceptación débil | Dudoso, en el límite |
+| Extensión | 6 observaciones generales | 24 observaciones concretas |
 
-El resultado depende sobre todo del revisor 2. Sus objeciones de fondo son cinco:
+El resultado depende sobre todo del revisor 2. Sus objeciones importantes, en llano:
 
-- La residualización del tiempo no parece aportar nada: el tiempo no se predice con la meteorología (R² negativo en 20 de 21 sistemas).
-- Los resultados de Yulara en la tabla 5 parecen un error de cálculo (ceros exactos, −387,7 %/año).
-- Los intervalos ignoran la autocorrelación y aun así se usan para clasificar.
-- No hay validación con degradación conocida ni comparación con RdTools.
-- La clasificación es incoherente y las derivas «moderadas» superan los valores típicos de degradación.
+1. **«El método no parece aportar nada.»** El segundo modelo intenta adivinar la fecha con la meteorología y no lo consigue, como era de esperar. Entonces, ¿para qué sirve? ¿No daría lo mismo algo más sencillo?
+2. **«Hay resultados que parecen un error.»** En una tabla de Yulara aparecen ceros exactos y un valor de −387,7 %/año.
+3. **«Los márgenes de error están mal calculados.»** No tienen en cuenta que los días consecutivos se parecen entre sí, y aun así se usan para clasificar las instalaciones.
+4. **«No habéis comprobado el método con un caso de respuesta conocida»**, ni lo habéis comparado con RdTools, que es público.
+5. **«Tasas de 18 %/año son físicamente imposibles»**, y la clasificación de las instalaciones no sigue reglas claras.
+6. **«Incluso las tasas moderadas, de 1,5 a 2,5 %/año, están por encima de lo normal.»**
 
-El texto literal está en [review_letter.md](../review_letter.md). El plan numera las observaciones como R1.1–R1.6 y R2.1–R2.24.
+El revisor 1 pide cosas parecidas en términos más generales: más variables explicativas, márgenes de error mejores, comparación con RdTools, explicación de las tasas extremas y acceso al código. El texto literal de ambos está en [review_letter.md](../review_letter.md).
 
-## 3. Cómo se ha trabajado
+### 1.5 Las reglas con que hemos trabajado
 
-Me pediste responder a todo «más que satisfactoriamente» y a la vez ser congruentes con el primer envío. Eso se tradujo en reglas fijadas antes de ver resultados:
+Pediste responder a todo de forma más que satisfactoria y a la vez ser congruentes con lo enviado. Para cumplir las dos cosas fijamos varias reglas antes de mirar ningún resultado nuevo:
 
-- **Tres especificaciones con nombre.**
-  - *Enviada*: la que produjo el PDF. Está congelada y se reproduce (838 de 840 comparaciones con tolerancia 10⁻⁹; las dos restantes son diferencias numéricas de 10⁻⁸ en un error estándar).
-  - *Filtrada*: la enviada más un filtro de rango físico sobre cada lectura de sensor.
-  - *Revisada*: la filtrada con la meteorología diaria promediada sobre todas las filas del día. Es la principal desde tu decisión del 18 de diciembre.
-- **Solo los errores cambian la especificación principal.** Todo lo demás (otros modelos, pliegues, covariables, escala temporal, denominador) es análisis de sensibilidad.
-- **Parámetros fijados de antemano.** Umbrales, retardos, filtros y reglas de clasificación están escritos en el plan con la fecha en que se fijaron, para que ninguno se elija mirando la tasa que produce.
-- **Los resultados negativos se publican.**
-- **El código enviado no se toca.** `src/soco_pv/double_ml/pipeline.py` es la especificación enviada; el código nuevo está en `src/soco_pv/revision/` y lo importa.
+- **La versión enviada no se toca.** El código que produjo el artículo está congelado y hemos comprobado que reproduce sus cifras. Todo lo nuevo se añade aparte y se presenta junto a lo enviado.
+- **Solo un error justifica cambiar una cifra.** Si algo estaba mal, se corrige y se explica. Todo lo demás (probar otros modelos, otras variables, otras formas de dividir los años) se presenta como comprobación adicional, no como sustituto.
+- **Los criterios se fijan antes de ver el resultado.** Los umbrales y las reglas de clasificación están escritos en el plan con la fecha en que se fijaron. Así nadie puede decir que los elegimos para que saliera lo que nos convenía.
+- **Si un resultado nos perjudica, se publica igual.**
 
-Reparto del trabajo: las decisiones de método y la interpretación las hago en la sesión principal; la implementación ya especificada va a subagentes. Todo lo delegado lo he revisado antes de darlo por bueno, y en los resultados que entran en la documentación he recalculado por mi cuenta al menos un caso (paneles revisados de DS8, DS14 y DS21 desde los datos de cinco minutos; estimadores de DS4; errores HAC de DS3 y DS18 con statsmodels; tasas reajustadas de DS3 y DS10 en la tabla conjunta).
+De aquí salen tres versiones de los datos, que conviene distinguir porque aparecen en todo el documento:
 
-## 4. Estado de los paquetes de trabajo
+| Nombre | Qué es |
+| --- | --- |
+| **Enviada** | Los datos tal como se prepararon para el artículo que se envió |
+| **Filtrada** | La enviada, quitando las lecturas imposibles de los sensores (hallazgo 2) |
+| **Revisada** | La filtrada, corrigiendo además cómo se calcula la meteorología de cada día (hallazgo 3). Es la que proponemos como principal |
 
-| Paquete | Contenido | Estado |
-| --- | --- | --- |
-| WP0 | Reproducción de la versión enviada y base de ejecución | Terminado |
-| WP1 | Auditoría de datos, especificación revisada, identidad de los sistemas | Terminado |
-| WP2 | Aportación de DML (cuatro estimadores) y robustez | Terminado, salvo la comprobación con el paquete DoubleML (requiere instalarlo) |
-| WP3 | Intervalos robustos | Terminado; falta su cobertura en simulación |
-| WP4 | Validación con pérdida conocida | Inyección terminada. Simulación en curso: 6 de 16 combinaciones a las 16:00, fin previsto hacia las 17:30 |
-| WP5 | Diagnóstico de alarmas, covariables adicionales, sensor de irradiancia | Terminado. Queda leer la página de avisos del operador anterior a mayo de 2020 |
-| WP6 | Contrafactual y RdTools en los 21 sistemas, tabla conjunta | Terminado |
-| WP7 | Clasificación en dos ejes | Terminado con las reglas actuales; pendiente tu decisión sobre el criterio de R² |
-| WP8 | Manuscrito y carta | Hechas las erratas y tres referencias en `revision_igpl/manuscrito/revision/` (con las cifras enviadas) y la verificación bibliográfica. El resto, sin empezar |
+---
 
-El trabajo está en la rama `revision-igpl`, con un commit por bloque. Los resultados numéricos (`revision_igpl/resultados/`) no están en Git por decisión previa; se regeneran con los scripts `scripts/wp*.py`.
+## Parte 2. Lo que hemos encontrado
 
-## 5. Qué hemos encontrado
+### Hallazgo 1. La versión enviada se puede reproducir
 
-### 5.1 Errores de datos en la versión enviada
+**Qué queríamos saber.** El trabajo lo hicieron varias personas y el material estaba repartido. Antes de cambiar nada había que comprobar que con el código y los datos que tenemos salen las cifras del artículo.
 
-**Códigos de error de sensores (lo señaló el revisor 2).** Los archivos de Yulara traen lecturas imposibles (irradiancia de más de 90.000 W/m², temperatura de menos de −1.000 millones de °C). Explican los ceros de RF/Ridge y el −387,7 %/año de Ridge/Ridge. Al pasarlas a ausentes, Ridge deja de fallar (DS17: de −387,7 a −2,3) y **ninguna tasa del estimador principal RF/RF cambia más de 0,07 puntos**. Las alarmas de Yulara no venían de ahí.
+**Qué salió.** Salen. De 840 números comparados, 838 coinciden hasta el noveno decimal y los otros dos difieren en el octavo, por redondeo.
 
-**Meteorología condicionada a la potencia (lo hemos encontrado nosotros).** El preprocesamiento calculaba la irradiancia y la temperatura medias del día solo con las filas de potencia no negativa. De noche unos inversores registran cero y otros un valor ligeramente negativo, así que la «irradiancia media» era unas veces de 24 horas y otras solo diurna, según el inversor y el año. En DS8 la irradiancia que veía el modelo pasaba de 247 W/m² en 2011 a 626 en 2019, cuando la real se mantuvo entre 241 y 290. La covariable codificaba el estado del inversor.
+**Qué implica.** Tenemos una base firme. Cualquier diferencia entre lo enviado y lo revisado se puede atribuir a un cambio concreto y explicarlo.
 
-Efecto de corregirlo (especificación revisada):
+### Hallazgo 2. Los resultados extraños de Yulara eran lecturas imposibles de los sensores
 
-| Sistema | Enviada | Revisada | Qué ocurría |
+**Qué queríamos saber.** El revisor 2 señaló ceros exactos y un −387,7 %/año en una tabla de Yulara, y sospechaba un error de cálculo.
+
+**Qué salió.** No era el cálculo, eran los datos. Los archivos de Yulara contienen lecturas que son códigos de error del sensor: radiación de más de 90.000 W/m² (el máximo real ronda los 1.300) y una temperatura de menos de mil millones de grados bajo cero. Un solo día con un valor así desbarata el modelo lineal (Ridge).
+
+Al tratar esas lecturas como dato ausente:
+
+- Ridge deja de dar valores absurdos. En DS17, por ejemplo, pasa de −387,7 a −2,3 %/año.
+- La configuración principal del artículo, con bosque aleatorio, **no cambia en ninguna instalación más de 0,07 puntos**. El bosque aleatorio es poco sensible a valores extremos.
+
+**Qué implica.** El revisor acertó al sospechar, y se le da la razón. Pero las alarmas de Yulara no venían de ahí: siguen estando después de limpiar los datos. Su explicación está en el hallazgo 4.
+
+### Hallazgo 3. La meteorología de cada día estaba mal calculada, y eso falseaba tres cifras
+
+Este es el hallazgo de más consecuencia y no lo había señalado ningún revisor.
+
+**Qué pasaba.** Para calcular la radiación media de un día, el programa usaba solo los instantes en que la potencia registrada era válida, es decir, no negativa. El problema es lo que ocurre de noche:
+
+- Algunos inversores registran de noche una potencia de exactamente cero. Esos instantes se conservan, y la radiación media del día es la media de las 24 horas, noche incluida. Sale un valor en torno a 250 W/m².
+- Otros inversores registran de noche una potencia ligeramente negativa, por su propio consumo. Esos instantes se descartan, y la radiación media del día es solo la de las horas de luz. Sale un valor en torno a 600 W/m².
+
+Es decir, la «radiación media» que veía el modelo dependía del tipo de inversor y no solo del sol. Y cuando a una instalación le cambiaban el inversor, o cuando se paraba, la radiación aparente cambiaba de golpe sin que el sol hubiera cambiado.
+
+**Ejemplo: DS8.** A esta instalación le cambiaron el inversor en junio de 2018. La radiación media que veía el modelo pasó de 247 W/m² en 2011 a 626 en 2019. La real se mantuvo todo el tiempo entre 241 y 290. El modelo razonó así: «ahora hay el doble de sol y la planta produce lo mismo, luego ha perdido muchísimo rendimiento». Resultado: una alarma de 7,93 %/año que era falsa. La energía que produjo en 2019–2021 es prácticamente la misma que en 2011.
+
+**Ejemplo contrario: DS9.** Esta instalación estuvo desconectada de 2014 a 2016 y en 2020. Durante las paradas, la radiación aparente también cambiaba, y el modelo aprendió a «explicar» la falta de producción con esa falsa meteorología. Resultado: una tasa de 0,13 %/año, como si no pasara nada, cuando en realidad la instalación estuvo años sin producir.
+
+**La corrección.** Calcular la meteorología de cada día con todos los instantes del día, tengan o no potencia válida. Es lo que llamamos versión revisada. Tú aprobaste esta opción el 18 de diciembre.
+
+| Instalación | Enviada | Revisada | Qué ocurría |
 | --- | --- | --- | --- |
-| DS8 | 7,93 | 0,98 | La alarma era un artefacto. La energía de 2019–2021 es similar a la de 2011 |
-| DS9 | 0,13 | 11,85 | El sistema estuvo desconectado en 2014–2016 y 2020. La covariable codificaba el apagado y lo ocultaba |
+| DS8 | 7,93 | 0,98 | Falsa alarma creada por el cambio de inversor |
+| DS9 | 0,13 | 11,85 | Parada de varios años que quedaba oculta |
 | DS21 | 12,41 | 7,44 | El primer año registra ceros nocturnos y los siguientes no |
-| Los otros 18 | | | Cambios inferiores a 0,8 puntos; en 17, inferiores a 0,25 |
+| Las otras 18 | | | Cambian menos de 0,8 puntos; 17 de ellas, menos de 0,25 |
 
-Con el umbral de 5 %/año siguen siendo diez las alarmas, pero no las mismas: sale DS8 y entra DS9. La media de las 21 tasas apenas cambia (5,77 a 5,75).
+**Cómo sabemos que la corrección es la buena.** El método contrafactual, el del congreso, siempre calculó la meteorología con todos los instantes. Y ya daba 1,76 para DS8, 6,93 para DS9 y 7,59 para DS21. Los dos métodos discrepaban justo en esas tres instalaciones, y al corregir el defecto pasan a coincidir.
 
-Esto hay que contarlo en la carta sin rodeos. Juega a favor: el método contrafactual, que promedia la meteorología sobre todas las filas, ya daba 1,76 en DS8, 6,93 en DS9 y 7,59 en DS21. Los dos métodos discrepaban justo en esos tres sistemas y ahora coinciden.
+**Qué implica.**
 
-**Erratas y metadatos.** Media de la tabla 2 (5,769 y no 5,439), varianzas de DS8 y DS9 en la tabla 6, rango de alarmas de §5.2 (DS17 no es alarma), y siete identidades erróneas en la tabla 7, confirmadas con las fichas del operador. DS17 es Desert Gardens, no Connellan Airport. DS7 y DS9 figuran como seguidores de dos ejes pero estuvieron fijos durante la ventana.
+- Hay que decir en la carta, sin rodeos, que tres cifras del envío estaban mal y por qué.
+- Sigue habiendo diez alarmas, pero no las mismas: DS8 deja de serlo y DS9 pasa a serlo.
+- La media de las 21 tasas casi no se mueve (de 5,77 a 5,75), así que las frases generales del artículo se sostienen.
+- Es un argumento a nuestro favor ante los revisores: lo hemos encontrado nosotros y refuerza la coherencia entre los dos métodos del artículo.
 
-### 5.2 Las 21 tasas, con su fiabilidad
+Además se han confirmado varias erratas que señaló el revisor (una media mal calculada en la tabla 2, dos valores de la tabla 6, y DS17 incluido por error entre las alarmas) y siete instalaciones mal identificadas en la tabla de características. Por ejemplo, DS7 y DS9 figuran como instalaciones con seguidor solar, pero estuvieron fijas durante todo el periodo analizado.
 
-| Sistema | Etiqueta enviada | Enviada | Revisada | Intervalo robusto (HAC 365 días) | Solo días con producción completa | Fiabilidad | Condiciones que incumple |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DS1 | estable | 1,74 | 1,87 | 1,59 a 2,16 | 1,90 | alta | |
-| DS2 | estable | 0,94 | 0,90 | 0,56 a 1,25 | 0,92 | alta | |
-| DS3 | estable | 0,79 | 0,75 | 0,54 a 0,95 | 0,76 | alta | |
-| DS4 | estable | 1,65 | 1,61 | 1,27 a 1,95 | 1,60 | alta | |
-| DS5 | moderada | 0,91 | 0,90 | 0,73 a 1,07 | 0,87 | alta | |
-| DS6 | moderada | 1,56 | 1,52 | 0,02 a 3,01 | 0,54 | baja | R² de energía, forma |
-| DS7 | alarma | 18,63 | 17,84 | 13,28 a 22,40 | 17,91 | baja | R² de energía |
-| DS8 | alarma | 7,93 | 0,98 | −2,20 a 4,16 | 1,60 | baja | R² de energía, intervalo, forma |
-| DS9 | sin evidencia | 0,13 | 11,85 | 0,38 a 23,33 | 1,07 | baja | R² de energía, forma |
-| DS10 | alarma | 15,60 | 15,35 | 12,73 a 17,98 | 15,32 | baja | R² de energía |
-| DS11 | alarma | 6,14 | 6,12 | 2,99 a 9,25 | 3,86 | baja | R² de energía, forma |
-| DS12 | moderada | 2,09 | 2,11 | −0,01 a 4,22 | 2,09 | baja | R² de energía, intervalo, forma |
-| DS13 | moderada | 2,51 | 2,52 | 0,63 a 4,40 | 1,02 | baja | R² de energía, forma |
-| DS14 | moderada | 2,22 | 2,30 | 0,20 a 4,40 | 2,51 | baja | forma |
-| DS15 | alarma | 15,35 | 15,44 | 9,99 a 20,89 | 1,15 | baja | R² de energía, forma |
-| DS16 | alarma | 14,70 | 14,67 | 9,22 a 20,11 | 0,75 | baja | R² de energía, forma |
-| DS17 | ganancia aparente | −2,60 | −2,34 | −4,57 a −0,12 | −1,99 | baja | forma |
-| DS18 | alarma | 6,56 | 6,77 | −0,05 a 13,59 | 0,74 | baja | R² de energía, intervalo, forma |
-| DS19 | alarma | 6,52 | 6,63 | 0,22 a 13,04 | 0,37 | baja | R² de energía, forma |
-| DS20 | alarma | 5,36 | 5,59 | −0,73 a 11,92 | −0,59 | baja | R² de energía, intervalo, forma |
-| DS21 | alarma | 12,41 | 7,44 | 1,44 a 13,44 | 0,76 | baja | R² de energía, forma |
+### Hallazgo 4. Las alarmas son paradas y averías, no degradación
 
-Fuente: `revision_igpl/resultados/wp7_clasificacion/clasificacion.csv`. DS1–DS14 son de Alice Springs (2011–2021, salvo DS10 y DS12 desde 2014) y DS15–DS21 de Yulara (2016–2021).
+**Qué queríamos saber.** Diez instalaciones tienen tasas de más de 5 %/año, algunas de más de 15. Los dos revisores piden una explicación.
 
-Regla de fiabilidad alta, fijada de antemano: R² de energía de al menos 0,4 (el corte que usa el propio revisor 2); variación entre especificaciones de como mucho 0,5 puntos o el 25 % de la tasa; intervalo robusto que excluye el cero; y recta preferida al salto de nivel.
+**Qué hicimos.** Tres cosas: mirar la producción mes a mes; recalcular la tasa usando solo los días en que la instalación estuvo produciendo con normalidad; y consultar las fichas públicas del operador de las plantas.
 
-Con el umbral de alarma en 3 %/año salen las mismas diez alarmas que con 5; con 7 quedan seis.
+#### Yulara: seis plantas paradas a la vez en 2020
 
-### 5.3 Qué aporta DML (observación central del revisor 2)
+De junio a noviembre de 2020, seis de las siete instalaciones de Yulara (DS15, DS16, DS18, DS19, DS20 y DS21) produjeron entre el 0,4 % y el 1,7 % de lo que les correspondía. No es que falten datos: los datos están, y dicen que a mediodía y a pleno sol la potencia era cero.
 
-Se compararon cuatro estimadores sobre exactamente los mismos días:
+En esos mismos meses, la séptima instalación (DS17, la más grande, de 1 MW) produjo entre un 9 % y un 91 % más de lo esperado. Por eso DS17 aparece en el artículo como «ganancia aparente».
 
-| Sistema | A: tendencia bruta | L: regresión lineal con meteorología | B: sin residualizar el tiempo | C: DML |
+Yulara es una red eléctrica aislada. El patrón es el que cabría esperar si se hubiera decidido parar unas plantas y cargar la producción en otra. Dos de ellas (DS15 y DS16) volvieron a pararse de septiembre a diciembre de 2021.
+
+¿Qué pasa con las tasas si se descuenta la parada?
+
+| Instalación | Tasa con todos los días | Tasa solo con los días de producción normal |
+| --- | --- | --- |
+| DS15 | 15,44 | 1,15 |
+| DS16 | 14,67 | 0,75 |
+| DS18 | 6,77 | 0,74 |
+| DS19 | 6,63 | 0,37 |
+| DS20 | 5,59 | −0,59 |
+| DS21 | 7,44 | 0,76 |
+
+Las alarmas desaparecen. Otra forma de verlo: si se quita del cálculo el año 2020, la tasa de DS18 a DS21 queda entre 0,0 y 1,7; si se quita 2021, sube a entre 13 y 17. Una tasa que cambia tanto según se incluya o no un año concreto no está midiendo una pérdida gradual.
+
+**Lo que no sabemos:** por qué se pararon. No hay ninguna nota pública del operador. Se me ocurrió que pudo ser por la caída de la demanda durante la pandemia (Yulara abastece a un complejo turístico), pero es una conjetura mía sin ninguna prueba y no debe aparecer en el artículo.
+
+#### Alice Springs: dos pérdidas reales de capacidad y varias paradas
+
+| Instalación | Tasa | Solo días de producción normal | Qué ocurrió, según los datos y las fichas del operador |
+| --- | --- | --- | --- |
+| DS7 | 17,84 | 17,91 | Pérdida real y permanente. Producía 167 kWh al día en 2011 y 22 en 2017. El operador documenta un seguidor desactivado en 2012, una cadena de paneles dañada en 2015 y dos de tres inversores parados en 2018 |
+| DS10 | 15,35 | 15,32 | Pérdida real y progresiva desde 2017. El operador documenta inversores averiados y seguidores que han ido fallando |
+| DS9 | 11,85 | 1,07 | Desconectada para otro proyecto de mayo de 2013 a octubre de 2017, y sin producir en 2020 |
+| DS11 | 6,12 | 3,86 | Baja hasta 2016, se recupera, y se para en 2021 |
+
+En DS7 y DS10 la tasa es la misma con todos los días que con los días de producción normal. Eso indica que no son paradas: la instalación funciona todos los días, pero con menos capacidad. En DS9 la tasa cae de 11,85 a 1,07 al quitar las paradas, lo que indica lo contrario.
+
+**Qué implica.**
+
+- El artículo enviado ya decía que las tasas altas eran «alarmas operativas» y no degradación. Ahora podemos demostrarlo caso por caso.
+- El revisor 2 tenía razón en que una tasa de 18 %/año no describe una caída gradual. En 20 de las 21 instalaciones los datos se ajustan mejor a un escalón o a dos tramos que a una línea recta. Hay que decirlo.
+- La cifra de las alarmas depende también de una decisión de cálculo. El artículo divide la pérdida anual por la energía media de todo el periodo. Si se divide por la energía del primer año, DS7 baja de 17,8 a 8,1 y DS10 de 15,4 a 11,2. Las instalaciones sin alarma no cambian. Se mantendrá el cálculo enviado y se añadirá el otro como comparación.
+
+### Hallazgo 5. Qué aporta de verdad el método
+
+Es la objeción central del revisor 2, así que la explico con más detalle.
+
+**La objeción.** El segundo modelo del método intenta predecir la fecha a partir de la meteorología. No lo consigue: su indicador de acierto (el R²) es negativo, es decir, acierta menos que si diera siempre el mismo valor. El revisor concluye que ese paso no sirve de nada y que el método equivale a algo más sencillo.
+
+**Por qué el indicador sale negativo.** Es una consecuencia de cómo se dividen los años, no un fallo. Supón que el modelo se entrena con los años 2013 a 2021 y se le pregunta por días de 2011 y 2012. Como la meteorología no dice en qué año estamos, responde algo cercano al centro de lo que ha visto: «hacia 2017». Para días de 2011 eso es un error grande, mayor que el de responder siempre «2016», que es el centro de todo el periodo. De ahí el valor negativo. Calculé cuánto debía salir antes de mirar los datos (−0,53) y los datos dieron ese valor.
+
+**Entonces, ¿sirve de algo ese paso?** Sí, para una cosa concreta. El primer modelo, el de la energía, sufre el mismo efecto: predice cada bloque de años con lo aprendido en los demás, y eso exagera las diferencias entre años. Si se usa solo el residuo de energía, la tasa sale inflada. El residuo del tiempo sufre exactamente la misma exageración, y al comparar uno con otro se cancela.
+
+Lo comprobamos calculando la tasa de cuatro maneras con los mismos días:
+
+| Instalación | Sin descontar la meteorología | Regresión lineal sencilla con meteorología | El método sin el paso del tiempo | El método completo (DML) |
 | --- | --- | --- | --- | --- |
 | DS1 | 1,10 | 1,88 | 2,25 | 1,87 |
 | DS2 | 0,11 | 0,90 | 1,09 | 0,90 |
@@ -136,277 +231,390 @@ Se compararon cuatro estimadores sobre exactamente los mismos días:
 | DS4 | 0,82 | 1,57 | 1,92 | 1,61 |
 | DS5 | 0,00 | 0,85 | 1,07 | 0,90 |
 | DS7 | 16,98 | 17,87 | 21,51 | 17,84 |
-| DS15 | 14,09 | 14,63 | 19,48 | 15,44 |
 
-Tres lecturas:
+Tres conclusiones:
 
-- **El R² negativo del tiempo es mecánico, no un fallo.** Con cinco bloques cronológicos, el modelo del tiempo solo puede predecir la media de los años que ha visto. Un cálculo aritmético hecho antes de mirar los datos daba R² = −0,53 para un modelo que predijera exactamente esa media; con los datos, ese predictor trivial da −0,53 de media, y el bosque aleatorio queda algo peor (−0,65) porque añade ruido. El R² del tiempo es casi idéntico en todos los sistemas de un emplazamiento (−0,65 en Alice Springs, −0,80 en Yulara).
-- **La residualización del tiempo corrige la escala.** Sin ella (estimador B) la tasa se infla entre un 17 % y un 28 %, un 22,5 % de media, frente al 24 % previsto. La inyección de una pérdida conocida lo confirma: A, L y C la recuperan con menos de 0,03 puntos de error; B se pasa un 20 %.
-- **Pero una regresión lineal sencilla da lo mismo.** L y C difieren menos de 0,06 puntos en DS1–DS5 y menos de 0,25 en 18 sistemas. Lo que cambia la tasa es ajustar por meteorología (de A a C hay 0,75–0,9 puntos), no el aprendizaje automático.
+1. **Sin el paso del tiempo la tasa se infla un 22 % de media** (tercera columna frente a cuarta). El cálculo previo decía un 24 %. Ese paso corrige la escala, y eso es una aportación concreta que podemos explicar al revisor.
+2. **Una regresión lineal sencilla da prácticamente lo mismo que el método completo** (segunda columna frente a cuarta). En DS1 a DS5 la diferencia es menor de 0,06 puntos. En esto el revisor tiene razón.
+3. **Lo que de verdad cambia la cifra es descontar la meteorología** (primera columna frente a las demás): entre 0,75 y 0,9 puntos. No es el aprendizaje automático lo que marca la diferencia.
 
-Un detalle con consecuencias: **en DS2, DS3 y DS5 la energía bruta no tiene tendencia**. Toda su pérdida estimada procede de que la irradiancia medida sube. Por eso la estabilidad del sensor (apartado 5.7) es decisiva para ellos.
+**Un detalle importante.** En DS2, DS3 y DS5 la energía producida no baja con los años (primera columna cercana a cero). Si el método dice que pierden un 0,75–0,90 %/año es porque la radiación medida ha subido en ese periodo: si hay más sol y se produce lo mismo, se está rindiendo menos. Esto quiere decir que la tasa de esas instalaciones depende por completo de que la medida de la radiación sea buena. Enlaza con el hallazgo 8.
 
-### 5.4 Robustez
+**Qué implica.** No podemos defender que DML sea mejor que una regresión sencilla en estos datos. Sí podemos defender que hace bien lo que tiene que hacer, que el paso criticado tiene una función, y que su flexibilidad no perjudica. Cómo presentarlo es la decisión 2.
 
-- Cinco combinaciones de modelos: rango mediano de 0,28 puntos por sistema; máximo 2,7 en DS15.
-- Pliegues por año natural, con o sin franja de 30 días: menos de 0,05 puntos en DS1–DS5.
-- Fecha continua en lugar de año entero: menos de 0,04 puntos en DS1–DS5.
-- Diez semillas: entre 0,005 y 0,17 puntos. Las tasas RF/RF tienen además un ruido numérico de centésimas, así que se publicarán con dos decimales.
-- Mínimo de días por año: estable entre 150 y 250.
-- Covariables adicionales (días desde la última lluvia, viento, humedad, irradiancia inclinada o difusa, piranómetro): cambian las tasas de DS1–DS5 menos de 0,1 puntos o no son utilizables. El viento falta en Alice Springs desde 2017 y el contador de lluvia de Yulara no pasa de 0,29 mm.
+### Hallazgo 6. Los márgenes de error eran demasiado optimistas
 
-Dos sensibilidades que sí importan:
+**La objeción.** Los dos revisores señalan que los intervalos de confianza no tienen en cuenta la autocorrelación.
 
-- **Denominador.** Si la tasa se refiere a la energía del primer año en vez de a la media de la ventana, DS1–DS6 no cambian pero las alarmas bajan mucho: DS7 de 17,8 a 8,1, DS9 de 11,9 a 4,9, DS10 de 15,4 a 11,2.
-- **Ventana.** Con 2011–2016, DS2 y DS3 dan −0,1 %/año; con 2013–2021, 1,4 y 1,1. La pérdida de los sistemas estables no es constante en el tiempo, o no es toda pérdida (ver 5.7).
+**Qué significa.** El cálculo enviado trataba cada día como una observación independiente. Pero los días no lo son: una semana nublada, una avería de tres meses o una parada de medio año afectan a muchos días seguidos. En la práctica hay mucha menos información independiente de la que sugiere el número de días, y el margen de error real es más ancho.
 
-### 5.5 Incertidumbre
+**Qué hicimos.** Calculamos tres tipos de margen que sí lo tienen en cuenta. El principal (fijado de antemano) considera que los días pueden estar relacionados hasta con un año de distancia. El más exigente consiste en repetir todo el cálculo quitando un año completo cada vez y ver cuánto cambia la tasa.
 
-Los intervalos enviados eran demasiado estrechos: el error estándar robusto a la autocorrelación (HAC con retardo de 365 días) es entre 1,9 y 10,9 veces el nominal.
+**Qué salió.**
 
-- DS1–DS5 excluyen el cero con todos los intervalos, incluido el más exigente (jackknife por años: DS3 de 0,33 a 1,17).
-- DS7, DS10, DS15 y DS16 también lo excluyen con todos.
-- Con HAC de 365 días incluyen el cero DS8, DS12, DS18 y DS20. Con el jackknife, doce sistemas.
+- Los márgenes robustos son entre 2 y 11 veces más anchos que los enviados.
+- En DS1 a DS5 la pérdida sigue siendo distinta de cero con todos los métodos, incluido el más exigente. Por ejemplo, DS3: tasa 0,75, margen principal de 0,54 a 0,95, margen más exigente de 0,33 a 1,17.
+- En DS7, DS10, DS15 y DS16 también.
+- En DS8, DS12, DS18 y DS20 el margen principal incluye el cero: no se puede afirmar que haya pérdida. Con el margen más exigente eso ocurre en doce instalaciones.
 
-### 5.6 Qué son las alarmas
+**Qué implica.** La clasificación de las instalaciones ya no puede apoyarse en los márgenes enviados. La nueva usa el margen robusto (hallazgo 10).
 
-**Yulara: una parada simultánea, no una pendiente.** De junio a noviembre de 2020, DS15, DS16, DS18, DS19, DS20 y DS21 producen entre el 0,4 % y el 1,7 % de lo esperado, con los datos presentes. A mediodía y con irradiancia superior a 600 W/m², la potencia mediana es cero. En esos mismos meses DS17, la planta de 1 MW, produce entre un 9 % y un 91 % más de lo esperado. DS15 y DS16 vuelven a pararse de septiembre a diciembre de 2021.
+### Hallazgo 7. Qué dice la comparación con otros métodos
 
-- Con solo los días de producción completa, las seis tasas quedan entre −0,6 y 1,2 %/año.
-- Al quitar un año cada vez, la tasa de DS18–DS21 va de 0,0–1,7 (sin 2020) a 13,3–16,8 (sin 2021). Una tasa que depende así de un año no es una pendiente.
-- **La causa no está documentada.** El patrón es el de una red aislada que reparte la producción entre plantas. La conjetura de un recorte por baja demanda durante la pandemia es mía y no tiene evidencia; no debe ir al manuscrito.
+**Qué queríamos saber.** Los revisores piden comparar con RdTools y aplicar el método del congreso a las 21 instalaciones, instalación por instalación y sobre los mismos años.
 
-**Alice Springs: dos pérdidas reales y varias paradas.**
+**Qué salió.**
 
-| Sistema | Tasa | Solo días con producción completa | Qué muestran los datos y las fichas del operador |
-| --- | --- | --- | --- |
-| DS7 | 17,84 | 17,91 | De 167 kWh/día en 2011 a 22 en 2017. Seguidor desactivado en 2012, cadena dañada en 2015, dos de tres inversores parados en 2018 |
-| DS10 | 15,35 | 15,32 | Estable en 2014–2016 y después baja cada año. Inversores averiados y seguidores que fallan |
-| DS9 | 11,85 | 1,07 | Desconectado para otro proyecto entre mayo de 2013 y octubre de 2017; sin producción en 2020 |
-| DS11 | 6,12 | 3,86 | Baja, se recupera y se para en 2021 |
-| DS8 | 0,98 | 1,60 | Dos averías de inversor; sin ellas, 0,15 |
+- **Con el método del congreso (contrafactual).** Coinciden donde la pérdida es gradual: en DS1 a DS5 la diferencia no pasa de 0,11 puntos. En las 21 instalaciones las ordenan casi igual y nunca discrepan en el signo. Se separan en la magnitud de las alarmas (DS7: 17,8 frente a 9,4), porque cada método divide por una referencia distinta.
+- **Con RdTools.** En DS1 a DS5 coinciden en el orden, pero DML da de media 0,5 puntos más. En Yulara, RdTools no ve ninguna alarma: da entre −0,4 y 1,5 %/año donde DML da entre 5,6 y 15,4.
+- **La explicación de esa diferencia** es que miden cosas distintas. RdTools descarta los periodos anómalos y mide cuánto rinde la instalación *cuando funciona*. DML mide la producción total, incluida la que se pierde por estar parada. Cuando limitamos DML a los días de producción normal, da entre −0,6 y 1,2 %/año: lo mismo que RdTools.
+- **Con el YoY del propio artículo.** No concuerda con ningún método: da el signo contrario a DML en 9 instalaciones. Es lógico, porque no descuenta la meteorología. El revisor 2 ya había notado los signos opuestos.
 
-La recta solo es el modelo preferido en DS5. En el resto, los datos prefieren un salto de nivel o dos tramos. El revisor acierta en que la deriva no es lineal.
+**Qué implica.**
 
-### 5.7 El sensor de irradiancia de Alice Springs deriva al alza
+- La comparación con RdTools, que era un punto débil del envío, se convierte en un resultado: los dos métodos se complementan, y la diferencia entre ambos mide cuánta producción se pierde por paradas.
+- El YoY hay que presentarlo como lo que es, una referencia ingenua, y no como una validación.
+- Queda una diferencia sin explicar del todo: en DS4 y DS5, RdTools da tasas claramente más bajas que DML con los mismos años (1,00 frente a 2,04, y 0,55 frente a 0,88).
 
-Apareció al revisar la simulación y se ha confirmado con dos referencias independientes:
+### Hallazgo 8. El sensor de radiación de Alice Springs se ha ido descalibrando
 
-- **Frente a un modelo de cielo claro.** En días despejados a mediodía, la lectura pasa de 1,04 veces el modelo en 2011 a 1,11–1,12 en 2019–2021: +0,64 %/año, con escalones en 2018 y 2019. No depende de ningún dato externo.
-- **Frente al satélite (NASA POWER).** En esos mismos días el cociente estación/satélite sube +0,59 %/año; con todos los días, +0,55.
-- **Yulara es estable** (1,03–1,04 veces el modelo en todos los años).
+No lo pidió ningún revisor. Apareció al preparar la simulación y afecta a las cifras más importantes del artículo.
 
-Los catorce sistemas de Alice Springs comparten ese sensor. Efecto en los cinco sistemas fiables:
+**Qué pasa.** Las 14 instalaciones de Alice Springs usan la radiación medida por un único sensor. Ese sensor da lecturas cada vez más altas con los años, más de lo que el sol justifica.
 
-| Sistema | DML con irradiancia de la estación | DML con irradiancia del satélite | Potencia de mediodía en días despejados, normalizada por el modelo de cielo claro |
-| --- | --- | --- | --- |
-| DS1 | 1,87 | 1,58 | 1,16 |
-| DS2 | 0,90 | 0,61 | 0,66 |
-| DS3 | 0,75 | 0,45 | 0,65 |
-| DS4 | 1,61 | 1,28 | 1,82 |
-| DS5 | 0,90 | 0,57 | 0,63 |
+**Cómo lo sabemos.** Con dos comprobaciones independientes:
 
-- Con el satélite las tasas bajan unos 0,3 puntos. DS2, DS3 y DS5 quedan en 0,45–0,61 %/año, dentro de los valores típicos publicados, lo que responde en parte a la observación R2.14.
-- La tercera columna mide otra cosa (potencia de mediodía, no energía diaria) y no es intercambiable con las otras dos. Sirve como contraste: DS2, DS3 y DS5 pierden entre 0,45 y 0,90 %/año con cualquier referencia.
-- El satélite tiene su propia incertidumbre y ajusta algo peor la energía (R² de DS3: 0,83 frente a 0,90).
+1. **Contra el sol teórico.** En un día completamente despejado, la radiación a mediodía depende casi solo de la posición del sol, que se calcula con exactitud. Tomamos los 1.546 días despejados del periodo y comparamos la lectura del sensor con el valor teórico. En 2011 el sensor leía 1,04 veces el teórico. En 2019–2021 lee entre 1,11 y 1,12 veces. Para el mismo cielo, el sensor marca hoy un 7 % más que en 2011. La subida es gradual hasta 2017 y da dos saltos, en 2018 y 2019.
+2. **Contra el satélite.** La NASA publica estimaciones de radiación por satélite para cualquier punto. En esos mismos días, el cociente entre el sensor y el satélite sube al mismo ritmo (0,59 %/año frente a 0,64 %/año de la primera comprobación).
 
-### 5.8 Comparación entre métodos
+En Yulara hicimos lo mismo y el sensor es estable: lee entre 1,03 y 1,04 veces el teórico todos los años. Eso da confianza en la comprobación.
 
-Tabla conjunta sobre años comunes, en `revision_igpl/resultados/wp6_metodos/comparacion_conjunta.csv`:
+**Por qué importa.** Recuerda el hallazgo 5: en varias instalaciones la tasa sale de que «hay más sol y se produce lo mismo». Si parte de ese «más sol» es el sensor leyendo de más, parte de la pérdida es ficticia.
 
-- **DML y el contrafactual coinciden donde la pérdida es regular.** En DS1–DS5, con los mismos años, la diferencia no pasa de 0,11 puntos. En los 21 sistemas el orden es casi idéntico (correlación de rangos 0,99) y ningún par tiene signo opuesto. Las magnitudes se separan en los sistemas con paradas (DS7: 17,8 frente a 9,4).
-- **RdTools no ve las alarmas de Yulara** (−0,4 a 1,5 %/año). DML tampoco cuando se limita a los días con producción completa (−0,6 a 1,2). Los dos métodos miden cosas distintas: RdTools, la pérdida del sistema cuando funciona; DML, la producción total, incluida la que se pierde por paradas.
-- **En DS1–DS5, DML queda 0,5 puntos de media por encima de RdTools** con los mismos años, con el mismo orden salvo un par.
-- **El YoY del artículo no concuerda con ningún método** (signo opuesto a DML en 9 sistemas). Es la mediana de los cambios anuales de la energía bruta, sin ajuste meteorológico. Hay que presentarlo como referencia ingenua, no como validación.
-- El −699 %/año que da RdTools en DS9 con uno de sus dos casos es un resultado degenerado (el año base es un año sin producción) y no se cita.
+**Cuánto afecta.** Recalculamos las tasas sustituyendo el sensor por la radiación del satélite:
 
-### 5.9 Validación con pérdida conocida
-
-**Inyección sobre series reales (terminada).** Al añadir 0,5 o 1 %/año a los paneles de DS1–DS4, A, L y C recuperan el cambio con menos de 0,03 puntos de error.
-
-**Simulación (parcial).** Meteorología real, producción de un modelo físico sencillo y ruido tomado de los residuos reales. A las 16:00 habían terminado seis escenarios de Alice Springs, con 200 repeticiones cada uno:
-
-| Escenario | Pérdida verdadera | A: tendencia bruta | L: regresión lineal | B, RF | C: DML, RF | C: DML, Ridge |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sin pérdida | 0,00 | −1,10 | −0,22 | −0,29 | −0,23 | −0,20 |
-| Lineal 0,5 | 0,51 | −0,59 | 0,29 | 0,33 | 0,28 | 0,32 |
-| Lineal 1 | 1,06 | −0,05 | 0,83 | 0,98 | 0,82 | 0,86 |
-| Lineal 2 | 2,25 | 1,14 | 2,02 | 2,40 | 2,00 | 2,06 |
-| Parada temporal | 1,27 | 0,15 | 0,99 | 1,21 | 1,03 | 1,15 |
-| Salto del 15 % | 2,22 | 1,12 | 2,00 | 2,35 | 1,95 | 2,03 |
-
-Desviación típica entre repeticiones: 0,12 puntos para A, L y C.
-
-- **El ajuste meteorológico es imprescindible.** La tendencia bruta se equivoca en 1,1 puntos porque la irradiancia sube en la ventana.
-- **Ninguna repetición supera el 3 %/año** en ningún escenario: una pérdida moderada o un salto del 15 % no generan falsas alarmas.
-- **DML y la regresión lineal se quedan 0,23 puntos por debajo de la pérdida verdadera**, de forma sistemática. He diagnosticado la causa:
-  - Sin ruido, todos los estimadores dan 0,00: el sesgo no viene del estimador ni del ajuste cruzado.
-  - Con el ruido barajado al azar tampoco hay sesgo.
-  - El ruido real tiene un patrón estacional fuerte: la energía real es 0,88 veces la del modelo físico en diciembre y enero y 1,18 veces en junio. Es lo esperable de módulos inclinados cuando se usa irradiancia horizontal.
-  - Ese patrón reduce un 13 % el coeficiente de la irradiancia que estima el modelo. Como la irradiancia sube a lo largo de la ventana, el modelo le atribuye menos subida de energía de la debida y la diferencia aparece como ganancia.
-  - Al añadir armónicos estacionales a la regresión lineal, el sesgo baja de −0,24 a −0,09 (20 repeticiones).
-- **Los intervalos cubren mal el valor verdadero** por ese sesgo. En los cuatro escenarios lineales, el nominal lo contiene en el 13 % de las repeticiones, el HAC de 365 días en el 35 % (RF) y el 56–66 % (Ridge), y el jackknife por años en el 84–89 %. Con pérdida nula, el intervalo nominal excluye el cero en el 86 % de las repeticiones.
-
-Faltan los escenarios de sensor con deriva y de huecos de datos, y los ocho de Yulara. Estas cifras son provisionales hasta que termine la corrida y las revise completas.
-
-**Qué significa.** El mecanismo no es un artificio de la simulación: afecta a cualquier estimador que ajuste por irradiancia horizontal diaria cuando la irradiancia tiene tendencia, y en Alice Springs la tiene. Va en sentido contrario al sesgo del sensor. La lectura honesta es que las tasas moderadas llevan una incertidumbre sistemática de unos ±0,3 puntos que los intervalos estadísticos no recogen.
-
-## 6. Cómo queda el artículo
-
-### Qué se mantiene
-
-- La tesis: DML como capa de diagnóstico de la deriva ajustada por meteorología, complementaria a los flujos de pérdida de rendimiento establecidos, y no un estimador de degradación física.
-- El estimador y su configuración principal (RF/RF, cinco pliegues cronológicos).
-- Las tasas de 18 de los 21 sistemas, que cambian menos de 0,8 puntos.
-- La coincidencia con el trabajo del congreso en DS1–DS4.
-
-### Qué cambia
-
-| Aspecto | Versión enviada | Versión revisada |
+| Instalación | Con el sensor de la estación | Con el satélite |
 | --- | --- | --- |
-| Tasas de DS8, DS9 y DS21 | 7,93 / 0,13 / 12,41 | 0,98 / 11,85 / 7,44, con la causa explicada |
-| Alarmas | Diez sistemas con «pérdida aparente grande» | Las mismas diez salvo DS8 por DS9, cada una con su causa: parada, pérdida de capacidad o desconexión |
-| Aportación de DML | Ortogonalización frente a la meteorología | Corrige una inflación del 22 % debida a los pliegues cronológicos; en estos datos una regresión lineal da tasas equivalentes |
-| Incertidumbre | Intervalos nominales | Intervalos robustos, de 2 a 11 veces más anchos |
-| Clasificación | Una etiqueta por sistema | Dos ejes: magnitud y fiabilidad. Solo DS1–DS5 con fiabilidad alta |
-| Validación | Coincidencia de rango con el congreso | Inyección, simulación, contrafactual y RdTools en los 21 sistemas |
-| Limitaciones | Covariables limitadas | Además: deriva del sensor de Alice Springs, sesgo por estacionalidad, dependencia de la ventana |
+| DS1 | 1,87 | 1,58 |
+| DS2 | 0,90 | 0,61 |
+| DS3 | 0,75 | 0,45 |
+| DS4 | 1,61 | 1,28 |
+| DS5 | 0,90 | 0,57 |
+
+Las tasas bajan unos 0,3 puntos, pero siguen siendo positivas. DS2, DS3 y DS5 quedan entre 0,45 y 0,61 %/año, es decir, dentro de la degradación normal de los paneles.
+
+**Qué implica.**
+
+- Responde en buena parte a la objeción de que las tasas moderadas eran demasiado altas: parte del exceso se debe al sensor.
+- Es una limitación seria de los datos de Alice Springs que hay que reconocer.
+- El satélite tampoco es perfecto: es una estimación para una zona amplia y explica algo peor la producción diaria que el sensor local. No podemos decir que la cifra con satélite sea «la buena», solo que la verdad está probablemente entre las dos.
+- Dónde y cómo contarlo es la decisión 7.
+
+### Hallazgo 9. La comprobación con respuesta conocida
+
+**La objeción.** El revisor 2 echa de menos una validación con una degradación conocida de antemano.
+
+**Qué hicimos.** Dos pruebas.
+
+#### Prueba 1: añadir una pérdida a los datos reales
+
+Tomamos los datos reales de DS1 a DS4 y les restamos artificialmente una pérdida adicional de 0,5 o de 1 %/año. Si el método funciona, su tasa debe subir justo esa cantidad.
+
+**Resultado:** la sube con un error menor de 0,03 puntos. La regresión sencilla también. El método sin el paso del tiempo se pasa un 20 %, lo que confirma el hallazgo 5.
+
+#### Prueba 2: instalaciones simuladas
+
+Construimos instalaciones ficticias en las que sabemos exactamente cuánto se pierde. Usan la meteorología real de la estación, una fórmula física sencilla para la producción y unas fluctuaciones copiadas de las reales. Repetimos cada caso 200 veces. Los ocho casos de Alice Springs han terminado; los de Yulara están calculándose.
+
+| Caso simulado | Pérdida verdadera | Sin descontar la meteorología | Regresión sencilla | DML |
+| --- | --- | --- | --- | --- |
+| Sin ninguna pérdida | 0,00 | −1,10 | −0,22 | −0,23 |
+| Pérdida gradual de 0,5 %/año | 0,51 | −0,59 | 0,29 | 0,28 |
+| Pérdida gradual de 1 %/año | 1,06 | −0,05 | 0,83 | 0,82 |
+| Pérdida gradual de 2 %/año | 2,25 | 1,14 | 2,02 | 2,00 |
+| Nueve meses produciendo al 30 % | 1,27 | 0,15 | 0,99 | 1,03 |
+| Caída brusca y permanente del 15 % | 2,22 | 1,12 | 2,00 | 1,95 |
+| Sin pérdida, pero con un sensor que lee un 1 % más cada año | 0,00 | −1,10 | 0,59 | 0,42 |
+
+Qué se lee en la tabla:
+
+1. **Descontar la meteorología es imprescindible.** Sin hacerlo (tercera columna) el error es de 1,1 puntos, porque la radiación sube durante el periodo.
+2. **El método distingue bien los casos**: ordena correctamente las pérdidas y responde casi punto por punto cuando la pérdida aumenta.
+3. **No inventa alarmas.** En ninguna de las 1.600 repeticiones la tasa supera el 3 %/año. Ni una pérdida moderada ni una caída del 15 % producen las tasas de dos cifras del artículo.
+4. **Se queda sistemáticamente 0,23 puntos por debajo de la verdad.** Esto no lo esperábamos, y lo explico a continuación.
+5. **Los días con datos incompletos también mueven la tasa.** En el octavo caso, que no está en la tabla, se impone una pérdida de 0,5 %/año y se copian los huecos de datos de una instalación real. DML da −0,02 en lugar del 0,28 que da sin huecos: los huecos por sí solos desplazan la tasa 0,3 puntos. Es otra razón para mirar también la tasa con solo los días de producción normal.
+6. **Un sensor que lee de más infla la tasa.** Con una deriva del 1 %/año, DML pasa de −0,23 a 0,42: sube 0,65 puntos. La deriva real del sensor de Alice Springs es de unos 0,6 %/año, lo que supondría unos 0,4 puntos. Es coherente con los 0,3 puntos que bajan las tasas reales al usar el satélite (hallazgo 8).
+
+#### Por qué el método se queda 0,23 puntos corto
+
+He buscado la causa y está identificada:
+
+- Los paneles están inclinados, pero el sensor mide la radiación sobre una superficie horizontal. En invierno el sol está bajo y los paneles inclinados reciben más de lo que indica el sensor; en verano ocurre lo contrario. En los datos reales, por cada unidad de radiación horizontal la instalación produce un 18 % más en junio y un 12 % menos en diciembre y enero.
+- El modelo solo conoce la radiación horizontal. Como los días de mucha radiación son los de verano, que es cuando la instalación rinde menos por unidad, aprende que la producción crece con la radiación más despacio de lo que en realidad crece: un 13 % más despacio.
+- En Alice Springs la radiación sube a lo largo de los años. El modelo espera por ello menos producción adicional de la que realmente llega, e interpreta el sobrante como una mejora de la instalación. Eso resta 0,2 puntos a la pérdida.
+
+Comprobaciones: sin las fluctuaciones, todos los métodos dan 0,00 exacto; con las fluctuaciones desordenadas al azar, también. Y si a la regresión se le añade la época del año como variable, el sesgo baja de −0,24 a −0,09.
+
+**Qué implica.**
+
+- La validación sale bien en lo esencial y hay que contarla así: el método responde a la pérdida, no inventa alarmas y necesita el ajuste meteorológico.
+- Hay que publicar también el sesgo de 0,2 puntos. Es un resultado negativo, pero pequeño y con causa conocida, y según nuestras reglas se publica.
+- En las instalaciones reales de Alice Springs actúan dos errores de signo contrario: el del sensor infla la tasa (unos 0,3–0,4 puntos) y el de la estacionalidad la reduce (unos 0,2). No se compensan exactamente. Como estimación gruesa, las tasas de DS1 a DS5 podrían estar infladas entre 0,1 y 0,3 puntos.
+- Los márgenes de error no recogen estos sesgos. En la simulación, el margen robusto principal contiene el valor verdadero solo en el 35 % de las repeticiones con bosque aleatorio y en torno al 60 % con el modelo lineal; el más exigente, que se calcula con el modelo lineal, en el 84–89 %. Lo deseable sería el 95 %. Y con pérdida nula, el margen enviado afirma que hay pérdida o ganancia en el 86 % de las repeticiones. Hay que ser prudentes al decir que una tasa pequeña es «significativa».
+- Se puede intentar reducir el sesgo añadiendo la época del año al modelo. Es la decisión 3.
+
+### Hallazgo 10. Cuántas tasas son fiables
+
+**La objeción.** El revisor 2 dice que la clasificación de las instalaciones (estable, moderada, alarma) no sigue criterios coherentes.
+
+**Qué hicimos.** Separar dos preguntas que el envío mezclaba: **cuánto** se pierde (magnitud) y **cuánto podemos fiarnos** de esa cifra (fiabilidad). Para que una tasa tenga fiabilidad alta debe cumplir cuatro condiciones, fijadas antes de ver los resultados:
+
+1. La meteorología explica razonablemente la producción. El umbral es el mismo que usa el revisor en su crítica.
+2. La tasa no cambia mucho al variar los modelos o la forma de dividir los años.
+3. El margen de error robusto no incluye el cero.
+4. Los datos se parecen más a una caída gradual que a un escalón.
+
+**Qué salió.**
+
+| Instalación | Enviada | Revisada | Margen robusto | Solo días de producción normal | Fiabilidad | Qué condición falla |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,74 | 1,87 | 1,59 a 2,16 | 1,90 | Alta | |
+| DS2 | 0,94 | 0,90 | 0,56 a 1,25 | 0,92 | Alta | |
+| DS3 | 0,79 | 0,75 | 0,54 a 0,95 | 0,76 | Alta | |
+| DS4 | 1,65 | 1,61 | 1,27 a 1,95 | 1,60 | Alta | |
+| DS5 | 0,91 | 0,90 | 0,73 a 1,07 | 0,87 | Alta | |
+| DS6 | 1,56 | 1,52 | 0,02 a 3,01 | 0,54 | Baja | 1 y 4 |
+| DS7 | 18,63 | 17,84 | 13,28 a 22,40 | 17,91 | Baja | 1 |
+| DS8 | 7,93 | 0,98 | −2,20 a 4,16 | 1,60 | Baja | 1, 3 y 4 |
+| DS9 | 0,13 | 11,85 | 0,38 a 23,33 | 1,07 | Baja | 1 y 4 |
+| DS10 | 15,60 | 15,35 | 12,73 a 17,98 | 15,32 | Baja | 1 |
+| DS11 | 6,14 | 6,12 | 2,99 a 9,25 | 3,86 | Baja | 1 y 4 |
+| DS12 | 2,09 | 2,11 | −0,01 a 4,22 | 2,09 | Baja | 1, 3 y 4 |
+| DS13 | 2,51 | 2,52 | 0,63 a 4,40 | 1,02 | Baja | 1 y 4 |
+| DS14 | 2,22 | 2,30 | 0,20 a 4,40 | 2,51 | Baja | 4 |
+| DS15 | 15,35 | 15,44 | 9,99 a 20,89 | 1,15 | Baja | 1 y 4 |
+| DS16 | 14,70 | 14,67 | 9,22 a 20,11 | 0,75 | Baja | 1 y 4 |
+| DS17 | −2,60 | −2,34 | −4,57 a −0,12 | −1,99 | Baja | 4 |
+| DS18 | 6,56 | 6,77 | −0,05 a 13,59 | 0,74 | Baja | 1, 3 y 4 |
+| DS19 | 6,52 | 6,63 | 0,22 a 13,04 | 0,37 | Baja | 1 y 4 |
+| DS20 | 5,36 | 5,59 | −0,73 a 11,92 | −0,59 | Baja | 1, 3 y 4 |
+| DS21 | 12,41 | 7,44 | 1,44 a 13,44 | 0,76 | Baja | 1 y 4 |
+
+- **Solo DS1 a DS5 tienen fiabilidad alta.** Sus tasas van de 0,75 a 1,87 %/año.
+- **Ninguna alarma tiene fiabilidad alta.** Es coherente con el hallazgo 4: son paradas y averías, que una tasa anual describe mal.
+- La condición 2 (estabilidad ante cambios de modelo) la cumplen las 21. El método es estable; lo que falla en 16 instalaciones es que los datos no se prestan a resumirse en una tasa.
+- **Un caso discutible: DS7 y DS10.** Son pérdidas reales y documentadas, y solo incumplen la condición 1. Pero la incumplen por una razón técnica: cuando la pérdida es muy grande, la meteorología sola no puede explicar la producción, por definición. Qué hacer con ellas es la decisión 4.
+
+### Otras comprobaciones, en breve
+
+Los revisores pedían probar la estabilidad de los resultados de varias maneras. En las cinco instalaciones fiables:
+
+- Cambiar los modelos (cinco combinaciones): la tasa cambia 0,28 puntos de mediana.
+- Dividir los años por años naturales completos en lugar de cinco bloques: menos de 0,05 puntos.
+- Usar la fecha exacta en lugar del año: menos de 0,04 puntos.
+- Añadir otras variables (días desde la última lluvia como indicador de suciedad, viento, humedad, radiación difusa): menos de 0,1 puntos, o no se pueden usar porque faltan datos. El sensor de viento de Alice Springs no tiene datos desde 2017 y el pluviómetro de Yulara prácticamente no registra lluvia.
+
+Una comprobación que sí preocupa: **la tasa depende del periodo analizado.** Con los años 2011–2016, DS2 y DS3 dan −0,1 %/año, es decir, ninguna pérdida. Con 2013–2021 dan 1,4 y 1,1. Los dos saltos del sensor (2018 y 2019) caen en la segunda mitad. Es uno de los puntos débiles de la parte 5.
+
+---
+
+## Parte 3. Cómo queda el artículo
+
+### Lo que se mantiene
+
+- **La idea central.** El artículo enviado ya defendía que DML sirve como herramienta de diagnóstico, que señala instalaciones donde algo ocurre, y no como medida de la degradación física de los paneles. Los análisis nuevos apoyan esa idea.
+- **El método y su configuración principal.**
+- **18 de las 21 tasas**, que cambian menos de 0,8 puntos.
+- **La coincidencia con el trabajo del congreso** en las cuatro instalaciones que compartían.
+
+### Lo que cambia
+
+| Aspecto | En el artículo enviado | En el artículo revisado |
+| --- | --- | --- |
+| Tres tasas | DS8 7,93; DS9 0,13; DS21 12,41 | DS8 0,98; DS9 11,85; DS21 7,44, explicando el defecto corregido |
+| Las alarmas | «Pérdidas aparentes grandes», sin causa | Cada una con su causa: parada, avería o desconexión |
+| El papel de DML | Se presenta como la novedad | Se explica qué hace cada paso y se reconoce que una regresión sencilla da tasas equivalentes en estos datos |
+| Los márgenes de error | Estrechos | De 2 a 11 veces más anchos |
+| La clasificación | Una etiqueta por instalación | Dos ejes, magnitud y fiabilidad; solo cinco instalaciones fiables |
+| La validación | Coincidencia aproximada con el congreso | Pérdida añadida, simulación, método del congreso y RdTools en las 21 |
+| Las limitaciones | Pocas variables explicativas | Además: sensor descalibrado, sesgo por estacionalidad y dependencia del periodo |
 
 ### Estado de la respuesta a cada observación
 
-| Observación | Tema | Estado del análisis | Qué sale |
+«Análisis hecho» significa que tenemos los números; el texto del artículo y de la carta está sin escribir en todos los casos.
+
+| Quién | Observación | Estado | Respuesta que podemos dar |
 | --- | --- | --- | --- |
-| R1.1 | Covariables limitadas | Hecho | Las covariables disponibles apenas mueven las tasas fiables; las de disponibilidad sirven para descomponer las alarmas |
-| R1.2, R2.6 | Autocorrelación | Hecho | Intervalos mucho más anchos; DS1–DS5 siguen siendo significativos |
-| R1.3, R2.10 | RdTools | Hecho | Coincide en orden en DS1–DS5; no ve las alarmas de Yulara, y se explica por qué |
-| R1.4 | Tasas extremas | Hecho | Causa identificada en Alice Springs; en Yulara, parada de 2020 sin causa documentada |
-| R1.5 | Sensibilidad a los modelos | Hecho | Era un error de datos; corregido, las configuraciones concuerdan |
-| R1.6 | Reproducibilidad | Pendiente de tu decisión | Ver decisión 5 |
-| R2.1 | La residualización no aporta | Hecho | Aporta la corrección de escala; el revisor acierta en que algo más sencillo basta |
-| R2.2 | Yulara, tabla 5 | Hecho | Códigos de error; no afectan a RF/RF |
-| R2.3 | Robustez mal demostrada | Hecho | Rejilla de modelos y conjuntos de covariables |
-| R2.4 | Pliegues y años | Hecho | Pliegues por año natural: cambio inferior a 0,05 puntos en DS1–DS5 |
-| R2.5 | Deriva lineal, DS7 | Hecho | La forma no es lineal en 20 de 21 sistemas; se muestra y se dice |
-| R2.7 | Degradación conocida | Inyección hecha; simulación en curso | Recupera incrementos; sesgo de −0,2 puntos con irradiancia con tendencia |
-| R2.8 | Comparación sistema a sistema | Hecho | Contrafactual en los 21 |
-| R2.9 | Definición del YoY | Hecho antes; falta integrar en LaTeX | Signo opuesto en 9 sistemas con las tasas revisadas |
-| R2.11 | Seguidores y concentración | Hecho en parte | Metadatos corregidos; la irradiancia inclinada no es concluyente |
-| R2.12 | Ajuste pobre y origen de los datos | Hecho | La disponibilidad se filtraba a las covariables; corregido |
-| R2.13 | Clasificación incoherente | Hecho | Dos ejes; pendiente la decisión 4 |
-| R2.14 | Moderadas por encima de lo típico | Hecho | Sensor, días completos y ventana; falta el contexto bibliográfico |
-| R2.15, R2.16, R2.22 | Erratas | Aplicadas en LaTeX con cifras enviadas | Hay que regenerarlas con las cifras revisadas |
-| R2.17 | Preprocesamiento | Análisis hecho; falta el texto | |
-| R2.18 | De la ecuación (3) a la tasa | Sin confirmar en el cuaderno del congreso | |
-| R2.19 | Hiperparámetros y DoubleML | Hiperparámetros documentados | La comprobación con el paquete depende de la decisión 6 |
-| R2.20 | Normalización, «puntos porcentuales» | Sensibilidad hecha; falta el rotulado | |
-| R2.21 | Figuras | Sin hacer | Existen las figuras de diagnóstico por sistema |
-| R2.23, R2.24 | Trabajos relacionados y referencias | Nueve referencias verificadas; falta el texto | |
+| Revisor 1 | Pocas variables explicativas | Análisis hecho | Las variables disponibles apenas cambian las tasas fiables |
+| Ambos | Márgenes de error sin autocorrelación | Análisis hecho | Hallazgo 6 |
+| Ambos | Comparar con RdTools | Análisis hecho | Hallazgo 7 |
+| Revisor 1 | Explicar las tasas extremas | Análisis hecho | Hallazgo 4. En Yulara falta la causa |
+| Revisor 1 | Sensibilidad a los modelos | Análisis hecho | Era un problema de datos (hallazgo 2) |
+| Revisor 1 | Acceso al código | Pendiente de tu decisión 5 | |
+| Revisor 2 | El método no aporta nada | Análisis hecho | Hallazgo 5 |
+| Revisor 2 | Resultados extraños en Yulara | Análisis hecho | Hallazgo 2 |
+| Revisor 2 | La prueba de robustez no demuestra nada | Análisis hecho | Cinco combinaciones de modelos y varios conjuntos de variables |
+| Revisor 2 | Los bloques no coinciden con años completos | Análisis hecho | Con años completos la tasa cambia menos de 0,05 puntos |
+| Revisor 2 | 18 %/año es imposible; la caída no es lineal | Análisis hecho | Se le da la razón (hallazgo 4) |
+| Revisor 2 | Falta validar con degradación conocida | Casi hecho | Hallazgo 9. Falta la simulación de Yulara |
+| Revisor 2 | Comparar con el congreso instalación a instalación | Análisis hecho | Hallazgo 7 |
+| Revisor 2 | No se explica el YoY ni sus signos opuestos | Análisis hecho | Hallazgo 7 |
+| Revisor 2 | Seguidores solares y radiación inadecuada | Hecho en parte | Datos de las instalaciones corregidos. La radiación en el plano de los paneles no es utilizable (faltan años) |
+| Revisor 2 | La meteorología explica poco | Análisis hecho | Hallazgo 3, y la condición 1 de la clasificación |
+| Revisor 2 | Clasificación incoherente | Análisis hecho | Hallazgo 10 |
+| Revisor 2 | Tasas moderadas demasiado altas | Análisis hecho | Hallazgos 8 y 9 |
+| Revisor 2 | Erratas (cuatro) | Corregidas en el texto | Habrá que rehacerlas con las cifras revisadas |
+| Revisor 2 | Faltan detalles de la preparación de datos | Análisis hecho | Hallazgo 3 |
+| Revisor 2 | Cómo se obtiene la tasa en el método del congreso | **Sin hacer** | Hay que confirmarlo en el cuaderno original del congreso |
+| Revisor 2 | Parámetros de los modelos; uso de la librería DoubleML | Hecho en parte | La comprobación con la librería depende de tu decisión 6 |
+| Revisor 2 | Justificar por qué se divide por la energía media | Análisis hecho | Hallazgo 4 |
+| Revisor 2 | Figuras | **Sin hacer** | Tenemos las gráficas de diagnóstico de cada instalación |
+| Revisor 2 | Trabajos relacionados y referencias incompletas | Referencias comprobadas | Falta el texto |
 
-## 7. Decisiones que dependen de ti
+---
 
-### Decisión 1 · Validar el cambio de mensaje con los coautores
+## Parte 4. Las decisiones que dependen de ti
 
-Es la que bloquea la redacción. Lo que tendrían que aceptar:
+Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esperar unos días.
 
-- que tres tasas publicadas en el envío estaban mal por un defecto del preprocesamiento;
-- que solo cinco de los 21 sistemas dan una tasa fiable;
-- que en estos datos DML no mejora a una regresión lineal con las mismas covariables.
+### Decisión 1. ¿Contamos todo esto? Hay que acordarlo con los coautores
 
-Mi recomendación es contarlo todo. El revisor 2 ya sospechaba de los datos de Yulara y de la aportación de DML; una respuesta que lo confirme con evidencia y además aporte hallazgos propios (la contaminación de las covariables, la parada de 2020, la deriva del sensor) es más sólida que una defensa. El riesgo es que el artículo se lea como «el método no aporta»; lo trata la decisión 2.
+**Por qué hace falta decidir.** El artículo revisado tendría que decir tres cosas incómodas:
 
-### Decisión 2 · Cómo se presenta la aportación de DML
+- que tres cifras del envío estaban mal por un defecto nuestro en la preparación de los datos;
+- que solo cinco de las 21 instalaciones dan una tasa fiable;
+- que, en estos datos, DML no mejora a una regresión sencilla.
 
-| Opción | Qué dice el artículo | Riesgo |
-| --- | --- | --- |
-| A | DML es el estimador; la regresión lineal y el contrafactual son contrastes que lo confirman | El revisor 2 puede insistir en que no se justifica la complejidad |
-| B | La aportación es el marco de diagnóstico: ajuste meteorológico, residualización con pliegues cronológicos, intervalos robustos y clasificación por fiabilidad. DML es una implementación flexible, y se muestra que en estos datos la versión lineal basta | Rebaja el protagonismo del método del título |
-| C | Cambiar el estimador principal a la regresión lineal | Rompe la congruencia con el envío; no lo recomiendo |
+**Opciones.**
 
-Recomiendo la B. Es coherente con la tesis enviada («capa de diagnóstico») y con la regla de publicar los resultados negativos.
+- *Contarlo todo.* Es lo que recomiendo.
+- *Contar solo lo que piden los revisores* y dejar fuera, por ejemplo, el sensor descalibrado o el sesgo de la simulación, que nadie ha pedido.
 
-### Decisión 3 · Sesgo por estacionalidad detectado en la simulación
+**Mi recomendación y por qué.** Contarlo todo. El revisor 2 ya sospechaba de los datos de Yulara y de la utilidad del método. Una respuesta que le dé la razón donde la tiene, lo demuestre con números y además aporte hallazgos que él no pidió es mucho más convincente que una defensa. Además, las reglas que fijamos al principio dicen que los resultados negativos se publican. El riesgo es que el artículo parezca decir «el método no sirve»; eso se trata en la decisión 2.
 
-Es nuevo, de hoy, y no estaba en el plan. Opciones:
+**Qué necesito.** Que lo hables con los coautores y me digas si hay acuerdo, o qué partes quieren tratar de otra manera. Este documento puede servirte para explicárselo.
 
-- **Solo documentarlo** como limitación, con la cifra de la simulación.
-- **Añadir un análisis de sensibilidad** con términos estacionales como covariables, en la simulación y en los 21 sistemas reales. Es barato de calcular. Habría que fijar su definición antes de ejecutarlo, como el resto de parámetros.
-- **Cambiar la especificación principal** para incluir la estacionalidad. No lo recomiendo: no es un error de la versión enviada sino una limitación del modelo.
+### Decisión 2. Cómo presentar el papel de DML
 
-Recomiendo la segunda, después de ver la simulación completa. Si confirmas, fijo los parámetros en el plan y lo lanzo.
+**Por qué hace falta decidir.** El título y el planteamiento del artículo giran en torno a DML. El hallazgo 5 muestra que una regresión sencilla da tasas casi iguales. Hay que decidir qué decimos que aporta el artículo.
 
-### Decisión 4 · Criterio de R² de energía en la clasificación
+| Opción | Qué diría el artículo | Ventaja | Riesgo |
+| --- | --- | --- | --- |
+| A | DML es el método; la regresión sencilla y el del congreso son comprobaciones que lo confirman | Mínimo cambio respecto al envío | El revisor 2 puede insistir en que la complejidad no se justifica |
+| B | La aportación es el procedimiento completo de diagnóstico: descontar la meteorología, dividir los años en bloques, márgenes de error robustos y clasificación por fiabilidad. DML es una forma flexible de hacerlo, y se muestra que aquí la versión sencilla basta | Honesto y coherente con la idea de «herramienta de diagnóstico» | Resta protagonismo al método que da título al artículo |
+| C | Cambiar el método principal a la regresión sencilla | Máxima simplicidad | Rompe con el envío. No lo recomiendo |
 
-El corte de 0,4 es el que usa el revisor. Deja a DS7 y DS10 con fiabilidad baja, aunque son pérdidas reales y documentadas: su R² es negativo por construcción, porque el modelo de energía no ve el tiempo y la pérdida es grande. El R² del modelo completo es 0,52 en DS7 y 0,68 en DS10, frente a 0,04–0,11 en las alarmas de Yulara.
+**Mi recomendación.** La B. Responde directamente a la objeción central del revisor sin renunciar al método, y es defendible con los números que tenemos.
 
-- **Mantener el corte tal cual.** Más simple y sin sospecha de ajuste a posteriori. DS7 y DS10 quedan como «alarma, fiabilidad baja» con su causa explicada en el texto.
-- **Complementarlo** con el R² del modelo completo como segundo indicador descriptivo, sin cambiar la regla.
+### Decisión 3. Qué hacer con el sesgo de 0,2 puntos que ha mostrado la simulación
 
-Recomiendo complementarlo sin cambiar la regla, porque la regla se fijó antes de ver los resultados.
+**Por qué hace falta decidir.** Es un resultado de hoy que no estaba previsto (hallazgo 9). El método se queda corto porque la relación entre radiación y producción cambia con la época del año, y el modelo no conoce la época del año.
 
-### Decisión 5 · Publicación del código y de los resultados
+**Opciones.**
 
-El revisor 1 pide acceso al código. Hay que decidir si el repositorio se hace público, con qué contenido, y si los resultados de `revision_igpl/resultados/` entran en Git (hoy están excluidos). Los datos originales son públicos pero pesan 5,2 GB y no se redistribuirían.
+- *Solo reconocerlo* como limitación, con la cifra de la simulación.
+- *Hacer un análisis adicional*: añadir la época del año como variable y ver cuánto cambian las tasas, tanto en la simulación como en las 21 instalaciones reales. Es rápido de calcular.
+- *Cambiar el método principal* para incluir siempre la época del año. No lo recomiendo: no es un error del envío sino una limitación, y nuestras reglas dicen que solo los errores cambian la versión principal.
 
-### Decisión 6 · Instalar DoubleML
+**Mi recomendación.** La segunda. Si la aceptas, antes de calcular nada dejaré escrito en el plan exactamente qué variable se añade, para respetar la regla de fijar los criterios de antemano.
 
-La comprobación cruzada de R2.19 (que el paquete da la misma estimación con los mismos pliegues) requiere instalarlo en el entorno. No he instalado nada sin tu permiso.
+### Decisión 4. Qué hacer con DS7 y DS10 en la clasificación
 
-### Decisión 7 · Deriva del sensor: cuánto entra en el artículo
+**Por qué hace falta decidir.** Son dos pérdidas reales, grandes y documentadas por el operador. Con las reglas actuales quedan como «fiabilidad baja», igual que las paradas de Yulara, solo porque incumplen la condición 1 (que la meteorología explique la producción). Pero cuando una instalación pierde más de la mitad de su producción, la meteorología sola no puede explicarla. Si en la cuenta se incluye también el paso del tiempo, el indicador es bueno en DS7 y DS10 y malo en las paradas de Yulara.
 
-Propongo el contraste a mediodía en el artículo, como limitación de los datos de Alice Springs, porque solo usa la propia estación y un modelo de cielo claro. El contraste con el satélite, que añade una fuente externa, iría a la carta o al suplemento. Alternativa: ambos en el suplemento y una frase en el cuerpo.
+**Opciones.**
 
-### Decisión 8 · Plazo, extensión y reparto de la redacción
+- *Dejar la regla como está.* Es lo más limpio: la regla se fijó de antemano y usa el umbral del propio revisor. DS7 y DS10 quedan como alarmas de fiabilidad baja y su causa se explica en el texto.
+- *Mantener la regla y añadir ese segundo indicador como información*, sin cambiar la clasificación. Permite distinguir las dos pérdidas reales de las paradas.
+- *Cambiar la regla.* No lo recomiendo: sería modificar un criterio después de ver el resultado.
 
-- La carta de los revisores no trae fecha límite ni límite de páginas. La revisión añade al menos cinco tablas y dos figuras; conviene saber qué cabe en el cuerpo.
-- Quién escribe qué. Puedo preparar el manuscrito revisado y la carta completos, o un borrador por secciones para que lo repartáis.
+**Mi recomendación.** La segunda.
 
-### Decisión 9 · Conocimiento de las plantas
+### Decisión 5. Publicar el código
 
-La parada de Yulara de 2020 no tiene causa documentada. Si algún coautor conoce las instalaciones o tiene contacto con el operador, una confirmación convertiría «parada sin causa identificada» en un hecho. Sin ella, el artículo describe lo observado y deja la causa abierta.
+**Por qué hace falta decidir.** El revisor 1 pide acceso al código.
 
-### Asuntos menores
+**Qué hay que decidir.** Si el repositorio se hace público; con qué contenido; y si se incluyen los resultados numéricos de la revisión, que hoy no están guardados en el control de versiones y se regeneran ejecutando los programas. Los datos originales son públicos pero ocupan 5,2 GB y no los redistribuiríamos: bastaría con indicar de dónde se descargan.
 
-- `CLAUDE.md` no está en Git y hace referencia a un `AGENTS.md` que no existe.
-- `review_letter.md` y el zip de LaTeX están en la raíz sin seguimiento; su sitio natural es `revision_igpl/`.
-- El apartado 6 de `revision_igpl/trazabilidad/ANALISIS_SOCO_IGPL.md` ha quedado desfasado.
+### Decisión 6. Instalar la librería DoubleML
 
-## 8. Puntos débiles que quedan
+**Por qué hace falta decidir.** El revisor pregunta si usamos la librería DoubleML. No la usamos: el método está programado directamente. Para reforzar la respuesta se puede comprobar que la librería da el mismo resultado. Eso exige instalarla en el entorno de trabajo, y no instalo nada sin tu permiso.
 
-Conviene tenerlos presentes al decidir, porque un revisor atento los puede encontrar:
+### Decisión 7. Cuánto contar del sensor descalibrado
 
-1. **Las tasas moderadas dependen de la ventana.** DS2 y DS3 dan −0,1 %/año con 2011–2016 y más de 1 con 2013–2021. Los escalones del sensor de 2018 y 2019 caen en la segunda mitad. No he comprobado todavía qué dan el satélite y el modelo de cielo claro por subventanas; es una comprobación barata y la recomiendo antes de escribir.
-2. **En DS2, DS3 y DS5 la energía bruta no cae.** Su pérdida es enteramente el resultado del ajuste por irradiancia. Con el satélite, que también sube, la pérdida sigue siendo positiva (0,45–0,61), pero el argumento descansa en la calidad de la referencia de irradiancia.
-3. **Dos sesgos de signo contrario y tamaño parecido** (sensor y estacionalidad) no se compensan por diseño. Solo se puede acotar cada uno.
-4. **RdTools da tasas más bajas que DML en DS4 y DS5** con los mismos años (1,00 frente a 2,04 y 0,55 frente a 0,88), sin una explicación cerrada.
-5. **Los intervalos robustos no son comparables entre emplazamientos.** Con seis años, el jackknife de Yulara es poco informativo.
-6. **La simulación usa un modelo físico sencillo.** Su ajuste es bueno en Alice Springs (R² 0,69) y pobre en Yulara (0,36), así que la validación de Yulara pesa menos.
-7. **La irradiancia inclinada**, que sería la adecuada para los módulos, no es utilizable: empieza en 2013, tiene poca cobertura en 2013–2014 y falla en 2019.
+**Por qué hace falta decidir.** Es un hallazgo importante pero ajeno a lo que pedían los revisores, y en parte se apoya en datos externos (el satélite).
 
-## 9. Qué falta y en qué orden
+**Mi propuesta.** En el artículo, la comprobación contra el sol teórico, presentada como una limitación de los datos de Alice Springs: solo usa los datos de la propia estación. En la carta o en el material suplementario, la comprobación contra el satélite y las tasas recalculadas.
 
-1. Termina la simulación (hoy). La reviso completa y añado sus resultados al plan: sesgo, error, falsas alarmas y cobertura de los intervalos en los dos emplazamientos, incluidos los escenarios de sensor y de huecos.
-2. Tus decisiones 1 a 4. Con ellas cierro el guion del manuscrito.
-3. Si lo apruebas: sensibilidad con estacionalidad (decisión 3) y comprobación de la ventana con el satélite (punto débil 1).
-4. Oleada 4: manuscrito revisado y carta de respuesta. Incluye regenerar todas las tablas con la especificación revisada, las dos figuras nuevas, la tabla de reconciliación, el preprocesamiento, los trabajos relacionados y las referencias.
-5. Cabos sueltos: fórmula del congreso para la ecuación (3), página de avisos del operador anterior a mayo de 2020, comprobación con DoubleML si se instala.
+**Alternativa.** Todo en el material suplementario y una sola frase en el artículo.
 
-## 10. Dónde está cada cosa
+### Decisión 8. Plazo, extensión y quién escribe
+
+- La carta de los revisores no indica fecha límite ni límite de páginas. La revisión añade al menos cinco tablas y dos figuras; hay que saber cuánto cabe en el artículo y cuánto va al suplemento.
+- Puedo preparar el manuscrito revisado y la carta completos, o un borrador por secciones para que lo repartáis entre los coautores.
+
+### Decisión 9. ¿Alguien conoce las plantas?
+
+La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce las instalaciones o puede preguntar al operador, una confirmación convertiría «parada de causa desconocida» en un hecho comprobado. Sin ella, el artículo describirá lo que se observa y dejará la causa abierta.
+
+### Asuntos menores de orden
+
+- El archivo de instrucciones del proyecto (`CLAUDE.md`) no está guardado en el control de versiones y menciona un archivo que no existe.
+- La carta de los revisores y el archivo comprimido del manuscrito están sueltos en la carpeta raíz.
+
+---
+
+## Parte 5. Puntos débiles y lo que falta
+
+### Puntos débiles que un revisor atento podría encontrar
+
+1. **Las tasas de las instalaciones fiables dependen del periodo.** DS2 y DS3 no muestran pérdida en 2011–2016 y sí en 2013–2021. Puede deberse a los saltos del sensor en 2018 y 2019, o a que la pérdida no es constante. No he comprobado todavía qué sale por periodos con el satélite; es rápido y recomiendo hacerlo antes de escribir.
+2. **En DS2, DS3 y DS5 la producción no baja.** La pérdida estimada sale por completo de descontar la subida de la radiación. Con el satélite sigue siendo positiva, pero el argumento descansa en la calidad de la medida de radiación.
+3. **Dos sesgos de signo contrario** (sensor y estacionalidad) que solo podemos acotar, no eliminar.
+4. **RdTools da menos pérdida que DML en DS4 y DS5** con los mismos años, sin explicación cerrada.
+5. **Yulara tiene solo seis años de datos**, y con tan pocos el margen de error más exigente no dice casi nada.
+6. **La simulación de Yulara pesará menos** que la de Alice Springs, porque la fórmula física explica peor la producción real de allí.
+7. **No tenemos una medida fiable de la radiación en el plano de los paneles**, que sería la adecuada: empieza en 2013, tiene muchos huecos y falla en 2019.
+
+### Lo que falta, por orden
+
+1. **Hoy:** termina la simulación. Reviso los resultados completos y actualizo el plan y este documento.
+2. **Tú:** decisiones 1 a 4.
+3. **Si las apruebas:** el análisis con la época del año (decisión 3) y la comprobación por periodos (punto débil 1).
+4. **Escritura:** manuscrito revisado y carta de respuesta. Incluye rehacer todas las tablas con la versión revisada, las dos figuras nuevas, la tabla que compara enviada y revisada, la descripción de la preparación de datos, los trabajos relacionados y las referencias.
+5. **Cabos sueltos:** la fórmula del trabajo del congreso, las notas del operador anteriores a mayo de 2020 y la comprobación con la librería DoubleML si se instala.
+
+---
+
+## Glosario
+
+| Término | Significado |
+| --- | --- |
+| **Tasa** | Porcentaje de producción que la instalación pierde cada año, descontada la meteorología. Positiva es pérdida |
+| **Punto** | Diferencia entre dos tasas. De 0,9 a 1,2 %/año hay 0,3 puntos |
+| **Alarma** | Instalación con una tasa superior a 5 %/año |
+| **DML** | Double Machine Learning. El método del artículo, descrito en el apartado 1.2 |
+| **Residuo** | Lo que un modelo no consigue explicar: el valor real menos el predicho |
+| **Bosque aleatorio** | Tipo de modelo flexible, que capta relaciones complicadas |
+| **Ridge** | Tipo de modelo lineal, más rígido |
+| **Bloques o pliegues** | Los cinco tramos consecutivos en que se dividen los años para probar los modelos con datos que no han visto |
+| **R²** | Indicador de cuánto acierta un modelo. 1 es acierto perfecto; 0 equivale a predecir siempre la media; negativo es peor que eso |
+| **Margen de error o intervalo** | Rango en el que está la tasa verdadera con una confianza del 95 %. Si incluye el cero, no se puede afirmar que haya pérdida |
+| **Autocorrelación** | Que los días consecutivos se parezcan entre sí. Obliga a ensanchar los márgenes de error |
+| **Método contrafactual** | El del trabajo de SOCO 2025. Predice lo que la instalación habría producido de seguir como al principio |
+| **RdTools** | Herramienta de referencia del sector para medir la degradación fotovoltaica |
+| **YoY** | *Year on year*. Comparación de la producción de un año con la del anterior |
+| **Versiones enviada, filtrada y revisada** | Las tres formas de preparar los datos, descritas en el apartado 1.5 |
+| **Días de producción normal** | Días en que la instalación estuvo produciendo al menos el 90 % del tiempo con sol |
+| **Radiación horizontal** | La que mide el sensor de la estación, sobre una superficie plana. Los paneles están inclinados y reciben una cantidad distinta |
+| **Simulación** | Instalaciones ficticias en las que se conoce la pérdida verdadera, para comprobar si el método la encuentra |
+
+## Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
-| Plan completo, con todas las tablas y los parámetros fijados | [plan_revision_igpl.qmd](plan_revision_igpl.qmd) |
+| Plan completo, con todas las tablas | [plan_revision_igpl.qmd](plan_revision_igpl.qmd) |
 | Carta de los revisores | [review_letter.md](../review_letter.md) |
-| Manuscrito enviado y copia de trabajo con las erratas | `revision_igpl/manuscrito/enviado/` y `revision_igpl/manuscrito/revision/` (cambios en `CAMBIOS.md`) |
-| Código de la revisión | `src/soco_pv/revision/` y `scripts/wp*.py` |
-| Especificaciones y reconciliación | `revision_igpl/resultados/wp1_auditoria/especificaciones/` |
-| Estimadores y robustez | `revision_igpl/resultados/wp2_robustez/` |
-| Intervalos | `revision_igpl/resultados/wp3_incertidumbre/` |
-| Simulación e inyección | `revision_igpl/resultados/wp4_simulacion/` |
-| Diagnóstico de alarmas y figuras por sistema | `revision_igpl/resultados/wp5_diagnostico/` |
-| Covariables adicionales | `revision_igpl/resultados/wp5_covariables/` |
-| Sensor de irradiancia y satélite | `revision_igpl/resultados/wp5_referencia_satelite/` |
-| Comparación entre métodos | `revision_igpl/resultados/wp6_metodos/` |
-| Clasificación | `revision_igpl/resultados/wp7_clasificacion/` |
-| Verificación bibliográfica | `revision_igpl/resultados/wp8_manuscrito/verificacion_referencias.md` |
-
-Cada carpeta de resultados tiene un `LEEME.md` con la definición de sus columnas.
+| Manuscrito enviado y copia de trabajo | `revision_igpl/manuscrito/enviado/` y `revision_igpl/manuscrito/revision/` |
+| Programas de la revisión | `src/soco_pv/revision/` y `scripts/wp*.py` |
+| Resultados numéricos | `revision_igpl/resultados/`, una carpeta por bloque de trabajo, cada una con un `LEEME.md` |

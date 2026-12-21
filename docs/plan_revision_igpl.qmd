@@ -631,6 +631,30 @@ Reglas fijadas en @sec-prefijado antes de ejecutar. La conversión a la unidad c
 
 Escenario de @sec-escenarios: se confirma. El contrafactual recupera la pérdida simulada con el mismo sesgo que DML y la regresión; en ventanas de cinco o seis años es más ruidoso.
 
+### El peso de cada año en Yulara: DS18 y DS17 (22 de diciembre de 2026) {#sec-ds18}
+
+Hipótesis fijada en @sec-prefijado antes de calcular: el contrafactual da el mismo peso a cada año, y la regresión y DML pesan cada día. Contraste hecho en la sesión principal con `scripts/wp6_diagnostico_peso_anos.py` (salida en `revision_igpl/resultados/wp6_metodos/diagnostico_peso_anos_yulara.csv`): la regresión lineal sobre los seis años, sin ponderar y ponderada con el inverso de los días de cada año. La regresión sin ponderar reproduce la de @tbl-mismos.
+
+| Sistema | Días por año, 2016–2021 | Regresión, peso por día | Regresión, peso por año | Contrafactual | Contrafactual − regresión por día | Contrafactual − regresión por año |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS15 | 256, 357, 349, 348, 364, 360 | 10,56 | 10,17 | 10,56 | −0,01 | 0,39 |
+| DS16 | 260, 357, 349, 348, 364, 360 | 10,23 | 9,84 | 10,22 | −0,01 | 0,38 |
+| DS17 | 263, 357, 349, 348, 366, 360 | −2,78 | −2,73 | −1,25 | 1,53 | 1,48 |
+| DS18 | 261, 357, 349, 348, 263, 360 | 5,83 | 6,87 | 7,80 | 1,97 | 0,93 |
+| DS19 | 260, 357, 349, 348, 364, 360 | 5,47 | 5,23 | 6,28 | 0,82 | 1,05 |
+| DS20 | 262, 357, 349, 348, 364, 360 | 4,72 | 4,44 | 5,53 | 0,81 | 1,09 |
+| DS21 | 262, 357, 349, 348, 364, 360 | 6,05 | 5,82 | 6,73 | 0,68 | 0,91 |
+
+: Tasas en %/año sobre el nivel inicial, con los seis años del panel revisado. El contrafactual es el de media diaria con todos los años. {#tbl-peso-anos}
+
+- **DS18 es el único sistema al que le faltan días en el año de la parada.** En 2020 no tiene datos del 21 de febrero al 31 de mayo, y de sus 263 días de ese año, 181 son de la parada (de junio a noviembre, unos 3 kWh al día frente a unos 240). Los demás sistemas tienen 2020 completo.
+- **El peso por años explica la mitad de la separación de DS18.** Con cada año pesando lo mismo, la regresión pasa de 5,83 a 6,87 y la distancia al contrafactual baja de 1,97 a 0,93 puntos.
+- **Lo que queda es lo que separa a DS19–DS21.** Con peso por año, la distancia en esos tres sistemas es de 0,91 a 1,09 (0,68 a 0,82 con peso por día), dentro de lo que produce el ruido en la simulación de Yulara (mediana de 0,69 y percentil 95 de 1,45 frente a DML). Tras ponderar, DS18 deja de ser un caso aparte.
+- **En DS17 el peso no explica nada** (1,53 con peso por día y 1,48 con peso por año). Frente a DML la distancia es de 1,25, por debajo del percentil 95 de la simulación; frente a la regresión, de 1,53, entre el percentil 95 y el 99 (1,78). Queda como diferencia sin causa identificada, del tamaño del ruido de un panel de seis años.
+- En DS15 y DS16 el contrafactual coincide con la regresión por día (0,01) y se separa 0,4 con peso por año: el contrafactual no equivale exactamente a ninguna de las dos ponderaciones.
+
+Escenario de @sec-escenarios: se confirma en parte. El peso por años explica lo que distinguía a DS18 de los demás sistemas de Yulara, que es la mitad de su separación; la otra mitad es común a DS19–DS21 y cabe en el ruido. DS17 queda sin explicar.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).

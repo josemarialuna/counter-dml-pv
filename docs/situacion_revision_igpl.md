@@ -13,7 +13,7 @@ Está escrito para que se entienda sin haber seguido el trabajo de estos días. 
 - **Parte 3.** Cómo queda el artículo: qué se mantiene y qué cambia.
 - **Parte 4.** Las decisiones que dependen de ti, con sus opciones y mi recomendación.
 - **Parte 5.** Los puntos débiles que quedan y lo que falta por hacer.
-- **Parte 6.** Las decisiones tomadas el 21 de diciembre y lo que cambia con ellas. Las partes 1 a 5 describen la situación del 18 de diciembre.
+- **Parte 6.** Las decisiones tomadas el 21 de diciembre, lo que cambia con ellas y los resultados de los análisis lanzados ese día. Las partes 1 a 5 describen la situación del 18 de diciembre.
 
 Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
@@ -32,6 +32,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y el apartado
 9. Lo que cambia es el tono: el artículo revisado tiene que reconocer errores y limitaciones que el primero no veía.
 10. Necesito que decidas, con los coautores, si estáis de acuerdo con contar todo esto, y cómo presentar el papel del método. Hasta entonces no empiezo a escribir el manuscrito.
 11. **Actualización del 21 de diciembre.** Has tomado cuatro decisiones provisionales: dar dos cifras por instalación, expresar la tasa respecto a la producción del principio del periodo, mantener el umbral de alarma en 5 %/año y proponer que el artículo deje de girar en torno a DML. Con la nueva unidad, DS7 pasa de 17,8 a 9,5 %/año y las alarmas bajan de diez a ocho. Está en la parte 6.
+12. **Resultados del 21 de diciembre.** Sobre los mismos días y años, la regresión sencilla, DML y el método del congreso dan lo mismo, también en la simulación. RdTools no ve las alarmas por su forma de resumir los datos, no porque filtre las paradas. Está en el apartado 6.9.
 
 ---
 
@@ -269,6 +270,7 @@ Tres conclusiones:
 
 - **Con el método del congreso (contrafactual).** Coinciden donde la pérdida es gradual: en DS1 a DS5 la diferencia no pasa de 0,11 puntos. En las 21 instalaciones las ordenan casi igual y nunca discrepan en el signo. Se separan en la magnitud de las alarmas (DS7: 17,8 frente a 9,4), porque cada método divide por una referencia distinta. *Actualización del 21 de diciembre:* expresadas en la misma unidad coinciden (9,45 frente a 9,41); véase el apartado 6.4.
 - **Con RdTools.** En DS1 a DS5 coinciden en el orden, pero DML da de media 0,5 puntos más. En Yulara, RdTools no ve ninguna alarma: da entre −0,4 y 1,5 %/año donde DML da entre 5,6 y 15,4.
+- *Actualización del 21 de diciembre:* la explicación del punto siguiente es incorrecta en un detalle importante. RdTools no descarta las paradas; las ignora al resumir. Véase el apartado 6.9.
 - **La explicación de esa diferencia** es que miden cosas distintas. RdTools descarta los periodos anómalos y mide cuánto rinde la instalación *cuando funciona*. DML mide la producción total, incluida la que se pierde por estar parada. Cuando limitamos DML a los días de producción normal, da entre −0,6 y 1,2 %/año: lo mismo que RdTools.
 - **Con el YoY del propio artículo.** No concuerda con ningún método: da el signo contrario a DML en 9 instalaciones. Es lógico, porque no descuenta la meteorología. El revisor 2 ya había notado los signos opuestos.
 
@@ -678,7 +680,7 @@ Dos avisos para leer la tabla:
   - *Paradas.* La tasa cae al quedarse con los días de producción normal. Es el caso de Yulara y de DS9: DS15 pasa de 10,98 a 1,13.
   - *Pérdida de capacidad sin paradas.* La tasa no cambia, porque la instalación produce todos los días, pero menos. Es el caso de DS7 y DS10.
   - *Pérdida gradual.* La tasa tampoco cambia y es pequeña. Es el caso de DS1 a DS5.
-- **RdTools se parece a la segunda cifra en Yulara**, como ya decía el hallazgo 7. En cambio, no ve la pérdida de DS10: da 1,31 donde nuestros métodos dan 10. Es el único caso limpio en que RdTools no detecta una pérdida real y documentada, y no hemos comprobado todavía por qué.
+- **RdTools se parece a la segunda cifra en Yulara**, como ya decía el hallazgo 7. En cambio, no ve la pérdida de DS10: da 1,31 donde nuestros métodos dan 10. Es el único caso limpio en que RdTools no detecta una pérdida real y documentada. La causa está en el apartado 6.9.
 - **La regresión sencilla sigue dando lo mismo que DML.** Difieren menos de 0,2 puntos en Alice Springs, salvo en DS9, y hasta 0,42 en Yulara.
 
 Tres cautelas:
@@ -714,9 +716,9 @@ Cómo afecta a las decisiones de la parte 4:
 - **Decisión 2 (papel de DML).** La propuesta va más allá de la opción B y se acerca a la C. DML no desaparece: queda como uno de los tres métodos.
 - **Decisiones 3 a 9.** Siguen abiertas, sin cambios.
 
-### 6.7 Trabajo que abre, sin lanzar
+### 6.7 Trabajo que abre
 
-Nada de esto está en marcha. Va por orden de lo que más pesa para la nueva orientación.
+Los cuatro primeros puntos están hechos y sus resultados están en el apartado 6.9. Los dos últimos siguen sin lanzar.
 
 1. **Los tres métodos sobre los mismos años en Yulara**, para poder comparar el del congreso con DML y con la regresión.
 2. **La simulación en la nueva unidad y con el método del congreso.** La simulación del hallazgo 9 solo probó DML y la regresión, y sus pérdidas verdaderas están expresadas en la unidad del envío.
@@ -739,6 +741,69 @@ Las cuatro decisiones no pesan igual si se revisan:
 - **Cambiar el umbral** cambia qué instalaciones se llaman alarma. Hacerlo después de ver el resultado choca con la regla de fijar los criterios de antemano (apartado 1.5). Si se cambia, se anota en el plan la fecha y el motivo, y el artículo lo dice.
 
 Hay que decir también que ni la unidad ni el umbral se fijaron a ciegas: las tasas en las dos unidades ya estaban calculadas cuando se eligió. La unidad se elige por ser la de RdTools y la del método del congreso, no por las tasas que produce.
+
+### 6.9 Resultados de los cuatro primeros análisis
+
+Se lanzaron el mismo 21 de diciembre, con sus reglas escritas en el plan antes de ejecutar. Todas las tasas van en la nueva unidad.
+
+#### Los tres métodos sobre los mismos días y años
+
+Hasta ahora el método del congreso usaba su propia preparación de datos y sus propios años. Ahora se ha aplicado a los mismos días que DML y la regresión.
+
+| Instalación | Años | DML | Regresión sencilla | Método del congreso |
+| --- | --- | --- | --- | --- |
+| DS1 | 2011–2021 | 1,71 | 1,72 | 1,77 |
+| DS7 | 2011–2021 | 9,45 | 9,46 | 9,41 |
+| DS8 | 2011–2021 | 0,93 | 0,96 | 0,98 |
+| DS10 | 2014–2021 | 10,00 | 10,04 | 10,06 |
+| DS15 | 2017–2021 | 13,99 | 13,82 | 13,58 |
+| DS19 | 2017–2021 | 6,95 | 6,89 | 7,44 |
+
+- **En Alice Springs coinciden.** El método del congreso difiere de DML 0,25 puntos como mucho, salvo en DS9 (0,47). En DS1 a DS5 no pasa de 0,10.
+- **La diferencia de DS8 era de datos.** La corrida anterior del método del congreso daba 1,76 frente a 0,93 de DML. Sobre los mismos días da 0,98.
+- **En Yulara coinciden en el orden de magnitud.** Entre 0,35 y 0,51 puntos de diferencia en cinco instalaciones, sobre tasas de 6 a 14 %/año. La separación de la tabla del apartado 6.3 (DS15: 13,46 frente a 10,98) era de años: sin 2016, los tres dan entre 13,6 y 14,0.
+- **Dos casos se separan más:** DS17 (hasta 1,5 puntos, con el mismo signo) y DS18 cuando se usan los seis años (7,80 frente a 5,77).
+- **En Yulara pesa más qué años se usan que el método.** DML da 11,0 en DS15 con seis años y 14,0 con cinco. Es una consecuencia de tener pocos años y una parada dentro.
+
+#### La simulación con el método del congreso
+
+Se aplicó a las mismas 3.200 instalaciones simuladas del hallazgo 9, cuyos resultados se han pasado además a la nueva unidad.
+
+- **El método del congreso encuentra la pérdida impuesta igual que los otros dos.** Con una pérdida impuesta de 1 %/año en Alice Springs da 0,83; DML da 0,79 y la regresión 0,80. Los tres se quedan unos 0,2 puntos cortos, por la razón explicada en el hallazgo 9.
+- **No inventa alarmas en Alice Springs:** ninguna repetición supera el 3 %/año.
+- **En Yulara es algo más ruidoso que DML**, y con la regla del congreso de usar solo años con 300 días se queda en cinco años: sin ninguna pérdida, una de cada veinte repeticiones supera el 3 %/año.
+- **La simulación dice cuánto pueden diferir los métodos sin que haya nada detrás.** Sobre la misma instalación simulada, el método del congreso y DML difieren 0,06 puntos de mediana en Alice Springs y 0,69 en Yulara. Las diferencias reales de Yulara caben en ese ruido, salvo la de DS18.
+
+#### Los márgenes de error de RdTools
+
+- **Los que da por defecto son muy estrechos:** 0,29 puntos de anchura mediana. Son del 68 % y no tienen en cuenta el parecido entre días consecutivos.
+- **Con su propio método para tenerlo en cuenta, al 95 %, pasan a 3,09 puntos.**
+- **Con ese margen, RdTools no puede afirmar que haya pérdida en 14 de las 21 instalaciones.** Lo afirma en DS1 a DS4, DS7, DS15 y DS16.
+- **Ese margen contiene nuestra tasa con días de producción normal en 18 de las 21.** Quedan fuera DS4, DS7 y DS10.
+- **DS9 no se puede interpretar con RdTools.** La instalación apenas produce durante varios años y su tasa de −8,60 no mide rendimiento.
+
+#### DML con satélite frente a RdTools
+
+- **En DS1 a DS5, DML queda de media 0,41 puntos por encima de RdTools** sobre los mismos años. La cifra de 0,5 del hallazgo 7 mezclaba unidades.
+- **Con la radiación del satélite la diferencia media baja a 0,17.** En DS1, DS3 y DS5 queda en 0,10 o menos, en DS2 en 0,23 y en DS4 en 0,62.
+- **El sensor descalibrado explica algo más de la mitad de la diferencia.** La de DS4 sigue sin explicación.
+
+#### Corrección: por qué RdTools no ve las alarmas
+
+El hallazgo 7 decía que RdTools descarta los periodos anómalos y por eso no ve las paradas. Los datos de la corrida muestran que no es así.
+
+- **RdTools no descarta la parada de Yulara.** En DS15, el año 2020 tiene 354 días válidos dentro de su serie, con un rendimiento mediano de 0,013 (lo normal es alrededor de 0,9).
+- **En DS10, su serie cae de 1,20 en 2016 a 0,44 en 2020.**
+- **Lo que no refleja la pérdida es su forma de resumirla.** RdTools compara cada día con el mismo día del año anterior y se queda con la mediana de todas esas comparaciones. Una caída concentrada en uno o dos años afecta a pocas comparaciones y la mediana no se mueve. En DS10, solo 333 de las 968 comparaciones recogen la caída.
+- **Una recta ajustada a esa misma serie de RdTools da tasas como las nuestras:** 10,3 en DS7, 8,2 en DS10 y 9,3 en DS15, frente a 10,1, 9,6 y 11,0 de DML sobre los mismos años. Este contraste lo añadí después de ver el resultado, así que es exploratorio.
+
+La lectura práctica se mantiene: RdTools resume el cambio típico de un año al siguiente, y nuestro esquema mide toda la energía que deja de entregarse. Lo que cambia es la explicación, que ya no puede ser «RdTools filtra las paradas».
+
+#### Qué implica para la orientación que propones
+
+- **Apoya la primera parte.** Los tres métodos dan lo mismo sobre los mismos datos, en las instalaciones reales y en la simulación. La regresión sencilla basta en estos datos.
+- **Obliga a precisar la segunda.** La diferencia con RdTools no está en qué datos mira cada uno, sino en cómo los resume: una mediana de cambios anuales frente a la pendiente de una recta.
+- **Añade una cautela.** En Yulara, con cinco o seis años y una parada dentro, la tasa cambia varios puntos según los años que se usen, con cualquier método.
 
 ---
 

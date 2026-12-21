@@ -1,22 +1,23 @@
 # Situación de la revisión del artículo IGPL, explicada paso a paso
 
-Fecha: 18 de diciembre de 2026.
+Fecha: 18 de diciembre de 2026. Actualizado el 21 de diciembre de 2026 con las decisiones de ese día (parte 6).
 
 Artículo: *Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems* (envío 7, *Logic Journal of the IGPL*), ampliación del trabajo presentado en SOCO 2025.
 
 ## Cómo leer este documento
 
-Está escrito para que se entienda sin haber seguido el trabajo de estos días. Tiene cinco partes:
+Está escrito para que se entienda sin haber seguido el trabajo de estos días. Tiene seis partes:
 
 - **Parte 1.** Lo mínimo para situarse: qué pregunta hace el artículo, cómo la responde y qué han dicho los revisores.
 - **Parte 2.** Lo que hemos encontrado, en diez hallazgos. Cada uno sigue el mismo esquema: qué queríamos saber, qué salió, un ejemplo y qué implica.
 - **Parte 3.** Cómo queda el artículo: qué se mantiene y qué cambia.
 - **Parte 4.** Las decisiones que dependen de ti, con sus opciones y mi recomendación.
 - **Parte 5.** Los puntos débiles que quedan y lo que falta por hacer.
+- **Parte 6.** Las decisiones tomadas el 21 de diciembre y lo que cambia con ellas. Las partes 1 a 5 describen la situación del 18 de diciembre.
 
 Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
-Si solo tienes cinco minutos, lee el resumen que sigue y la parte 4.
+Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y el apartado 6.1.
 
 ## Resumen
 
@@ -30,6 +31,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue y la parte 4.
 8. La idea central del artículo no cambia, y de hecho sale reforzada: el método sirve para detectar que algo pasa en una planta, no para medir cuánto se degradan los paneles.
 9. Lo que cambia es el tono: el artículo revisado tiene que reconocer errores y limitaciones que el primero no veía.
 10. Necesito que decidas, con los coautores, si estáis de acuerdo con contar todo esto, y cómo presentar el papel del método. Hasta entonces no empiezo a escribir el manuscrito.
+11. **Actualización del 21 de diciembre.** Has tomado cuatro decisiones provisionales: dar dos cifras por instalación, expresar la tasa respecto a la producción del principio del periodo, mantener el umbral de alarma en 5 %/año y proponer que el artículo deje de girar en torno a DML. Con la nueva unidad, DS7 pasa de 17,8 a 9,5 %/año y las alarmas bajan de diez a ocho. Está en la parte 6.
 
 ---
 
@@ -265,7 +267,7 @@ Tres conclusiones:
 
 **Qué salió.**
 
-- **Con el método del congreso (contrafactual).** Coinciden donde la pérdida es gradual: en DS1 a DS5 la diferencia no pasa de 0,11 puntos. En las 21 instalaciones las ordenan casi igual y nunca discrepan en el signo. Se separan en la magnitud de las alarmas (DS7: 17,8 frente a 9,4), porque cada método divide por una referencia distinta.
+- **Con el método del congreso (contrafactual).** Coinciden donde la pérdida es gradual: en DS1 a DS5 la diferencia no pasa de 0,11 puntos. En las 21 instalaciones las ordenan casi igual y nunca discrepan en el signo. Se separan en la magnitud de las alarmas (DS7: 17,8 frente a 9,4), porque cada método divide por una referencia distinta. *Actualización del 21 de diciembre:* expresadas en la misma unidad coinciden (9,45 frente a 9,41); véase el apartado 6.4.
 - **Con RdTools.** En DS1 a DS5 coinciden en el orden, pero DML da de media 0,5 puntos más. En Yulara, RdTools no ve ninguna alarma: da entre −0,4 y 1,5 %/año donde DML da entre 5,6 y 15,4.
 - **La explicación de esa diferencia** es que miden cosas distintas. RdTools descarta los periodos anómalos y mide cuánto rinde la instalación *cuando funciona*. DML mide la producción total, incluida la que se pierde por estar parada. Cuando limitamos DML a los días de producción normal, da entre −0,6 y 1,2 %/año: lo mismo que RdTools.
 - **Con el YoY del propio artículo.** No concuerda con ningún método: da el signo contrario a DML en 9 instalaciones. Es lógico, porque no descuenta la meteorología. El revisor 2 ya había notado los signos opuestos.
@@ -410,6 +412,8 @@ En Yulara solo hay seis años de datos y la producción real se explica peor con
 | DS20 | 5,36 | 5,59 | −0,73 a 11,92 | −0,59 | Baja | 1, 3 y 4 |
 | DS21 | 12,41 | 7,44 | 1,44 a 13,44 | 0,76 | Baja | 1 y 4 |
 
+*Actualización del 21 de diciembre:* esta tabla está en la unidad del envío. La tabla en la nueva unidad está en el apartado 6.3 y la clasificación, en el 6.5: la fiabilidad no cambia y las alarmas pasan de diez a ocho.
+
 - **Solo DS1 a DS5 tienen fiabilidad alta.** Sus tasas van de 0,75 a 1,87 %/año.
 - **Ninguna alarma tiene fiabilidad alta.** Es coherente con el hallazgo 4: son paradas y averías, que una tasa anual describe mal.
 - La condición 2 (estabilidad ante cambios de modelo) la cumplen las 21. El método es estable; lo que falla en 16 instalaciones es que los datos no se prestan a resumirse en una tasa.
@@ -475,9 +479,9 @@ Una comprobación que sí preocupa: **la tasa depende del periodo analizado.** C
 | Revisor 2 | Tasas moderadas demasiado altas | Análisis hecho | Hallazgos 8 y 9 |
 | Revisor 2 | Erratas (cuatro) | Corregidas en el texto | Habrá que rehacerlas con las cifras revisadas |
 | Revisor 2 | Faltan detalles de la preparación de datos | Análisis hecho | Hallazgo 3 |
-| Revisor 2 | Cómo se obtiene la tasa en el método del congreso | **Sin hacer** | Hay que confirmarlo en el cuaderno original del congreso |
+| Revisor 2 | Cómo se obtiene la tasa en el método del congreso | Hecho el 21 de diciembre | Confirmada con la figura 2 del artículo del congreso (apartado 6.2) |
 | Revisor 2 | Parámetros de los modelos; uso de la librería DoubleML | Hecho en parte | La comprobación con la librería depende de tu decisión 6 |
-| Revisor 2 | Justificar por qué se divide por la energía media | Análisis hecho | Hallazgo 4 |
+| Revisor 2 | Justificar por qué se divide por la energía media | Análisis hecho | Hallazgo 4. Desde el 21 de diciembre la tasa se divide por la producción del principio (apartado 6.2) |
 | Revisor 2 | Figuras | **Sin hacer** | Tenemos las gráficas de diagnóstico de cada instalación |
 | Revisor 2 | Trabajos relacionados y referencias incompletas | Referencias comprobadas | Falta el texto |
 
@@ -515,6 +519,8 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 | C | Cambiar el método principal a la regresión sencilla | Máxima simplicidad | Rompe con el envío. No lo recomiendo |
 
 **Mi recomendación.** La B. Responde directamente a la objeción central del revisor sin renunciar al método, y es defendible con los números que tenemos.
+
+*Actualización del 21 de diciembre:* has propuesto una orientación que va más allá de la B, pendiente de hablar con los coautores. Está en el apartado 6.6.
 
 ### Decisión 3. Qué hacer con el sesgo de 0,2 puntos que ha mostrado la simulación
 
@@ -592,7 +598,147 @@ La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce
 2. **Tú:** decisiones 1 a 4.
 3. **Si las apruebas:** el análisis con la época del año (decisión 3) y la comprobación por periodos (punto débil 1).
 4. **Escritura:** manuscrito revisado y carta de respuesta. Incluye rehacer todas las tablas con la versión revisada, las dos figuras nuevas, la tabla que compara enviada y revisada, la descripción de la preparación de datos, los trabajos relacionados y las referencias.
-5. **Cabos sueltos:** la fórmula del trabajo del congreso, las notas del operador anteriores a mayo de 2020 y la comprobación con la librería DoubleML si se instala.
+5. **Cabos sueltos:** las notas del operador anteriores a mayo de 2020 y la comprobación con la librería DoubleML si se instala. La fórmula del trabajo del congreso quedó confirmada el 21 de diciembre (apartado 6.2).
+6. **Abierto el 21 de diciembre:** el trabajo del apartado 6.7, sin lanzar.
+
+---
+
+## Parte 6. Actualización del 21 de diciembre de 2026: decisiones tomadas
+
+Las partes 1 a 5 describen la situación del 18 de diciembre y no se han reescrito. Esta parte recoge lo que decidiste el 21 de diciembre y lo que cambia con ello. Donde una cifra de las partes anteriores queda afectada hay una nota que remite aquí.
+
+### 6.1 Qué se ha decidido
+
+| Decisión | En qué consiste |
+| --- | --- |
+| Dos cifras por instalación | Cada instalación se presenta con dos tasas: la calculada con todos los días y la calculada solo con los días de producción normal |
+| Nueva unidad de la tasa | La pérdida anual se divide por la producción del principio del periodo, no por la producción media de todo el periodo |
+| Umbral de alarma | Se mantiene en 5 %/año y se aplica a la tasa en la nueva unidad |
+| Orientación del artículo | Propuesta tuya, pendiente de hablar con los coautores: el artículo deja de girar en torno a DML (apartado 6.6) |
+
+**Las cuatro son provisionales.** Se toman para poder avanzar y quedan abiertas a cambio si el resultado final del artículo no convence. El apartado 6.8 explica qué está guardado para poder volver atrás.
+
+### 6.2 Qué cambia con la nueva unidad
+
+Una tasa es una pérdida anual dividida por una producción de referencia. El envío dividía por la producción media de todo el periodo. Ahora se divide por la producción que tenía la instalación al principio, que en el plan se llama *nivel inicial*.
+
+**Un ejemplo con DS7.** La instalación pierde 13,6 kWh al día cada año. Su producción media en el periodo es de 76,2 kWh al día, y su producción al principio era de 144,0.
+
+- Dividiendo por la media: 13,6 / 76,2 = 17,84 %/año. Es la cifra en la unidad del envío.
+- Dividiendo por el principio: 13,6 / 144,0 = 9,45 %/año. Es la cifra en la nueva unidad.
+
+La pérdida es la misma; solo cambia con qué se compara. Cuando una instalación pierde mucho, su media queda muy por debajo de lo que producía al principio, y dividir por la media infla la tasa. Cuando pierde poco, las dos referencias casi coinciden: DS1 pasa de 1,87 a 1,71.
+
+**Por qué se cambia.**
+
+- Es la referencia que usan RdTools y el método del congreso. Con la misma unidad, las cifras de los cuatro métodos se pueden comparar directamente.
+- Responde a dos observaciones del revisor 2: la que pide justificar la división por la energía media y la que llama imposible al 18 %/año de DS7. Parte de ese 18 % era la unidad. El 9,45 sigue sin ser degradación de paneles, y el artículo lo seguirá diciendo.
+
+**Qué no cambia.** El método, la pendiente que estima y el orden de las instalaciones. El paso de una unidad a otra es una fórmula exacta, sin recalcular nada. La cifra en la unidad del envío se conserva en la tabla que compara lo enviado con lo revisado.
+
+**La fórmula del método del congreso queda confirmada.** Estaba pendiente (parte 3). La figura 2 del artículo del congreso rotula la pérdida anual en kWh y en porcentaje, y el cociente entre ambas coincide con el valor de la recta en el primer año. El método del congreso ya dividía por el nivel inicial.
+
+### 6.3 Las 21 instalaciones en la nueva unidad
+
+Todas las tasas en %/año. La primera columna es la versión revisada en la unidad del envío, para comparar. Las demás están en la nueva unidad.
+
+| Instalación | Unidad del envío | DML, todos los días | Regresión sencilla | Método del congreso | DML, solo días de producción normal | RdTools | Alarma | Fiabilidad |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,87 | 1,71 | 1,72 | 1,76 | 1,73 | 1,83 | | Alta |
+| DS2 | 0,90 | 0,86 | 0,86 | 0,90 | 0,88 | 0,84 | | Alta |
+| DS3 | 0,75 | 0,72 | 0,72 | 0,77 | 0,73 | 0,88 | | Alta |
+| DS4 | 1,61 | 1,49 | 1,46 | 1,52 | 1,48 | 1,00 | | Alta |
+| DS5 | 0,90 | 0,86 | 0,81 | 0,88 | 0,83 | 0,55 | | Alta |
+| DS6 | 1,52 | 1,41 | 1,51 | 1,58 | 0,53 | 0,36 | | Baja |
+| DS7 | 17,84 | 9,45 | 9,46 | 9,41 | 9,48 | 5,85 | Sí | Baja |
+| DS8 | 0,98 | 0,93 | 0,96 | 1,76 | 1,48 | 1,34 | | Baja |
+| DS9 | 11,85 | 7,46 | 7,11 | 6,93 | 1,04 | −8,60 | Sí | Baja |
+| DS10 | 15,35 | 10,00 | 10,04 | 10,04 | 9,99 | 1,31 | Sí | Baja |
+| DS11 | 6,12 | 4,69 | 4,66 | 4,67 | 3,29 | 1,12 | | Baja |
+| DS12 | 2,11 | 1,96 | 2,00 | 2,13 | 1,95 | 2,31 | | Baja |
+| DS13 | 2,52 | 2,24 | 2,17 | 2,26 | 0,97 | 1,68 | | Baja |
+| DS14 | 2,30 | 2,06 | 1,93 | 2,03 | 2,23 | 5,39 | | Baja |
+| DS15 | 15,44 | 10,98 | 10,56 | 13,46 | 1,13 | 1,30 | Sí | Baja |
+| DS16 | 14,67 | 10,59 | 10,23 | 13,09 | 0,74 | 1,46 | Sí | Baja |
+| DS17 | −2,34 | −2,50 | −2,78 | −2,12 | −2,10 | 0,20 | | Baja |
+| DS18 | 6,77 | 5,77 | 5,83 | 1,44 | 0,73 | 1,31 | Sí | Baja |
+| DS19 | 6,63 | 5,65 | 5,47 | 7,29 | 0,37 | 0,72 | Sí | Baja |
+| DS20 | 5,59 | 4,88 | 4,72 | 6,74 | −0,60 | −0,39 | | Baja |
+| DS21 | 7,44 | 6,22 | 6,05 | 7,59 | 0,75 | 0,95 | Sí | Baja |
+
+Dos avisos para leer la tabla:
+
+- **No todos los métodos usan los mismos años.** En Yulara el método del congreso usa 2017–2021 y DML 2016–2021; en DS18, además, el del congreso no usa 2020. Por eso sus cifras de Yulara no se pueden comparar todavía con las de DML. RdTools usa 2013–2021 sin 2019 en Alice Springs.
+- **La columna de alarma** aplica el umbral de 5 %/año a la tercera columna (DML con todos los días).
+
+### 6.4 Qué se lee en la tabla
+
+- **En Alice Springs los tres métodos propios coinciden también en las alarmas.** DS7 da 9,45, 9,46 y 9,41; DS10 da 10,00, 10,04 y 10,04. El hallazgo 7 decía que DML y el método del congreso se separaban en las alarmas: esa separación era solo la unidad. Con los mismos años difieren menos de 0,2 puntos, salvo en DS9 (0,53).
+- **Las dos cifras distinguen tres situaciones:**
+  - *Paradas.* La tasa cae al quedarse con los días de producción normal. Es el caso de Yulara y de DS9: DS15 pasa de 10,98 a 1,13.
+  - *Pérdida de capacidad sin paradas.* La tasa no cambia, porque la instalación produce todos los días, pero menos. Es el caso de DS7 y DS10.
+  - *Pérdida gradual.* La tasa tampoco cambia y es pequeña. Es el caso de DS1 a DS5.
+- **RdTools se parece a la segunda cifra en Yulara**, como ya decía el hallazgo 7. En cambio, no ve la pérdida de DS10: da 1,31 donde nuestros métodos dan 10. Es el único caso limpio en que RdTools no detecta una pérdida real y documentada, y no hemos comprobado todavía por qué.
+- **La regresión sencilla sigue dando lo mismo que DML.** Difieren menos de 0,2 puntos en Alice Springs, salvo en DS9, y hasta 0,42 en Yulara.
+
+Tres cautelas:
+
+- **La diferencia entre las dos cifras es orientativa.** No es un reparto exacto entre «paradas» y «resto», porque cada cifra se refiere al nivel inicial de su propio cálculo.
+- **En DS9 y DS14 la segunda cifra se apoya en pocos días:** 1.136 de 3.979 y 2.211 de 3.794.
+- **Los márgenes de error de RdTools que tenemos no son comparables con los nuestros.** RdTools da por defecto un margen del 68 %, calculado sin tener en cuenta que los días consecutivos se parecen. Los nuestros son del 95 % y sí lo tienen en cuenta. Las tasas de RdTools no cambian por esto; lo que no se puede decir es que una tasa nuestra «cae fuera del margen de RdTools».
+
+### 6.5 La clasificación en la nueva unidad
+
+Se han aplicado las mismas reglas del hallazgo 10 a las tasas en la nueva unidad. Las reglas de esta aplicación se escribieron en el plan antes de recalcular.
+
+| Umbral (%/año) | Alarmas en la nueva unidad | Alarmas en la unidad del envío | Instalaciones que dejan de ser alarma |
+| --- | --- | --- | --- |
+| 3 | 10 | 10 | Ninguna |
+| 5 | 8 | 10 | DS11 (4,69) y DS20 (4,88) |
+| 7 | 5 | 6 | DS21 (6,22) |
+
+- **Con el umbral de 5 %/año quedan ocho alarmas:** DS7, DS9, DS10, DS15, DS16, DS18, DS19 y DS21.
+- **La fiabilidad no cambia en ninguna instalación.** Sigue siendo alta solo en DS1 a DS5, ahora con tasas de 0,72 a 1,71 %/año. Ninguna alarma tiene fiabilidad alta.
+- Los márgenes de error robustos incluyen el cero en las mismas cuatro instalaciones (DS8, DS12, DS18 y DS20). En DS7 el margen va de 8,00 a 10,59 y en DS10 de 8,82 a 11,05.
+
+### 6.6 La orientación que propones para el artículo
+
+Es una propuesta tuya del 21 de diciembre. No está acordada con los coautores.
+
+- **El objeto del artículo pasa de DML a un esquema general.** El esquema consiste en descontar la meteorología y medir cuánto baja la producción con el tiempo. Se aplica con tres métodos: el del congreso, DML y la regresión sencilla. La comparación entre los tres es un resultado del artículo, y lo esperado es que la regresión sencilla baste en estos datos.
+- **Frente a RdTools, el esquema mide otra cosa.** RdTools mide cuánto rinden los paneles cuando la instalación funciona. El esquema mide cuánta energía deja de entregar la planta, incluidas paradas y averías.
+
+Cómo afecta a las decisiones de la parte 4:
+
+- **Decisión 1 (acuerdo con los coautores).** Pesa más que antes: el cambio de orientación afecta al título y al planteamiento.
+- **Decisión 2 (papel de DML).** La propuesta va más allá de la opción B y se acerca a la C. DML no desaparece: queda como uno de los tres métodos.
+- **Decisiones 3 a 9.** Siguen abiertas, sin cambios.
+
+### 6.7 Trabajo que abre, sin lanzar
+
+Nada de esto está en marcha. Va por orden de lo que más pesa para la nueva orientación.
+
+1. **Los tres métodos sobre los mismos años en Yulara**, para poder comparar el del congreso con DML y con la regresión.
+2. **La simulación en la nueva unidad y con el método del congreso.** La simulación del hallazgo 9 solo probó DML y la regresión, y sus pérdidas verdaderas están expresadas en la unidad del envío.
+3. **Márgenes de error de RdTools al 95 %** y teniendo en cuenta el parecido entre días consecutivos, para poder compararlos con los nuestros.
+4. **DML con la radiación del satélite sobre los años de RdTools.** Sirve para saber si la diferencia de 0,5 puntos entre DML y RdTools en DS1 a DS5 se debe al sensor descalibrado. Es una hipótesis sin comprobar.
+5. **Situar la regresión sencilla frente a los métodos de regresión ya publicados.** El revisor 2 pide citarlos, y con la nueva orientación hay que explicar en qué se diferencia la nuestra. Falta revisar esa bibliografía.
+6. **Una prueba con pérdida conocida para RdTools.** Es una idea, no una decisión.
+
+### 6.8 Qué significa que las decisiones sean provisionales
+
+Lo necesario para volver atrás ya está guardado:
+
+- Las tasas están calculadas en las dos unidades.
+- La clasificación está guardada en las dos unidades.
+- El umbral se informa siempre junto con lo que sale con 3 y con 7.
+
+Las cuatro decisiones no pesan igual si se revisan:
+
+- **Cambiar la unidad o la presentación en dos cifras** solo cambia cómo se expresa el resultado.
+- **Cambiar el umbral** cambia qué instalaciones se llaman alarma. Hacerlo después de ver el resultado choca con la regla de fijar los criterios de antemano (apartado 1.5). Si se cambia, se anota en el plan la fecha y el motivo, y el artículo lo dice.
+
+Hay que decir también que ni la unidad ni el umbral se fijaron a ciegas: las tasas en las dos unidades ya estaban calculadas cuando se eligió. La unidad se elige por ser la de RdTools y la del método del congreso, no por las tasas que produce.
 
 ---
 
@@ -602,7 +748,9 @@ La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce
 | --- | --- |
 | **Tasa** | Porcentaje de producción que la instalación pierde cada año, descontada la meteorología. Positiva es pérdida |
 | **Punto** | Diferencia entre dos tasas. De 0,9 a 1,2 %/año hay 0,3 puntos |
-| **Alarma** | Instalación con una tasa superior a 5 %/año |
+| **Alarma** | Instalación con una tasa superior a 5 %/año. Desde el 21 de diciembre el umbral se aplica a la tasa en la nueva unidad (parte 6) |
+| **Nivel inicial** | Producción que tenía la instalación al principio del periodo, según la recta ajustada. Desde el 21 de diciembre la tasa se divide por él |
+| **Unidad del envío y nueva unidad** | Las dos formas de expresar la tasa: dividiendo la pérdida anual por la producción media del periodo (envío) o por el nivel inicial (nueva). Apartado 6.2 |
 | **DML** | Double Machine Learning. El método del artículo, descrito en el apartado 1.2 |
 | **Residuo** | Lo que un modelo no consigue explicar: el valor real menos el predicho |
 | **Bosque aleatorio** | Tipo de modelo flexible, que capta relaciones complicadas |

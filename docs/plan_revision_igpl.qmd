@@ -433,6 +433,43 @@ Consecuencia para la clasificación: la condición «el intervalo robusto excluy
 
 Nota de ejecución: el registro repite un aviso de scikit-learn sobre la propagación de su configuración a los hilos, que no afecta a los resultados; el ajuste cruzado propio reproduce `estimar_dml` exactamente.
 
+### Tasas en la unidad común (21 de diciembre de 2026) {#sec-unidad}
+
+Todas las tasas sobre el nivel inicial ajustado (@sec-prefijado), con dos cifras por instalación: todos los días y días de producción completa. Especificación revisada, RF/RF. Archivo `revision_igpl/resultados/wp6_metodos/tabla_unidad_comun.csv`, generado con `scripts/wp6_tabla_unidad_comun.py`. La sesión principal comprobó que reproduce sus cuatro archivos de origen (diferencia máxima de 2·10⁻¹⁵).
+
+| Sistema | DML sobre la media (unidad enviada) | DML | Regresión lineal | Contrafactual | DML, días completos | RdTools | Diferencia por disponibilidad |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,87 | 1,71 | 1,72 | 1,76 | 1,73 | 1,83 | −0,02 |
+| DS2 | 0,90 | 0,86 | 0,86 | 0,90 | 0,88 | 0,84 | −0,02 |
+| DS3 | 0,75 | 0,72 | 0,72 | 0,77 | 0,73 | 0,88 | −0,01 |
+| DS4 | 1,61 | 1,49 | 1,46 | 1,52 | 1,48 | 1,00 | 0,00 |
+| DS5 | 0,90 | 0,86 | 0,81 | 0,88 | 0,83 | 0,55 | 0,03 |
+| DS6 | 1,52 | 1,41 | 1,51 | 1,58 | 0,53 | 0,36 | 0,88 |
+| DS7 | 17,84 | 9,45 | 9,46 | 9,41 | 9,48 | 5,85 | −0,03 |
+| DS8 | 0,98 | 0,93 | 0,96 | 1,76 | 1,48 | 1,34 | −0,55 |
+| DS9 | 11,85 | 7,46 | 7,11 | 6,93 | 1,04 | −8,60 | 6,41 |
+| DS10 | 15,35 | 10,00 | 10,04 | 10,04 | 9,99 | 1,31 | 0,01 |
+| DS11 | 6,12 | 4,69 | 4,66 | 4,67 | 3,29 | 1,12 | 1,40 |
+| DS12 | 2,11 | 1,96 | 2,00 | 2,13 | 1,95 | 2,31 | 0,01 |
+| DS13 | 2,52 | 2,24 | 2,17 | 2,26 | 0,97 | 1,68 | 1,27 |
+| DS14 | 2,30 | 2,06 | 1,93 | 2,03 | 2,23 | 5,39 | −0,16 |
+| DS15 | 15,44 | 10,98 | 10,56 | 13,46 | 1,13 | 1,30 | 9,85 |
+| DS16 | 14,67 | 10,59 | 10,23 | 13,09 | 0,74 | 1,46 | 9,85 |
+| DS17 | −2,34 | −2,50 | −2,78 | −2,12 | −2,10 | 0,20 | −0,40 |
+| DS18 | 6,77 | 5,77 | 5,83 | 1,44 | 0,73 | 1,31 | 5,04 |
+| DS19 | 6,63 | 5,65 | 5,47 | 7,29 | 0,37 | 0,72 | 5,28 |
+| DS20 | 5,59 | 4,88 | 4,72 | 6,74 | −0,60 | −0,39 | 5,48 |
+| DS21 | 7,44 | 6,22 | 6,05 | 7,59 | 0,75 | 0,95 | 5,48 |
+
+: Tasas en %/año, pérdida positiva, sobre el nivel inicial salvo la primera columna. El contrafactual y RdTools usan sus propios años (@tbl-conjunta), así que no son comparables año a año con DML en Yulara, DS8 y DS14. {#tbl-unidad}
+
+- **En Alice Springs los tres estimadores coinciden también en las alarmas.** Con los mismos años (DS1–DS7 y DS9–DS13), DML y el contrafactual difieren como mucho 0,53 puntos (DS9) y menos de 0,2 en los demás; DS7 da 9,45 y 9,41 y DS10 10,00 y 10,04. La separación que se veía en @tbl-conjunta era la unidad.
+- **En Yulara la comparación con el contrafactual queda pendiente**, porque usa 2017–2021 y DML 2016–2021. Falta reajustar DML y la regresión sobre los años del contrafactual en la nueva unidad.
+- **El umbral de 5 %/año deja ocho alarmas** en lugar de diez: DS11 (4,69) y DS20 (4,88) quedan por debajo. Su aplicación en la nueva unidad está pendiente de decisión (@sec-decisiones).
+- **Las dos cifras separan tres situaciones.** Paradas: la tasa cae al restringir a días completos (Yulara salvo DS17, DS9, y en menor medida DS6, DS11 y DS13). Pérdida de capacidad sin paradas: la tasa no cambia (DS7 y DS10). Pérdida gradual: tampoco cambia y es pequeña (DS1–DS5, DS12).
+- **La diferencia entre las dos cifras es orientativa, no una descomposición exacta.** Cada tasa se refiere al nivel inicial de su propio ajuste, y esos niveles difieren cuando hay paradas (DS15: 1.384 kWh/día con todos los días y 1.224 con días completos). En DS9 y DS14 la segunda cifra se apoya en pocos días (1.136 de 3.979 y 2.211 de 3.794).
+- **La regresión y DML difieren más en Yulara y en DS9 que en el resto**: hasta 0,42 puntos con todos los días (DS15) y 0,45 con días completos (DS9: 0,59 frente a 1,04). En los demás sistemas de Alice Springs la diferencia no pasa de 0,17 puntos con ninguna de las dos cifras.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).

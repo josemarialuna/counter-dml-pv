@@ -508,7 +508,7 @@ Respuesta prevista: con pliegues cronológicos, el residuo del tiempo es lo que 
 
 **R2.17 · Detalles de preprocesamiento.** *Se acepta.* Se describe lo que hace el código (@sec-hechos): resolución de cinco minutos, integración de potencia a energía, tratamiento de huecos y unidades. Los 200 días válidos se justifican con una prueba de sensibilidad y se explica por qué DS17 tiene 2.056 días auditados y 2.043 usados. *WP1.*
 
-**R2.18 · De la ecuación (3) a la tasa.** *Se acepta.* Se confirma en el cuaderno del congreso cómo se obtuvo y se añade la fórmula. En el pipeline posterior es la pendiente de la energía media predicha por año de entrenamiento dividida por el valor del primer año. *WP6.*
+**R2.18 · De la ecuación (3) a la tasa.** *Se acepta.* Se añade la fórmula. Confirmada el 21 de diciembre de 2026 con la figura 2 del artículo del congreso (`archivo/soco_2025/SOCO 2025.pdf`), no con un cuaderno, porque ninguno de los del repositorio contiene ese ajuste: para cada año de entrenamiento se promedia la energía anual predicha en los demás años, se ajusta una recta a esas medias frente al año de entrenamiento y la tasa es la pendiente dividida por el valor de la recta en el primer año. Las cifras rotuladas en la figura lo confirman: −166,07 kWh/año y 1,75 %/año en DS1 dan un nivel de 9.490 kWh, que es el de la recta en 2011; con la media de la recta saldría 1,92. Lo mismo en DS2–DS4 (0,89, 0,75 y 1,50 %/año). Coincide con el pipeline actual (`src/soco_pv/counterfactual/analysis.py`, modo `all_other_years`), que da 1,76, 0,90, 0,77 y 1,52. El apartado 3.2 del congreso dice «años posteriores», pero la figura tiene punto para 2021 y el apartado 2.2 dice «todos los demás años»: en el manuscrito se escribirá lo segundo. *WP6.*
 
 **R2.19 · Hiperparámetros y uso de DoubleML.** *Se acepta.* La implementación es propia con scikit-learn: bosque de 200 árboles con semilla 42, Ridge estandarizado con penalización 1 y cinco pliegues sin barajar. DoubleML se cita como referencia. Como refuerzo se verificará que el paquete da la misma estimación con los mismos pliegues. *WP2.*
 
@@ -621,7 +621,7 @@ Responde a R1.3, R2.8, R2.10 y R2.18. Puede empezar sin esperar a WP1.
 | --- | --- |
 | Contrafactual en DS10, DS13 y DS14, y Yulara desde 2016 | 21 tasas contrafactuales |
 | RdTools sobre los años de DML, con exclusiones documentadas | Hasta 21 tasas con intervalo |
-| Procedimiento del congreso para pasar de la ecuación (3) a la tasa | Fórmula confirmada en el cuaderno |
+| Procedimiento del congreso para pasar de la ecuación (3) a la tasa | Fórmula confirmada con la figura 2 del artículo del congreso (hecho, véase R2.18) |
 | Tabla conjunta | 21 filas: DML, contrafactual, YoY del artículo y RdTools, con años, días y signo comunes |
 
 Terminado cuando cada celda vacía tiene una explicación. Nivel: implementación; la lectura del cuaderno es mecánica.
@@ -743,6 +743,16 @@ Resueltas el 17 de diciembre de 2026:
 Resuelta el 18 de diciembre de 2026:
 
 - **Meteorología de la especificación revisada.** Se promedia sobre todas las filas del día (@tbl-meteo). La variante con solo el filtro de sensores se conserva con el nombre de «filtrada» para la tabla de reconciliación.
+
+Resuelta el 21 de diciembre de 2026:
+
+- **Dos cifras por instalación.** Cada sistema se presenta con la tasa sobre todos los días y la tasa sobre los días de producción completa (`wp5_diagnostico/tasa_dias_completos_por_sistema.csv`). La diferencia es la parte de disponibilidad. RdTools se usa como contraste externo de la segunda cifra; las averías parciales (DS10: 15,3 con días completos frente a 1,3 de RdTools) se tratan como caso aparte.
+
+Orientación propuesta por Jose el 21 de diciembre de 2026, pendiente de validar con los coautores (pendiente 5):
+
+- El objeto del artículo pasa de DML a un esquema contrafactual general con tres estimadores: la simulación contrafactual del congreso, DML y la regresión lineal. La comparación entre los tres es un resultado, y lo esperado es que la regresión baste en estos datos.
+- Frente a RdTools, el esquema mide la pérdida de energía entregada, incluidas paradas y averías, y no solo el rendimiento en funcionamiento normal.
+- Trabajo que abre: magnitud y denominador comunes a los tres estimadores (el contrafactual divide por el nivel inicial y DML por la energía media; con el mismo denominador coinciden también en DS7 y DS10); contrafactual en la simulación de WP4; intervalos de RdTools al 95 % con remuestreo por bloques (los actuales son del 68,2 % y sin autocorrelación); DML con irradiancia por satélite sobre los años de RdTools; situar la regresión frente a los métodos de regresión publicados.
 
 Pendientes:
 

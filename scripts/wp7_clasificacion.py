@@ -19,12 +19,25 @@ Reglas (docs/plan_revision_igpl.qmd, «Parámetros fijados de antemano»):
 Columna descriptiva añadida después de ver el resultado, que no entra en la regla: ``r2_modelo_completo`` =
 1 − Σ ε² / Σ (Y − media)², con ε el residuo final del estimador (incluye el término del tiempo). El R² del modelo de
 energía es negativo por construcción cuando la pérdida es grande, porque ese modelo no ve el tiempo.
+
+Clasificación en la unidad común (añadida el 21 de diciembre de 2026, decisión provisional recogida en el plan, apartado
+«Tasas en la unidad común» y tabla de parámetros fijados): las mismas reglas aplicadas a la tasa referida al nivel
+inicial. Conversión exacta desde la unidad enviada (tasas en %/año):
+    r_inicial = r_media / (1 + r_media * anos * dbar / 100),
+con ``anos`` la duración de la ventana (``year_span``) y ``dbar`` la media del tiempo normalizado del panel. Se convierten
+la tasa principal, las 13 variantes de WP2 (la de fecha continua con su propia duración y la media de su tiempo
+normalizado) y los extremos del intervalo HAC de 365 días. Las condiciones de R², de intervalo robusto y de forma no
+dependen de la unidad. Archivos nuevos (los dos antiguos no cambian):
+- ``clasificacion_unidad_comun.csv``: una fila por sistema, con la clasificación en la unidad común y, al final, la de la
+  tasa revisada en la unidad enviada.
+- ``recuento_umbrales_unidad_comun.csv``: recuento por umbral y cambios respecto a la unidad enviada.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -53,6 +66,105 @@ def magnitud(tasa: float, umbral: float) -> str:
     if tasa < 0:
         return "ganancia aparente"
     return "alarma" if tasa >= umbral else "moderada"
+
+
+def a_inicial(r, anos, dbar):
+    """Convierte tasas (%/año) de la unidad enviada (energía media) a la del nivel inicial."""
+    r = np.asarray(r, dtype=float)
+    den = 1.0 + r * anos * dbar / 100.0
+    if not np.all(den > 0):
+        raise SystemExit(f"Denominador no positivo en la conversión: {den}")
+    return r / den
+
+
+def clasificar_unidad_comun(tabla, rev, rej, pli, esc, inter) -> None:
+    uc = leer(RES / "wp6_metodos" / "tabla_unidad_comun.csv")
+    uc = uc[(uc.especificacion == "revisada") & (uc.config == "A_RF_RF")].set_index("system")
+    den = leer(RES / "wp2_robustez" / "denominador.csv")
+    den = den[(den.especificacion == "revisada") & (den.config == "A_RF_RF")].set_index("system")
+    rej = rej[rej.especificacion == "revisada"]
+    pli = pli[pli.especificacion == "revisada"]
+    esc = esc[esc.especificacion == "revisada"]
+    filas, dif_max = [], {"principal_wp6": 0.0, "principal_denominador": 0.0}
+    for s in pipeline.SYSTEMS:
+        t = tabla[tabla.system == s].iloc[0]
+        anos, n_obs = float(rev.loc[s, "year_span"]), rev.loc[s, "n_obs"]
+        pred = esp.leer_predicciones(s, "revisada", "A_RF_RF")
+        dbar = float(pred["D_normalized"].mean())
+        r_ini = float(a_inicial(t.plr_revisada, anos, dbar))
+        for nombre, ref in (("principal_wp6", uc.loc[s, "plr_C_inicial_todos"]),
+                            ("principal_denominador", den.loc[s, "plr_nivel_inicial_ajustado"])):
+            d = abs(r_ini - ref) / abs(ref)
+            dif_max[nombre] = max(dif_max[nombre], d)
+            if not d <= 1e-9:
+                raise SystemExit(f"{s}: la conversión no coincide con {nombre}: {r_ini} frente a {ref}")
+        # variantes: rejilla y pliegues comparten panel con la fila principal
+        vs = []
+        for nom, df in (("rejilla", rej), ("pliegues", pli)):
+            d = df[df.system == s]
+            if not ((d.n_obs == n_obs).all() and (d.year_span == anos).all()):
+                raise SystemExit(f"{s}: n_obs o year_span de {nom} difieren de la fila principal")
+            vs.extend(a_inicial(d.plr_pct.to_numpy(), anos, dbar))
+        f = pred["date"]
+        span_f = (f.max() - f.min()).days / 365.25
+        dbar_f = float(((f - f.min()) / (f.max() - f.min())).mean())
+        e = esc[esc.system == s]
+        if not np.allclose(e.span_fecha.to_numpy(), span_f, rtol=1e-9, atol=0):
+            raise SystemExit(f"{s}: span_fecha {e.span_fecha.tolist()} difiere de {span_f}")
+        vs.extend(a_inicial(e.plr_fecha.to_numpy(), span_f, dbar_f))
+        vs = np.asarray(vs)
+        if len(vs) != int(t.n_variantes):
+            raise SystemExit(f"{s}: {len(vs)} variantes frente a n_variantes={t.n_variantes}")
+        rango_i = float(vs.max() - vs.min())
+        limite_i = max(VAR_ABS, VAR_REL * abs(r_ini))
+        c2 = bool(rango_i <= limite_i)
+        fallos = [n for n, ok in (("R2 de energía", t.cumple_r2), ("variación entre especificaciones", c2),
+                                  ("intervalo robusto", t.cumple_intervalo_robusto), ("forma", t.cumple_forma)) if not ok]
+        fila = {
+            "system": s, "etiqueta_enviada": t.etiqueta_enviada, "plr_enviada": t.plr_enviada,
+            "plr_revisada_media": t.plr_revisada, "plr_revisada_inicial": r_ini, "anos": anos, "dbar": dbar,
+            "ic_hac365_inf_inicial": float(a_inicial(t.ic_hac365_inf, anos, dbar)),
+            "ic_hac365_sup_inicial": float(a_inicial(t.ic_hac365_sup, anos, dbar)),
+            "r2_energia": t.r2_energia, "cumple_r2": t.cumple_r2, "r2_modelo_completo": t.r2_modelo_completo,
+            "rango_especificaciones_inicial": rango_i, "limite_rango_inicial": limite_i, "n_variantes": int(t.n_variantes),
+            "cumple_variacion": c2, "cumple_intervalo_robusto": t.cumple_intervalo_robusto,
+            "modelo_preferido_forma": t.modelo_preferido_forma, "cumple_forma": t.cumple_forma,
+            "fiabilidad": "alta" if not fallos else "baja", "condiciones_incumplidas": "; ".join(fallos),
+            "plr_dias_produccion_completa_inicial": float(uc.loc[s, "plr_C_inicial_completos"]),
+            "componente_disponibilidad_inicial": float(uc.loc[s, "componente_disponibilidad_inicial"]),
+        }
+        for u in UMBRALES:
+            fila[f"magnitud_umbral_{u:g}"] = magnitud(r_ini, u)
+        for u in UMBRALES:
+            fila[f"magnitud_unidad_enviada_umbral_{u:g}"] = t[f"magnitud_umbral_{u:g}"]
+        fila["fiabilidad_unidad_enviada"] = t.fiabilidad
+        filas.append(fila)
+    nueva = pd.DataFrame(filas)
+    if nueva.drop(columns="condiciones_incumplidas").isna().any().any():
+        raise SystemExit("Celdas vacías en clasificacion_unidad_comun.csv")
+    nueva.to_csv(SALIDA / "clasificacion_unidad_comun.csv", index=False, float_format="%.17g")
+    recuento = []
+    for u in UMBRALES:
+        m, mo = nueva[f"magnitud_umbral_{u:g}"], nueva[f"magnitud_unidad_enviada_umbral_{u:g}"]
+        recuento.append({
+            "umbral": u, "n_alarma": int((m == "alarma").sum()),
+            "sistemas_alarma": " ".join(nueva.loc[m == "alarma", "system"]),
+            "n_alarma_fiabilidad_alta": int(((m == "alarma") & (nueva.fiabilidad == "alta")).sum()),
+            "n_moderada": int((m == "moderada").sum()),
+            "n_moderada_fiabilidad_alta": int(((m == "moderada") & (nueva.fiabilidad == "alta")).sum()),
+            "n_ganancia": int((m == "ganancia aparente").sum()),
+            "n_alarma_unidad_enviada": int((mo == "alarma").sum()),
+            "n_cambian_respecto_a_unidad_enviada": int((m != mo).sum()),
+        })
+    rec = pd.DataFrame(recuento)
+    rec.to_csv(SALIDA / "recuento_umbrales_unidad_comun.csv", index=False, float_format="%.17g")
+    print("\nUnidad común. Diferencia relativa máxima de la tasa principal con WP6 y con denominador.csv:", dif_max)
+    print(nueva[["system", "plr_revisada_media", "plr_revisada_inicial", "ic_hac365_inf_inicial", "ic_hac365_sup_inicial",
+                 "rango_especificaciones_inicial", "limite_rango_inicial", "fiabilidad", "condiciones_incumplidas",
+                 "magnitud_umbral_3", "magnitud_umbral_5", "magnitud_umbral_7"]].to_string(index=False, float_format="%.4f"))
+    print(rec.to_string(index=False))
+    dif = nueva[(nueva.cumple_variacion != tabla.cumple_variacion.values) | (nueva.fiabilidad != tabla.fiabilidad.values)]
+    print("Difieren cumple_variacion o fiabilidad:", " ".join(dif.system) if len(dif) else "ninguno")
 
 
 def main() -> None:
@@ -127,6 +239,7 @@ def main() -> None:
             "r2_energia", "r2_modelo_completo", "rango_especificaciones", "limite_rango", "plr_dias_produccion_completa"]
     print(tabla[cols].round(2).to_string(index=False))
     print(pd.DataFrame(recuento).to_string(index=False))
+    clasificar_unidad_comun(tabla, rev, rej, pli, esc, inter)
 
 
 if __name__ == "__main__":

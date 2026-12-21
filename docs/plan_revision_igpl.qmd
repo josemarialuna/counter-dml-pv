@@ -31,7 +31,7 @@ Responder «más que satisfactoriamente» y a la vez ser congruentes con el prim
 | --- | --- |
 | Tres especificaciones con nombre | **Enviada**: la que produjo el PDF, congelada y reproducible. **Filtrada**: la enviada más el filtro de rango físico sobre cada lectura; solo sirve para aislar el efecto de los códigos de error. **Revisada**: la filtrada con la meteorología diaria promediada sobre todas las filas del día. Es la principal de la revisión desde el 18 de diciembre de 2026. |
 | Solo los errores cambian la especificación principal | Entran en la especificación revisada los códigos de error de sensores, el promedio de la meteorología condicionado a la potencia (@sec-oleada1) y las erratas (media de la tabla 2, varianzas de DS8 y DS9, rango de alarmas en §5.2, identidad de siete sistemas en la tabla 7). |
-| Lo demás es análisis de sensibilidad | Otros pliegues, otros modelos, otras covariables, otra escala temporal y otros denominadores se añaden como contraste. No sustituyen al estimador principal. |
+| Lo demás es análisis de sensibilidad | Otros pliegues, otros modelos, otras covariables, otra escala temporal y otros denominadores se añaden como contraste. No sustituyen al estimador principal. Excepción decidida el 21 de diciembre de 2026: la tasa se expresa sobre el nivel inicial (@sec-prefijado); el estimador no cambia y la cifra sobre la energía media se conserva en la tabla de reconciliación. |
 | Tabla de reconciliación | Una tabla de 21 filas muestra tasa enviada, filtrada y revisada, las diferencias y la causa. Va en el suplemento y se cita en la carta. |
 | Parámetros fijados de antemano | Umbrales, retardos, filtros y reglas de clasificación se fijan en @sec-prefijado. No se eligen por la tasa que producen. |
 | Los resultados negativos se publican | Si un estimador sencillo iguala a DML, o una alarma desaparece al corregir datos, se dice y se ajusta la conclusión. |
@@ -476,7 +476,7 @@ Respuesta prevista: con pliegues cronológicos, el residuo del tiempo es lo que 
 
 **R2.4 · Cinco pliegues que no coinciden con años.** *Se acepta.* Se publican las fechas y la cobertura estacional de cada bloque. Se repite reservando años naturales completos, con y sin una franja de 30 días sin entrenar junto al año reservado. *WP2.*
 
-**R2.5 · Deriva lineal y el 18,63 %/año de DS7.** *Se matiza.* La tasa está referida a la energía media de la ventana, así que no se acumula multiplicando por once. Aun así el revisor acierta en que la forma no es lineal: según el análisis previo, la mediana diaria de DS7 pasa de 100,0 kWh en 2015 a 28,5 en 2016. Se muestran los residuos en el tiempo y se comparan una recta, un salto de nivel y dos tramos. *WP5.*
+**R2.5 · Deriva lineal y el 18,63 %/año de DS7.** *Se matiza.* La tasa está referida a la energía media de la ventana, así que no se acumula multiplicando por once. Aun así el revisor acierta en que la forma no es lineal: según el análisis previo, la mediana diaria de DS7 pasa de 100,0 kWh en 2015 a 28,5 en 2016. Se muestran los residuos en el tiempo y se comparan una recta, un salto de nivel y dos tramos. Con la tasa referida al nivel inicial (decisión del 21 de diciembre de 2026), DS7 pasa de 17,84 a 9,45 %/año en la especificación revisada, y la tasa acumulada ya no puede superar el 100 %. *WP5.*
 
 **R2.6 · Intervalos sin autocorrelación.** *Se acepta.* Igual que R1.2, y la clasificación pasa a usar los intervalos robustos. *WP3 y WP7.*
 
@@ -512,7 +512,7 @@ Respuesta prevista: con pliegues cronológicos, el residuo del tiempo es lo que 
 
 **R2.19 · Hiperparámetros y uso de DoubleML.** *Se acepta.* La implementación es propia con scikit-learn: bosque de 200 árboles con semilla 42, Ridge estandarizado con penalización 1 y cinco pliegues sin barajar. DoubleML se cita como referencia. Como refuerzo se verificará que el paquete da la misma estimación con los mismos pliegues. *WP2.*
 
-**R2.20 · Normalización y «puntos porcentuales».** *Se acepta.* Se justifica el denominador, se añade la sensibilidad a una referencia del primer año y se rotulan las tasas como %/año. *WP2 y WP8.*
+**R2.20 · Normalización y «puntos porcentuales».** *Se acepta.* Se rotulan las tasas como %/año. Desde el 21 de diciembre de 2026 la tasa se refiere al nivel inicial ajustado, que es la convención de RdTools y del método del congreso (@sec-prefijado); la cifra sobre la energía media, que es la enviada, se da en la tabla de reconciliación con la fórmula de conversión, y la referencia al primer año observado queda como sensibilidad. *WP2 y WP8.*
 
 **R2.21 · Figuras.** *Se acepta.* La figura 1 pasa a mostrar las tasas con sus intervalos nominal y robusto y una línea en cero. La figura 2 se sustituye por la evolución temporal de los residuos en cuatro casos representativos. El texto alternativo sale de los pies de figura. *WP8.*
 
@@ -686,6 +686,17 @@ Los parámetros siguientes se añadieron el 18 de diciembre de 2026, antes de la
 | Perfil de mediodía | Intervalos entre las 11:00 y las 13:00 con irradiancia superior a 600 W/m² |
 | Irradiancia de referencia independiente | Irradiancia global diaria por satélite de NASA POWER (parámetro `ALLSKY_SFC_SW_DWN`) en las coordenadas de cada emplazamiento (−23,762, 133,875 y −25,24, 130,98). Sustituye a la irradiancia de la estación en la especificación revisada; temperatura y lluvia siguen siendo las de la estación. RF/RF y Ridge/Ridge. Añadida tras ver @sec-sensor y antes de calcular ninguna tasa con ella |
 
+La unidad de la tasa se añadió el 21 de diciembre de 2026. No se fijó a ciegas: las 21 tasas en las dos unidades ya estaban calculadas desde el 18 de diciembre (`wp2_robustez/denominador.csv`). Se elige por convención, porque es la unidad de RdTools y del método del congreso, y no por las tasas que produce.
+
+| Elemento | Valor |
+| --- | --- |
+| Unidad de la tasa | Pendiente del estimador, en kWh/día por año, dividida por el nivel inicial ajustado E₀ = Ē − θ·D̄: el valor de la recta ajustada al principio de la ventana, con la meteorología en su media. θ es el coeficiente del estimador sobre el tiempo normalizado, Ē la energía media y D̄ la media del tiempo normalizado, los tres del panel sobre el que se ajusta. Se aplica igual a la tendencia bruta, la regresión lineal y DML |
+| Conversión desde la unidad enviada | r_inicial = r_media / (1 + r_media · años · D̄ / 100), con las tasas en %/año. Es exacta y no requiere reajustar |
+| Tasa con días completos | Se refiere al nivel inicial de su propio ajuste, no al del panel con todos los días |
+| Contrafactual | Sin cambio: pendiente dividida por el valor de la recta en el primer año de entrenamiento (R2.18) |
+| RdTools | Sin cambio: refiere la tasa a la mediana del primer año |
+| Unidad enviada | La tasa sobre la energía media se conserva en la tabla de reconciliación entre lo enviado y lo revisado |
+
 El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
 
 ## Escenarios de resultado {#sec-escenarios}
@@ -748,11 +759,13 @@ Resuelta el 21 de diciembre de 2026:
 
 - **Dos cifras por instalación.** Cada sistema se presenta con la tasa sobre todos los días y la tasa sobre los días de producción completa (`wp5_diagnostico/tasa_dias_completos_por_sistema.csv`). La diferencia es la parte de disponibilidad. RdTools se usa como contraste externo de la segunda cifra; las averías parciales (DS10: 15,3 con días completos frente a 1,3 de RdTools) se tratan como caso aparte.
 
+- **Unidad común de la tasa.** Todas las tasas se expresan sobre el nivel inicial ajustado, con la definición de @sec-prefijado. Sustituye a la energía media de la ventana como unidad principal; el estimador no cambia. Consecuencias: las 21 cifras principales cambian de unidad (DS1–DS6 bajan entre 0,03 y 0,16 puntos; las alarmas, mucho más: DS7 de 17,84 a 9,45), y los tres estimadores pasan a coincidir también en las alarmas. Queda por decidir si el umbral de alarma de 5 %/año se aplica tal cual en la nueva unidad: con las tasas ya calculadas en `wp2_robustez/denominador.csv`, DS11 (4,69) y DS20 (4,88) quedarían por debajo y las alarmas pasarían de diez a ocho.
+
 Orientación propuesta por Jose el 21 de diciembre de 2026, pendiente de validar con los coautores (pendiente 5):
 
 - El objeto del artículo pasa de DML a un esquema contrafactual general con tres estimadores: la simulación contrafactual del congreso, DML y la regresión lineal. La comparación entre los tres es un resultado, y lo esperado es que la regresión baste en estos datos.
 - Frente a RdTools, el esquema mide la pérdida de energía entregada, incluidas paradas y averías, y no solo el rendimiento en funcionamiento normal.
-- Trabajo que abre: magnitud y denominador comunes a los tres estimadores (el contrafactual divide por el nivel inicial y DML por la energía media; con el mismo denominador coinciden también en DS7 y DS10); contrafactual en la simulación de WP4; intervalos de RdTools al 95 % con remuestreo por bloques (los actuales son del 68,2 % y sin autocorrelación); DML con irradiancia por satélite sobre los años de RdTools; situar la regresión frente a los métodos de regresión publicados.
+- Trabajo que abre: tabla de los 21 sistemas en la unidad común (regresión, DML y contrafactual, con todos los días y con días de producción completa); reexpresar en esa unidad las pérdidas verdaderas de la simulación y repetir la clasificación de WP7; contrafactual en la simulación de WP4; intervalos de RdTools al 95 % con remuestreo por bloques (los actuales son del 68,2 % y sin autocorrelación); DML con irradiancia por satélite sobre los años de RdTools; situar la regresión frente a los métodos de regresión publicados.
 
 Pendientes:
 

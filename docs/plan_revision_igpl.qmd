@@ -655,6 +655,36 @@ Hipótesis fijada en @sec-prefijado antes de calcular: el contrafactual da el mi
 
 Escenario de @sec-escenarios: se confirma en parte. El peso por años explica lo que distinguía a DS18 de los demás sistemas de Yulara, que es la mitad de su separación; la otra mitad es común a DS19–DS21 y cabe en el ruido. DS17 queda sin explicar.
 
+### Los métodos de regresión publicados (22 de diciembre de 2026) {#sec-publicados}
+
+Lectura de fuentes hecha por un subagente con las reglas de @sec-prefijado (`revision_igpl/resultados/wp8_manuscrito/metodos_regresion_publicados.md`, con la cita y la página de cada dato y la lista de lo no verificado). La sesión principal contrastó en el PDF la ecuación 1 y las páginas 12–13 del informe de la IEA, la tabla 2 de Jordan et al. (2022) y los datos de la muestra de Bolinger et al. (2020). El resto queda con la sola lectura del subagente.
+
+| Familia | Cómo descuenta la meteorología | Cómo obtiene la tasa | A qué nivel la refiere |
+| --- | --- | --- | --- |
+| Índice de rendimiento, con o sin corrección de temperatura | Cociente entre energía e irradiación en el plano | Recta sobre la serie del índice | Ordenada en el origen de la recta |
+| PVUSA, XbX, 6K (potencia prevista) | Regresión de la potencia sobre irradiancia y temperatura dentro de cada periodo (día, semana o mes), evaluada en condiciones de referencia | Recta, descomposición estacional o interanual sobre la serie prevista | Ordenada en el origen |
+| Descomposición estacional (clásica, STL, Holt-Winters, ARIMA) | La de la métrica de partida | Recta sobre la tendencia desestacionalizada | Ordenada en el origen |
+| Interanual (RdTools) | Normalización por la energía esperada con irradiancia en el plano y temperatura de módulo | Mediana de los cambios entre un día y el mismo día del año siguiente | Mediana del primer año |
+| Efectos fijos de flota (Bolinger et al.) | Un regresor: el factor de capacidad simulado con la irradiancia de cada año | Recta sobre los efectos de cada año de edad, en un segundo paso | Edad uno |
+
+: Familias de métodos publicados, según el informe IEA-PVPS T13-22:2021, Jordan et al. (2022) y Bolinger et al. (2020, 2022). {#tbl-publicados}
+
+- **Los métodos publicados trabajan en dos pasos:** primero una métrica corregida por la meteorología y después la tendencia de esa métrica. La regresión propia lo hace en uno: el tiempo y las covariables entran en la misma ecuación y la tasa se lee del coeficiente del tiempo. No se encontró ningún trabajo que haga eso con energía diaria; la búsqueda no prueba que no exista.
+- **Los dos parientes más cercanos.** XbX ajusta P = β₀ + β₁·G + β₂·T dentro de cada periodo y admite irradiancia horizontal y temperatura ambiente, las mismas covariables que la regresión propia. El modelo de efectos fijos de Bolinger et al. incluye a la vez la edad y la meteorología, pero con datos anuales, para una flota y con la edad como variables ficticias; sus autores dicen que no sirve para una planta individual.
+- **La unidad común es la convención publicada.** El informe de la IEA define la tasa relativa como la pendiente dividida por la ordenada en el origen (ecuación 1), para generalizar «using the initial yield of the plant». RdTools la refiere a la mediana del primer año y Bolinger et al. a la edad uno. La unidad enviada, sobre la energía media, no aparece en ninguna de estas fuentes.
+- **La tasa publicada incluye pérdidas recuperables, pero no las paradas.** La IEA y Jordan et al. (2022) definen la tasa de pérdida de rendimiento como pérdida total, recuperable e irrecuperable, y filtran los apagados y el recorte antes de calcularla. Bolinger et al. no pueden filtrarlos porque sus datos son anuales, y obtienen −1,2 a −1,3 %/año frente a −0,75 de la flota de Jordan et al.; estos atribuyen la diferencia a que con datos de baja frecuencia no se separan las pérdidas recuperables.
+- **Valores publicados.** Flota de Jordan et al. (2022), 4.915 inversores: mediana de 0,75 %/año de pérdida, media de 0,88 y percentil 90 de 1,90. En el informe de la IEA, 6 de 19 sistemas de investigación quedan entre 1 y 4 %/año. Ninguna de las fuentes leídas da la proporción de sistemas por encima de 3 o de 5 %/año.
+- **Duración y huecos.** La IEA pide al menos tres a cinco años de serie y recomienda imputar si falta más del 10 % de los datos; Jordan et al. (2022) descartan las series con menos de dos años o con más del 25 % de los datos diurnos ausentes.
+- **Aprendizaje automático causal.** No se encontró ningún trabajo que use DML o inferencia causal para estimar degradación. El único DML sobre producción fotovoltaica es el de Moon y Kim (2026), ya citado, que estima el efecto de la contaminación. Dos trabajos próximos no se pudieron abrir y no se citan.
+
+Lectura de la sesión principal, para la orientación del artículo (pendiente 5):
+
+- La regresión propia se puede presentar como la versión en un paso de la familia de la potencia prevista. Lo que la distingue no es descontar la meteorología, que lo hacen todos, sino que deja las paradas dentro.
+- La tasa con días de producción completa es la comparable con las publicadas, porque equivale a filtrar los apagados. La tasa con todos los días mide otra cosa, y el precedente publicado de una tasa de sistema con las paradas dentro es Bolinger et al.
+- El umbral de 5 %/año queda muy por encima del percentil 90 publicado (1,90). Sirve para justificarlo como umbral de alarma operativa y no de degradación (@sec-prefijado).
+
+Queda por leer el texto completo de Lindig et al. (2021, 2022), Phinikarides et al. (2014) y Curran et al. (2019), de los que solo se vio el resumen, y contrastar símbolo a símbolo las ecuaciones 3 a 9 del informe de la IEA antes de citarlas.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).

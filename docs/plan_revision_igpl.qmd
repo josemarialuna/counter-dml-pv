@@ -755,6 +755,19 @@ La aplicación de la clasificación en la unidad común se añadió el 21 de dic
 
 Las decisiones del 21 de diciembre de 2026 (dos cifras por instalación, unidad de la tasa y umbral en la nueva unidad) son provisionales (@sec-decisiones). Si alguna se cambia, se anota aquí con la fecha y el motivo antes de recalcular, y los resultados de la versión anterior se conservan.
 
+Los parámetros siguientes se añadieron el 21 de diciembre de 2026, antes de lanzar los cuatro análisis que abre la nueva orientación (@sec-decisiones) y sin haber calculado ninguno de sus resultados. Lo único ejecutado antes fue la comprobación de que el contrafactual sobre un panel reproduce las 21 tasas de la corrida del congreso (diferencia relativa máxima de 4·10⁻¹⁶).
+
+| Elemento | Valor |
+| --- | --- |
+| Contrafactual sobre un panel | El algoritmo del congreso aplicado a los días del panel (`src/soco_pv/revision/contrafactual_panel.py`): un bosque de 300 árboles con semilla 42 por año, que predice los demás años válidos; recta sobre la media de la energía anual predicha frente al año de entrenamiento; tasa = pendiente dividida por el valor de la recta en el primer año. Años válidos: al menos 300 días, como en el congreso. Energía anual: suma de los días |
+| Variantes del contrafactual | Media diaria predicha en lugar de suma, con los mismos años; y media diaria con todos los años del panel (mínimo de 200 días, el del panel). Son sensibilidad y no sustituyen a la anterior |
+| Comparación sobre los mismos años | DML RF/RF y la regresión lineal se reajustan sobre el panel revisado restringido a los años del otro método: contrafactual de la corrida del congreso, contrafactual sobre el panel y RdTools (caso `poa55`). Con menos de dos años en común la celda queda vacía con su motivo. Las tasas se dan en las dos unidades, con Ē, D̄ y años del subpanel |
+| DML con satélite sobre los años de RdTools | Misma restricción de años; irradiancia del satélite en lugar de la de la estación; muestra con las dos irradiancias presentes; RF/RF y regresión lineal. La tasa con la estación se recalcula sobre esa misma muestra |
+| Simulación en la unidad común | Conversión exacta de cada repetición ya guardada y de la pérdida verdadera, con los años y la D̄ del panel simulado. No se reajusta nada. La cobertura de los intervalos no cambia, porque la conversión es creciente y se aplica igual a la pérdida verdadera |
+| Contrafactual en la simulación | Las mismas series que WP4 (mismas semillas), 200 repeticiones por escenario y las tres variantes del contrafactual. La pérdida verdadera se expresa en la unidad común y se calcula sobre los años que usa cada variante |
+| Intervalos de RdTools | Sobre la misma serie diaria normalizada y filtrada de cada sistema: remuestreo simple al 95 %, y remuestreo circular por bloques de RdTools al 95 % con 1.000 repeticiones, bloques de 30 días (su valor por defecto) y de 90 días (el de nuestro remuestreo) y semilla 42. La tasa no cambia. Casos `poa55` y `poa90` |
+| Descriptivos de RdTools | Por sistema y año: días válidos y mediana del rendimiento normalizado diario, y número y mediana de las comparaciones interanuales. Solo descriptivo, para entender DS10 |
+
 El 0,4 de fiabilidad es el corte que usa el propio revisor 2. El umbral de alarma se justificará frente a las distribuciones publicadas de pérdida de rendimiento.
 
 ## Escenarios de resultado {#sec-escenarios}
@@ -769,6 +782,10 @@ El plan funciona salga lo que salga. Esta tabla fija de antemano qué se escribe
 | ¿Los intervalos robustos conservan las etiquetas? | Se mantienen con intervalos más anchos | Las etiquetas afectadas pasan a «dirección indeterminada» |
 | ¿DML recupera la pérdida simulada? | Validación directa del método | Se publica el sesgo y se corrige o se limita el alcance |
 | ¿Coinciden DML y RdTools en ventanas comunes? | Refuerza las tasas moderadas | Se documenta el mecanismo de cada discrepancia |
+| ¿Coinciden el contrafactual, DML y la regresión sobre los mismos días y años, también en Yulara? (21-12-2026) | Apoya que la regresión basta en estos datos | Se documenta dónde se separan y por qué, y la conclusión se limita a donde coinciden |
+| ¿Recupera el contrafactual la pérdida simulada? (21-12-2026) | Se presenta junto a DML y la regresión como tercer estimador validado | Se publica su sesgo y se dice en qué escenarios falla |
+| ¿Se cierra con el satélite la diferencia entre DML y RdTools en DS1–DS5? (21-12-2026) | La diferencia se atribuye a la deriva del sensor horizontal | Queda como diferencia sin explicar y se dice |
+| ¿Contienen los intervalos de RdTools al 95 % la tasa de DML con días completos? (21-12-2026) | Los dos métodos son compatibles donde miden lo mismo | Se informa de en qué sistemas no, sin atribuirlo a una causa que no se haya comprobado |
 
 ## Cambios previstos en el manuscrito {#sec-manuscrito}
 

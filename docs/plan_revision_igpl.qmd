@@ -479,6 +479,79 @@ Todas las tasas sobre el nivel inicial ajustado (@sec-prefijado), con dos cifras
 - **La diferencia entre las dos cifras es orientativa, no una descomposición exacta.** Cada tasa se refiere al nivel inicial de su propio ajuste, y esos niveles difieren cuando hay paradas (DS15: 1.384 kWh/día con todos los días y 1.224 con días completos). En DS9 y DS14 la segunda cifra se apoya en pocos días (1.136 de 3.979 y 2.211 de 3.794).
 - **La regresión y DML difieren más en Yulara y en DS9 que en el resto**: hasta 0,42 puntos con todos los días (DS15) y 0,45 con días completos (DS9: 0,59 frente a 1,04). En los demás sistemas de Alice Springs la diferencia no pasa de 0,17 puntos con ninguna de las dos cifras.
 
+### Los tres estimadores sobre los mismos días y años (21 de diciembre de 2026) {#sec-mismos}
+
+Reglas fijadas en @sec-prefijado antes de ejecutar. Panel revisado, tasas sobre el nivel inicial. Archivos `revision_igpl/resultados/wp6_metodos/mismos_anos.csv`, `mismos_anos_resumen.csv` y `contrafactual_panel.csv`, generados con `scripts/wp6_mismos_anos.py`. El script reproduce las tasas ya guardadas del panel completo, de los años del contrafactual, de los años de RdTools y del satélite (147 comprobaciones; diferencia relativa máxima de 4·10⁻¹⁶). El contrafactual es el algoritmo del congreso aplicado al panel revisado (`src/soco_pv/revision/contrafactual_panel.py`).
+
+| Sistema | DML | Regresión | Contrafactual | Años con 300 días | DML | Regresión | Contrafactual |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,71 | 1,72 | 1,78 | 2011–2021 (11) | 1,71 | 1,72 | 1,77 |
+| DS2 | 0,86 | 0,86 | 0,94 | 2011–2021 (11) | 0,86 | 0,86 | 0,92 |
+| DS3 | 0,72 | 0,72 | 0,80 | 2011–2021 (11) | 0,72 | 0,72 | 0,78 |
+| DS4 | 1,49 | 1,46 | 1,54 | 2011–2021 (11) | 1,49 | 1,46 | 1,52 |
+| DS5 | 0,86 | 0,81 | 0,91 | 2011–2021 (11) | 0,86 | 0,81 | 0,90 |
+| DS6 | 1,41 | 1,51 | 1,61 | 2011–2021 (11) | 1,41 | 1,51 | 1,59 |
+| DS7 | 9,45 | 9,46 | 9,42 | 2011–2021 (11) | 9,45 | 9,46 | 9,41 |
+| DS8 | 0,93 | 0,96 | 1,01 | 2011–2021 (11) | 0,93 | 0,96 | 0,98 |
+| DS9 | 7,46 | 7,11 | 6,98 | 2011–2021 (11) | 7,46 | 7,11 | 6,97 |
+| DS10 | 10,00 | 10,04 | 10,07 | 2014–2021 (8) | 10,00 | 10,04 | 10,06 |
+| DS11 | 4,69 | 4,66 | 4,66 | 2011–2021 (11) | 4,69 | 4,66 | 4,65 |
+| DS12 | 1,96 | 2,00 | 2,21 | 2014–2021 (8) | 1,96 | 2,00 | 2,18 |
+| DS13 | 2,24 | 2,17 | 2,26 | 2011–2021 (11) | 2,24 | 2,17 | 2,25 |
+| DS14 | 2,06 | 1,93 | 2,17 | 2011–2021 (10) | 1,93 | 1,85 | 2,04 |
+| DS15 | 10,98 | 10,56 | 10,56 | 2017–2021 (5) | 13,99 | 13,82 | 13,58 |
+| DS16 | 10,59 | 10,23 | 10,22 | 2017–2021 (5) | 13,67 | 13,53 | 13,28 |
+| DS17 | −2,50 | −2,78 | −1,25 | 2017–2021 (5) | −3,47 | −2,91 | −2,00 |
+| DS18 | 5,77 | 5,83 | 7,80 | 2017–2021 (4) | 1,26 | 1,60 | 1,45 |
+| DS19 | 5,65 | 5,47 | 6,28 | 2017–2021 (5) | 6,95 | 6,89 | 7,44 |
+| DS20 | 4,88 | 4,72 | 5,53 | 2017–2021 (5) | 6,43 | 6,33 | 6,94 |
+| DS21 | 6,22 | 6,05 | 6,73 | 2017–2021 (5) | 7,64 | 7,57 | 7,99 |
+
+: Tasas en %/año sobre el nivel inicial. Columnas 2 a 4: todos los años del panel; el contrafactual usa la media diaria predicha. Columnas 6 a 8: solo los años con al menos 300 días; el contrafactual usa la suma anual, como en el congreso. {#tbl-mismos}
+
+- **En Alice Springs los tres coinciden sobre los mismos días.** El contrafactual difiere de DML como mucho 0,25 puntos (DS12) y de la regresión 0,24 (DS14), salvo DS9 frente a DML (0,47). En DS1–DS5 la diferencia no pasa de 0,10 y el contrafactual queda siempre algo por encima (0,05 a 0,08 sobre DML).
+- **La diferencia de DS8 era de datos, no de método.** La corrida del congreso daba 1,76 frente a 0,93 de DML. Sobre los mismos días el contrafactual da 0,98, y DML sobre los años de aquella corrida da 1,84.
+- **En Yulara coinciden en el orden de magnitud, con más dispersión.** Con los cinco años de 300 días (2017–2021), el contrafactual difiere de DML entre 0,35 y 0,51 puntos en DS15, DS16 y DS19–DS21, sobre tasas de 6 a 14 %/año, y 0,19 en DS18. La separación que se veía en @tbl-unidad (DS15: 13,46 frente a 10,98) era de años: sin 2016, los tres dan entre 13,6 y 14,0.
+- **Dos casos no coinciden.** DS17, con cualquier conjunto de años (contrafactual −1,25 a −2,00; DML −2,50 a −3,47; mismo signo). DS18 con los seis años: contrafactual 7,80 frente a 5,77 de DML y 5,83 de la regresión; 2016 y 2020 tienen unos 260 días en ese sistema. La causa no está comprobada.
+- **La ventana pesa más que el estimador en Yulara.** DML da 10,98 en DS15 con seis años y 13,99 con cinco; en DS18, 5,77 con seis años y 1,26 sin 2016 ni 2020.
+- **Sumar o promediar los días apenas cambia el contrafactual** cuando los años tienen 300 días: 0,03 puntos como mucho en Alice Springs y 0,18 en Yulara.
+- **La preparación de datos corregida apenas cambia el contrafactual.** La corrida del congreso y el contrafactual sobre el panel revisado difieren 0,02 como mucho en DS1–DS5; la mayor diferencia es DS8 (0,77, por los años) y en Yulara no pasa de 0,40.
+
+Escenario de @sec-escenarios: se confirma en Alice Springs. En Yulara se confirma con dispersión mayor y con las dos excepciones citadas, que se documentan.
+
+| Sistema | Años de RdTools | RdTools | DML, estación | DML, satélite | Regresión, satélite |
+| --- | --- | --- | --- | --- | --- |
+| DS1 | 2013–2021 (8) | 1,83 | 2,13 | 1,92 | 1,88 |
+| DS2 | 2013–2021 (8) | 0,84 | 1,27 | 1,06 | 1,04 |
+| DS3 | 2013–2021 (8) | 0,88 | 1,00 | 0,79 | 0,76 |
+| DS4 | 2013–2021 (8) | 1,00 | 1,90 | 1,62 | 1,61 |
+| DS5 | 2013–2021 (8) | 0,55 | 0,86 | 0,58 | 0,55 |
+| DS6 | 2013–2021 (8) | 0,36 | 0,56 | 0,26 | 0,20 |
+| DS7 | 2013–2021 (8) | 5,85 | 10,14 | 10,18 | 9,94 |
+| DS8 | 2013–2021 (8) | 1,34 | −3,65 | −4,55 | −3,41 |
+| DS9 | 2013–2021 (8) | −8,60 | −6,59 | −5,55 | −5,28 |
+| DS10 | 2014–2021 (7) | 1,31 | 9,62 | 9,48 | 9,47 |
+| DS11 | 2013–2021 (8) | 1,12 | 4,63 | 4,38 | 4,41 |
+| DS12 | 2014–2021 (7) | 2,31 | 2,35 | 2,05 | 2,15 |
+| DS13 | 2013–2021 (8) | 1,68 | 3,20 | 2,94 | 2,99 |
+| DS14 | 2013–2021 (8) | 5,39 | 3,49 | 3,02 | 3,14 |
+| DS15 | 2016–2021 (6) | 1,30 | 10,98 | 10,90 | 10,67 |
+| DS16 | 2016–2021 (6) | 1,46 | 10,59 | 10,50 | 10,35 |
+| DS17 | 2016–2021 (6) | 0,20 | −2,50 | −2,41 | −2,60 |
+| DS18 | 2016–2021 (6) | 1,31 | 5,77 | 5,74 | 6,06 |
+| DS19 | 2016–2021 (6) | 0,72 | 5,65 | 5,59 | 5,68 |
+| DS20 | 2016–2021 (6) | −0,39 | 4,88 | 4,88 | 4,94 |
+| DS21 | 2016–2021 (6) | 0,95 | 6,22 | 6,18 | 6,26 |
+
+: Tasas en %/año sobre el nivel inicial, sobre los años que selecciona RdTools (caso `poa55`). {#tbl-rdtools-anos}
+
+- **En DS1–DS5, DML queda de media 0,41 puntos por encima de RdTools** (0,12 a 0,90). La cifra de 0,50 que se manejaba mezclaba unidades.
+- **Con la irradiancia del satélite la diferencia media baja a 0,17.** En DS1, DS3 y DS5 queda en 0,10 o menos, en DS2 en 0,23 y en DS4 en 0,62. La regresión con satélite da lo mismo (media 0,15).
+- **Escenario de @sec-escenarios: se confirma en parte.** La deriva del sensor horizontal explica algo más de la mitad de la diferencia en DS1–DS5. La de DS4 sigue sin explicación.
+- **En Yulara el satélite no cambia nada** (0,09 puntos como mucho), y la diferencia con RdTools sigue siendo la disponibilidad.
+- **Sobre los mismos años, DML y RdTools tienen signo contrario en DS8, DS17 y DS20.** DS9 deja de estar en esa lista: sobre los años de RdTools DML da −6,59 y RdTools −8,60. Con todos los años del panel (2011–2021) DML da 7,46.
+- La correlación de rangos entre DML y RdTools sobre los mismos años es 0,44 en los 21 sistemas; entre DML y el contrafactual es 0,99.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).

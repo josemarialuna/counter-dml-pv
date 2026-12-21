@@ -552,6 +552,50 @@ Escenario de @sec-escenarios: se confirma en Alice Springs. En Yulara se confirm
 - **Sobre los mismos años, DML y RdTools tienen signo contrario en DS8, DS17 y DS20.** DS9 deja de estar en esa lista: sobre los años de RdTools DML da −6,59 y RdTools −8,60. Con todos los años del panel (2011–2021) DML da 7,46.
 - La correlación de rangos entre DML y RdTools sobre los mismos años es 0,44 en los 21 sistemas; entre DML y el contrafactual es 0,99.
 
+### Intervalos de RdTools al 95 % y su serie normalizada (21 de diciembre de 2026) {#sec-rdtools-ic}
+
+Reglas fijadas en @sec-prefijado antes de ejecutar. Archivos en `revision_igpl/resultados/wp6_metodos/rdtools_intervalos/`, generados con `scripts/wp6_rdtools_intervalos.py`. El script reconstruye el análisis de sensores de RdTools para los 21 sistemas y los dos casos, y comprueba que la tasa y los años coinciden con los guardados (42 de 42; la tasa no cambia en ningún modo). La serie diaria tiene frecuencia fija en todos. El remuestreo por bloques usa las funciones internas de RdTools 3.1.1 para poder fijar la semilla; en DS10 da un intervalo de −3,5 a 5,7, parecido al de la función pública sin semilla (−3,7 a 6,1; −4,2 a 6,0; −4,1 a 5,8).
+
+| Sistema | RdTools | Simple, 68,2 % | Simple, 95 % | Bloques de 30 días, 95 % | Bloques de 90 días, 95 % | DML, días completos | DML, años de RdTools | Recta sobre medianas anuales |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DS1 | 1,83 | 1,70 a 1,90 | 1,61 a 1,99 | 1,52 a 2,20 | 1,37 a 2,34 | 1,73 | 2,13 | 1,64 |
+| DS2 | 0,84 | 0,73 a 0,94 | 0,65 a 1,01 | 0,30 a 1,35 | 0,06 a 1,55 | 0,88 | 1,27 | 0,51 |
+| DS3 | 0,88 | 0,80 a 0,96 | 0,72 a 1,03 | 0,17 a 1,62 | −0,16 a 1,89 | 0,73 | 1,00 | 0,46 |
+| DS4 | 1,00 | 0,84 a 1,13 | 0,75 a 1,26 | 0,52 a 1,47 | 0,20 a 1,74 | 1,48 | 1,90 | 1,40 |
+| DS5 | 0,55 | 0,47 a 0,68 | 0,35 a 0,79 | −0,44 a 1,51 | −0,91 a 1,90 | 0,83 | 0,86 | 0,25 |
+| DS6 | 0,36 | 0,28 a 0,44 | 0,19 a 0,54 | −0,24 a 0,95 | −0,60 a 1,31 | 0,53 | 0,56 | −0,20 |
+| DS7 | 5,85 | 5,06 a 6,39 | 4,45 a 7,08 | 0,37 a 6,96 | −2,31 a 13,19 | 9,48 | 10,14 | 10,34 |
+| DS8 | 1,34 | 1,17 a 1,61 | 1,05 a 1,74 | −0,13 a 2,91 | −0,92 a 3,61 | 1,48 | −3,65 | 1,07 |
+| DS9 | −8,60 | −9,54 a −7,65 | −10,74 a −6,92 | −16,64 a 1,77 | −26,46 a 8,53 | 1,04 | −6,59 | −2,27 |
+| DS10 | 1,31 | 1,08 a 1,62 | 0,80 a 2,32 | −3,52 a 5,69 | −8,28 a 10,96 | 9,99 | 9,62 | 8,15 |
+| DS11 | 1,12 | −0,50 a 2,11 | −1,29 a 4,67 | −4,14 a 6,91 | −10,89 a 12,00 | 3,29 | 4,63 | 5,70 |
+| DS12 | 2,31 | 2,06 a 2,46 | 1,80 a 2,71 | −0,25 a 5,18 | −2,07 a 6,74 | 1,95 | 2,35 | 2,25 |
+| DS13 | 1,68 | 1,49 a 1,86 | 1,36 a 2,01 | −0,45 a 4,02 | −1,92 a 5,33 | 0,97 | 3,20 | 1,06 |
+| DS14 | 5,39 | 4,41 a 6,39 | 3,88 a 7,85 | −1,09 a 14,16 | −4,62 a 17,30 | 2,23 | 3,49 | 3,80 |
+| DS15 | 1,30 | 1,19 a 1,40 | 1,13 a 1,49 | 0,39 a 1,76 | 0,06 a 2,04 | 1,13 | 10,98 | 9,26 |
+| DS16 | 1,46 | 1,29 a 1,58 | 1,14 a 1,71 | 0,44 a 1,94 | 0,08 a 2,28 | 0,74 | 10,59 | 9,06 |
+| DS17 | 0,20 | −1,21 a 1,72 | −2,96 a 2,76 | −8,82 a 8,25 | −11,80 a 12,21 | −2,10 | −2,50 | −5,17 |
+| DS18 | 1,31 | 1,15 a 1,42 | 1,02 a 1,52 | −0,53 a 3,05 | −1,74 a 4,26 | 0,73 | 5,77 | 8,52 |
+| DS19 | 0,72 | 0,56 a 0,83 | 0,49 a 0,95 | −0,81 a 2,16 | −1,69 a 3,21 | 0,37 | 5,65 | 8,32 |
+| DS20 | −0,39 | −0,57 a −0,16 | −0,72 a −0,01 | −2,63 a 1,99 | −3,87 a 3,29 | −0,60 | 4,88 | 7,53 |
+| DS21 | 0,95 | 0,83 a 1,03 | 0,75 a 1,15 | −0,57 a 2,52 | −1,54 a 3,51 | 0,75 | 6,22 | 8,39 |
+
+: Tasa de RdTools (caso `poa55`) e intervalos en %/año, pérdida positiva. Las dos columnas de DML están sobre el nivel inicial. La última columna es exploratoria (véase el texto). {#tbl-rdtools-ic}
+
+- **Los intervalos por defecto de RdTools son muy estrechos.** Anchura mediana de 0,29 puntos al 68,2 % y de 0,57 al 95 % con remuestreo simple. Con el remuestreo por bloques de 30 días, que es el que RdTools ofrece para tener en cuenta la autocorrelación, la anchura mediana al 95 % es de 3,09 puntos, unas ocho veces la del intervalo por defecto en el mismo sistema (mediana del cociente: 7,7); con bloques de 90 días, de 5,04.
+- **Con bloques de 30 días, el intervalo de RdTools incluye el cero en 14 de los 21 sistemas.** Lo excluye en DS1–DS4, DS7, DS15 y DS16. Con bloques de 90 días lo excluye solo en DS1, DS2, DS4, DS15 y DS16.
+- **Escenario de @sec-escenarios.** El intervalo por bloques de 30 días contiene la tasa de DML con días completos en 18 de los 21 sistemas; quedan fuera DS4, DS7 y DS10. Con bloques de 90 días la contiene en los 21. Con remuestreo simple al 95 %, en 10.
+- En DS1–DS5, el intervalo por bloques de 30 días contiene la tasa de DML sobre los mismos años en DS1, DS2, DS3 y DS5. En DS4 no (1,90 frente a 0,52–1,47), tampoco con satélite (1,62).
+- **La serie de DS9 no es interpretable en RdTools.** Su rendimiento normalizado tiene una mediana anual de 0,01 en casi todos los años: el sistema apenas produce entre 2014 y 2016 y en 2020 (0,1 kWh al día de mediana), y la potencia nominal se estima con el percentil 99,5. El caso `poa90` da 699 %/año de ganancia. La tasa de −8,60 no debe leerse como rendimiento.
+
+**Por qué RdTools no ve las pérdidas grandes (descriptivo, añadido después de ver el resultado).** Los descriptivos anuales (`descriptivos_anuales.csv`) muestran que la serie normalizada de RdTools sí contiene las pérdidas:
+
+- En DS10 la mediana anual del rendimiento normalizado pasa de 1,20 en 2016 a 0,44 en 2020. De las 968 comparaciones interanuales, 333 (2017 y 2018) valen unos −17 %/año y las demás quedan cerca de cero o positivas. 2019 no pasa el filtro de cobertura, así que la caída de 2018 a 2020 no genera ninguna comparación. La mediana de todas es 1,31.
+- En Yulara los filtros de RdTools no descartan la parada de 2020: DS15 tiene 354 días válidos ese año, con una mediana de 0,013. Lo mismo en DS16 y DS18–DS21 (0,011 a 0,015). La parada entra en la serie y la mediana de los cambios interanuales no la refleja.
+- Como contraste, una recta ajustada a las medianas anuales de esa misma serie (`pendiente_medianas.csv`, `scripts/wp6_rdtools_pendiente_medianas.py`; no es un parámetro fijado de antemano) da 10,3 en DS7, 8,2 en DS10, 9,3 en DS15 y 9,1 en DS16, frente a 10,1, 9,6, 11,0 y 10,6 de DML sobre los mismos años. En DS4 da 1,40, frente a 1,00 de RdTools y 1,62 de DML con satélite.
+
+Consecuencia: la diferencia entre RdTools y los estimadores propios en las alarmas no viene de la normalización ni de los filtros, sino del estimador. La mediana de los cambios interanuales es insensible a pérdidas concentradas en pocos años y a paradas; la pendiente de una recta las recoge. Esto corrige la explicación que dábamos hasta ahora («RdTools descarta los periodos anómalos»): no los descarta, los ignora al tomar la mediana. La lectura práctica se mantiene: RdTools resume el funcionamiento típico y el esquema contrafactual, la energía entregada.
+
 ## Respuesta a cada observación {#sec-respuestas}
 
 Cada entrada indica la postura, lo que se hará y lo que se espera contestar. Las respuestas son condicionales: dependen del resultado y @sec-escenarios recoge las alternativas. El texto literal de los revisores está en [review_letter.md](../review_letter.md).

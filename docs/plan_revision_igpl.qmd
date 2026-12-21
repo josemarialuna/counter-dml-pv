@@ -655,6 +655,37 @@ Hipótesis fijada en @sec-prefijado antes de calcular: el contrafactual da el mi
 
 Escenario de @sec-escenarios: se confirma en parte. El peso por años explica lo que distinguía a DS18 de los demás sistemas de Yulara, que es la mitad de su separación; la otra mitad es común a DS19–DS21 y cabe en el ruido. DS17 queda sin explicar.
 
+### Tasas por periodos con el satélite (22 de diciembre de 2026) {#sec-periodos}
+
+Reglas fijadas en @sec-prefijado antes de ejecutar. `scripts/wp5_periodos_satelite.py`, salida en `revision_igpl/resultados/wp5_referencia_satelite/periodos/`. La ventana 2011–2021 reproduce las tasas de @sec-mismos (diferencia relativa máxima de 6·10⁻¹⁶) y la calibración reproduce la regresión de la simulación ya guardada (8·10⁻¹³). La sesión principal recalculó por separado la regresión de 18 celdas reales y 9 simuladas, sin diferencias.
+
+| Sistema | Irradiancia | 2011–2021 | 2011–2016 | 2011–2017 | 2013–2021 | 2016–2021 |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS1 | Estación | 1,71 | 0,77 | 1,24 | 2,15 | 2,32 |
+| | Satélite | 1,47 | 0,39 | 0,83 | 1,89 | 1,96 |
+| DS2 | Estación | 0,86 | 0,02 | 0,33 | 1,26 | 1,78 |
+| | Satélite | 0,59 | −0,38 | −0,10 | 1,03 | 1,38 |
+| DS3 | Estación | 0,72 | 0,04 | 0,36 | 1,05 | 1,14 |
+| | Satélite | 0,44 | −0,38 | −0,08 | 0,80 | 0,78 |
+| DS4 | Estación | 1,49 | 0,62 | 0,71 | 1,92 | 2,78 |
+| | Satélite | 1,20 | 0,24 | 0,30 | 1,60 | 2,39 |
+| DS5 | Estación | 0,86 | 0,90 | 0,81 | 0,86 | 0,93 |
+| | Satélite | 0,55 | 0,57 | 0,42 | 0,52 | 0,60 |
+
+: DML RF/RF en %/año sobre el nivel inicial de cada ventana, con la muestra que tiene las dos irradiancias. {#tbl-periodos}
+
+- **El satélite baja la tasa lo mismo en todas las ventanas** (0,2 a 0,4 puntos) y no las acerca. La diferencia entre 2013–2021 y 2011–2016 con la estación es de 1,38, 1,24, 1,01 y 1,30 puntos en DS1–DS4; con el satélite, de 1,50, 1,41, 1,18 y 1,36. En DS5 es nula con las dos (−0,04 y −0,05).
+- **Calibración.** En la simulación con pérdida constante de 1 %/año, la diferencia entre esas dos ventanas (regresión lineal, 200 repeticiones) queda entre −0,73 y 0,65 en el 95 % central, con un máximo de 1,04. La regresión con satélite sobre los datos reales da 1,38, 1,27, 1,05 y 1,28 en DS1–DS4, y −0,03 en DS5.
+- **Criterio de @sec-prefijado: no se cumple en DS1–DS4.** La diferencia entre ventanas no se explica por el sensor, y tampoco por el ruido de una pérdida constante: es mayor que cualquiera de las 200 repeticiones. Se cumple en DS5.
+- **La pérdida de DS1–DS4 no es constante.** Con el satélite, entre 2011 y 2016 la tasa va de −0,4 a 0,4 %/año, y entre 2016 y 2021 de 0,8 a 2,4. La tasa de 2011–2021 es el promedio de dos tramos distintos. Es coherente con la forma de la tendencia (@sec-oleada2): la recta solo era el modelo preferido en DS5.
+- **Las tasas negativas de DS2 y DS3 en 2011–2016 (−0,38) son compatibles con una pérdida nula:** el sesgo por estacionalidad es de unos −0,2 y la desviación típica de la regresión en una ventana de seis años es de 0,28 en la simulación.
+- **La precisión depende de la longitud.** Desviación típica simulada en Alice Springs: 0,11–0,12 con once años, 0,16–0,17 con nueve, 0,21–0,23 con siete y 0,25–0,29 con seis.
+- **El sensor no cambia de papel:** con una deriva lineal de 1 %/año, la simulación infla todas las ventanas entre 0,57 y 0,68 y deja la diferencia entre ellas sin cambio.
+
+Escenario de @sec-escenarios: no se confirma. La tasa depende de la ventana por una causa distinta del sensor, y las tasas de DS1–DS5 se presentan con su ventana.
+
+Lectura de la sesión principal, sin comprobar: como DS5 comparte emplazamiento y estación meteorológica con DS1–DS4 y no muestra el cambio, la causa parece estar en los propios sistemas (degradación que se acelera o un cambio en la instalación) y no en la medida de la irradiancia. Afecta al mensaje del artículo: en DS1–DS4 no hay una tasa anual única que resuma los once años.
+
 ### Los métodos de regresión publicados (22 de diciembre de 2026) {#sec-publicados}
 
 Lectura de fuentes hecha por un subagente con las reglas de @sec-prefijado (`revision_igpl/resultados/wp8_manuscrito/metodos_regresion_publicados.md`, con la cita y la página de cada dato y la lista de lo no verificado). La sesión principal contrastó en el PDF la ecuación 1 y las páginas 12–13 del informe de la IEA, la tabla 2 de Jordan et al. (2022) y los datos de la muestra de Bolinger et al. (2020). El resto queda con la sola lectura del subagente.

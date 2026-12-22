@@ -17,7 +17,7 @@ Está escrito para que se entienda sin haber seguido el trabajo de estos días. 
 
 Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
-Si solo tienes cinco minutos, lee el resumen que sigue y los apartados 6.11 y 6.12.
+Si solo tienes cinco minutos, lee el resumen que sigue y los apartados 6.11, 6.12 y 6.13.
 
 ## Resumen
 
@@ -35,6 +35,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue y los apartados 6.11 y 6.
 12. **Resultados del 21 de diciembre.** Sobre los mismos días y años, la regresión sencilla, DML y el método del congreso dan lo mismo, también en la simulación. RdTools no ve las alarmas por su forma de resumir los datos, no porque filtre las paradas. Está en el apartado 6.9.
 13. **Resultados del 22 de diciembre.** Están hechos todos los análisis que quedaban. En DS1 a DS4 la pérdida no es constante: es casi nula hasta 2016 y de 0,8 a 2,4 %/año después, y no se debe al sensor. Para medir una degradación constante, el cálculo de RdTools es mejor que los nuestros; lo que los nuestros recogen y RdTools no es la energía perdida por caídas bruscas y paradas. Añadir la época del año corrige el defecto de 0,2 puntos, pero deja al descubierto el error del sensor. Está en los apartados 6.10 y 6.11.
 14. **Decisiones del 22 de diciembre.** Has decidido contar todo lo encontrado, seguir la orientación que propusiste el día 21 y presentar la época del año como comprobación, con la regresión y con una horquilla para DS1 a DS5. Con eso ya se puede escribir. Falta saber quién escribe, cuánto cabe y qué título lleva. Está en el apartado 6.12.
+15. **Manuscrito y carta escritos (22 de diciembre).** Me pediste que los preparase yo. El manuscrito revisado tiene 32 páginas y la carta 10; los dos compilan sin avisos. Falta que los leáis tú y los coautores, y cuatro datos que solo vosotros podéis dar, marcados en rojo. Está en el apartado 6.13.
 
 ---
 
@@ -986,6 +987,55 @@ Lo que todavía hace falta para escribir:
 
 Siguen abiertas, sin bloquear nada: DS7 y DS10 en la clasificación (decisión 4), publicar el código (5), instalar DoubleML (6) y la causa de la parada de Yulara (9).
 
+### 6.13 El manuscrito y la carta están escritos
+
+Ese mismo día me pediste que preparase yo el manuscrito y la carta completos. Están en `revision_igpl/manuscrito/revision/`, que no se guarda en git.
+
+| Qué | Archivo | Tamaño |
+| --- | --- | --- |
+| Manuscrito revisado | `main.pdf` (fuentes: `main.tex`, `secciones/`, `tablas/`, `sample.bib`) | 32 páginas |
+| Carta de respuesta | `response_to_reviewers.pdf` (fuente: `response_to_reviewers.tex`) | 10 páginas |
+| Registro de cambios | `CAMBIOS.md` | |
+| Texto anterior a la reescritura | `main_antes_reescritura_2026-12-22.tex` | |
+
+Cómo queda el manuscrito:
+
+- **Siete secciones y siete apéndices,** con 16 tablas, 2 figuras y 27 referencias. El envío tenía 15 páginas.
+- **Todas las tablas y las dos figuras salen de un programa,** `scripts/wp8_tablas_manuscrito.py`, que las escribe a partir de los archivos de resultados y hace 236 comprobaciones antes de escribirlas. Ninguna cifra de una tabla está copiada a mano.
+- **Las cifras del texto** que no están en las tablas las contrasté con los archivos de resultados. Al hacerlo corregí once frases que no cuadraban.
+- **La carta** responde a las 30 observaciones en su orden. Cada respuesta dice qué se hizo, qué salió y en qué sección o tabla está. Contrasté cada cifra de la carta con el manuscrito.
+
+Lo que decidí al escribir, y que puedes cambiar:
+
+- **El título.** Es de trabajo: «Weather-Adjusted Performance Drift in Photovoltaic Systems: Counterfactual Simulation, Double Machine Learning and Linear Regression Compared».
+- **DS7 y DS10** (decisión 4) siguen clasificados con la regla fijada de antemano, es decir, con fiabilidad baja. El texto añade, como dato, que con el término de tiempo el modelo sí ajusta bien.
+- **El sensor y el satélite** (decisión 7) van en el cuerpo del artículo, en el apartado 5.9, y la tabla año a año va en el apéndice F.
+- **Desaparecen del envío** la tabla con la media de las 21 tasas, el diagrama del método y los textos alternativos de las figuras.
+
+Lo que está marcado en rojo, porque solo lo podéis dar vosotros:
+
+1. El título definitivo.
+2. Si el código se publica, y dónde (decisión 5). Aparece en el manuscrito y dos veces en la carta.
+3. El título completo, la serie y el volumen de las actas de SOCO 2025.
+
+Lo que la carta reconoce que no está hecho:
+
+- La comprobación con la librería DoubleML (decisión 6).
+- La causa de la parada de Yulara (decisión 9). El texto la presenta como conjetura.
+- La publicación del código.
+
+Lo que no he podido verificar:
+
+- La descripción del modelo de Bolinger y otros, que solo leyó un asistente. El manuscrito no cita sus cifras.
+- La página final del artículo de Newey y West (703 a 708), que puse de memoria.
+- La lista completa de autores de Solar Data Tools, que quedó como «et al.».
+
+Lo que falta:
+
+1. **Que lo leáis tú y los coautores.** La orientación sigue siendo provisional y no sé si la han aceptado.
+2. **La extensión.** 32 páginas es el doble del envío. Si la revista pone un límite, lo natural es pasar a material suplementario los apéndices C a G y las tablas 9 y 10.
+3. **Las decisiones abiertas** de la lista anterior.
+
 ---
 
 ## Glosario
@@ -1021,5 +1071,7 @@ Siguen abiertas, sin bloquear nada: DS7 y DS10 en la clasificación (decisión 4
 | Plan completo, con todas las tablas | [plan_revision_igpl.qmd](plan_revision_igpl.qmd) |
 | Carta de los revisores | [review_letter.md](../review_letter.md) |
 | Manuscrito enviado y copia de trabajo | `revision_igpl/manuscrito/enviado/` y `revision_igpl/manuscrito/revision/` |
+| Manuscrito revisado y carta de respuesta | `main.pdf` y `response_to_reviewers.pdf` en `revision_igpl/manuscrito/revision/` (apartado 6.13) |
+| Programa que genera las tablas y figuras del manuscrito | `scripts/wp8_tablas_manuscrito.py` |
 | Programas de la revisión | `src/soco_pv/revision/` y `scripts/wp*.py` |
 | Resultados numéricos | `revision_igpl/resultados/`, una carpeta por bloque de trabajo, cada una con un `LEEME.md` |

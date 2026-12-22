@@ -1057,6 +1057,8 @@ Responde a R1.6, R2.9, R2.15, R2.16 y R2.20–R2.24, e integra todo lo demás.
 
 Las erratas, las referencias y los trabajos relacionados no dependen de ningún resultado y pueden empezar ya. La carta conserva las 30 observaciones en su orden y para cada una indica qué se acepta, qué se hizo, qué salió y dónde está en la versión revisada. Nivel: documentación, con guion cerrado en la sesión principal.
 
+**Estado (22 de diciembre de 2026): escritos.** El manuscrito revisado (`main.pdf`, 32 páginas) y la carta (`response_to_reviewers.pdf`, 10 páginas) están en `revision_igpl/manuscrito/revision/`, con el registro de cambios en `CAMBIOS.md`. Los redactó la sesión principal, a petición de Jose. Las 15 tablas generadas y las 2 figuras las escribe `scripts/wp8_tablas_manuscrito.py` desde los CSV de resultados, con 236 comprobaciones contra las cifras de este plan. Quedan marcados en rojo el título definitivo, la decisión sobre el repositorio del código y los datos editoriales de las actas de SOCO 2025. No están hechas la comprobación con DoubleML ni la identificación de la causa de la parada de Yulara, y la carta lo dice. Falta la lectura de los coautores.
+
 ## Parámetros fijados de antemano {#sec-prefijado}
 
 Se fijan aquí para que ninguno se elija mirando la tasa resultante. Cambiarlos exige anotarlo antes de ejecutar.

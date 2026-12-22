@@ -1,6 +1,6 @@
 # Situación de la revisión del artículo IGPL, explicada paso a paso
 
-Fecha: 18 de diciembre de 2026. Actualizado el 21 de diciembre de 2026 con las decisiones de ese día (parte 6).
+Fecha: 18 de diciembre de 2026. Actualizado el 21 de diciembre de 2026 con las decisiones de ese día (parte 6) y el 22 de diciembre con los resultados de los análisis que quedaban (apartado 6.10).
 
 Artículo: *Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems* (envío 7, *Logic Journal of the IGPL*), ampliación del trabajo presentado en SOCO 2025.
 
@@ -13,11 +13,11 @@ Está escrito para que se entienda sin haber seguido el trabajo de estos días. 
 - **Parte 3.** Cómo queda el artículo: qué se mantiene y qué cambia.
 - **Parte 4.** Las decisiones que dependen de ti, con sus opciones y mi recomendación.
 - **Parte 5.** Los puntos débiles que quedan y lo que falta por hacer.
-- **Parte 6.** Las decisiones tomadas el 21 de diciembre, lo que cambia con ellas y los resultados de los análisis lanzados ese día. Las partes 1 a 5 describen la situación del 18 de diciembre.
+- **Parte 6.** Las decisiones tomadas el 21 de diciembre, lo que cambia con ellas y los resultados de los análisis hechos desde entonces (apartados 6.9 y 6.10). Las partes 1 a 5 describen la situación del 18 de diciembre.
 
 Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
-Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y el apartado 6.1.
+Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y los apartados 6.1 y 6.11.
 
 ## Resumen
 
@@ -33,6 +33,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y el apartado
 10. Necesito que decidas, con los coautores, si estáis de acuerdo con contar todo esto, y cómo presentar el papel del método. Hasta entonces no empiezo a escribir el manuscrito.
 11. **Actualización del 21 de diciembre.** Has tomado cuatro decisiones provisionales: dar dos cifras por instalación, expresar la tasa respecto a la producción del principio del periodo, mantener el umbral de alarma en 5 %/año y proponer que el artículo deje de girar en torno a DML. Con la nueva unidad, DS7 pasa de 17,8 a 9,5 %/año y las alarmas bajan de diez a ocho. Está en la parte 6.
 12. **Resultados del 21 de diciembre.** Sobre los mismos días y años, la regresión sencilla, DML y el método del congreso dan lo mismo, también en la simulación. RdTools no ve las alarmas por su forma de resumir los datos, no porque filtre las paradas. Está en el apartado 6.9.
+13. **Resultados del 22 de diciembre.** Están hechos todos los análisis que quedaban. En DS1 a DS4 la pérdida no es constante: es casi nula hasta 2016 y de 0,8 a 2,4 %/año después, y no se debe al sensor. Para medir una degradación constante, el cálculo de RdTools es mejor que los nuestros; lo que los nuestros recogen y RdTools no es la energía perdida por caídas bruscas y paradas. Añadir la época del año corrige el defecto de 0,2 puntos, pero deja al descubierto el error del sensor. Está en los apartados 6.10 y 6.11.
 
 ---
 
@@ -536,6 +537,8 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 
 **Mi recomendación.** La segunda. Si la aceptas, antes de calcular nada dejaré escrito en el plan exactamente qué variable se añade, para respetar la regla de fijar los criterios de antemano.
 
+*22 de diciembre: el análisis adicional está hecho (apartado 6.10). Queda decidir qué parte entra en el artículo.*
+
 ### Decisión 4. Qué hacer con DS7 y DS10 en la clasificación
 
 **Por qué hace falta decidir.** Son dos pérdidas reales, grandes y documentadas por el operador. Con las reglas actuales quedan como «fiabilidad baja», igual que las paradas de Yulara, solo porque incumplen la condición 1 (que la meteorología explique la producción). Pero cuando una instalación pierde más de la mitad de su producción, la meteorología sola no puede explicarla. Si en la cuenta se incluye también el paso del tiempo, el indicador es bueno en DS7 y DS10 y malo en las paradas de Yulara.
@@ -586,10 +589,10 @@ La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce
 
 ### Puntos débiles que un revisor atento podría encontrar
 
-1. **Las tasas de las instalaciones fiables dependen del periodo.** DS2 y DS3 no muestran pérdida en 2011–2016 y sí en 2013–2021. Puede deberse a los saltos del sensor en 2018 y 2019, o a que la pérdida no es constante. No he comprobado todavía qué sale por periodos con el satélite; es rápido y recomiendo hacerlo antes de escribir.
+1. **Las tasas de las instalaciones fiables dependen del periodo.** DS2 y DS3 no muestran pérdida en 2011–2016 y sí en 2013–2021. Puede deberse a los saltos del sensor en 2018 y 2019, o a que la pérdida no es constante. No he comprobado todavía qué sale por periodos con el satélite; es rápido y recomiendo hacerlo antes de escribir. *Hecho el 22 de diciembre: no es el sensor; en DS1 a DS4 la pérdida no es constante (apartado 6.10).*
 2. **En DS2, DS3 y DS5 la producción no baja.** La pérdida estimada sale por completo de descontar la subida de la radiación. Con el satélite sigue siendo positiva, pero el argumento descansa en la calidad de la medida de radiación.
 3. **Dos sesgos de signo contrario** (sensor y estacionalidad) que solo podemos acotar, no eliminar.
-4. **RdTools da menos pérdida que DML en DS4 y DS5** con los mismos años, sin explicación cerrada.
+4. **RdTools da menos pérdida que DML en DS4 y DS5** con los mismos años, sin explicación cerrada. *22 de diciembre: en DS5 la diferencia se cierra con el satélite; en DS4 sigue abierta (apartados 6.9 y 6.10).*
 5. **Yulara tiene solo seis años de datos**, y con tan pocos el margen de error más exigente no dice casi nada.
 6. **La simulación de Yulara pesará menos** que la de Alice Springs, porque la fórmula física explica peor la producción real de allí.
 7. **No tenemos una medida fiable de la radiación en el plano de los paneles**, que sería la adecuada: empieza en 2013, tiene muchos huecos y falla en 2019.
@@ -598,10 +601,10 @@ La parada de Yulara en 2020 no tiene causa documentada. Si algún coautor conoce
 
 1. **Hecho hoy:** la simulación ha terminado y sus resultados están en el plan y en este documento.
 2. **Tú:** decisiones 1 a 4.
-3. **Si las apruebas:** el análisis con la época del año (decisión 3) y la comprobación por periodos (punto débil 1).
+3. **Si las apruebas:** el análisis con la época del año (decisión 3) y la comprobación por periodos (punto débil 1). *Hechos el 22 de diciembre (apartado 6.10).*
 4. **Escritura:** manuscrito revisado y carta de respuesta. Incluye rehacer todas las tablas con la versión revisada, las dos figuras nuevas, la tabla que compara enviada y revisada, la descripción de la preparación de datos, los trabajos relacionados y las referencias.
 5. **Cabos sueltos:** las notas del operador anteriores a mayo de 2020 y la comprobación con la librería DoubleML si se instala. La fórmula del trabajo del congreso quedó confirmada el 21 de diciembre (apartado 6.2).
-6. **Abierto el 21 de diciembre:** el trabajo del apartado 6.7, sin lanzar.
+6. **Abierto el 21 de diciembre:** el trabajo del apartado 6.7. *Hecho entero el 22 de diciembre (apartados 6.9 y 6.10).*
 
 ---
 
@@ -718,14 +721,14 @@ Cómo afecta a las decisiones de la parte 4:
 
 ### 6.7 Trabajo que abre
 
-Los cuatro primeros puntos están hechos y sus resultados están en el apartado 6.9. Los dos últimos siguen sin lanzar.
+Los seis puntos están hechos. Los resultados de los cuatro primeros están en el apartado 6.9 y los de los dos últimos en el 6.10.
 
 1. **Los tres métodos sobre los mismos años en Yulara**, para poder comparar el del congreso con DML y con la regresión.
 2. **La simulación en la nueva unidad y con el método del congreso.** La simulación del hallazgo 9 solo probó DML y la regresión, y sus pérdidas verdaderas están expresadas en la unidad del envío.
 3. **Márgenes de error de RdTools al 95 %** y teniendo en cuenta el parecido entre días consecutivos, para poder compararlos con los nuestros.
 4. **DML con la radiación del satélite sobre los años de RdTools.** Sirve para saber si la diferencia de 0,5 puntos entre DML y RdTools en DS1 a DS5 se debe al sensor descalibrado. Es una hipótesis sin comprobar.
-5. **Situar la regresión sencilla frente a los métodos de regresión ya publicados.** El revisor 2 pide citarlos, y con la nueva orientación hay que explicar en qué se diferencia la nuestra. Falta revisar esa bibliografía.
-6. **Una prueba con pérdida conocida para RdTools.** Es una idea, no una decisión.
+5. **Situar la regresión sencilla frente a los métodos de regresión ya publicados.** El revisor 2 pide citarlos, y con la nueva orientación hay que explicar en qué se diferencia la nuestra.
+6. **Una prueba con pérdida conocida para RdTools.**
 
 ### 6.8 Qué significa que las decisiones sean provisionales
 
@@ -805,6 +808,152 @@ La lectura práctica se mantiene: RdTools resume el cambio típico de un año al
 - **Obliga a precisar la segunda.** La diferencia con RdTools no está en qué datos mira cada uno, sino en cómo los resume: una mediana de cambios anuales frente a la pendiente de una recta.
 - **Añade una cautela.** En Yulara, con cinco o seis años y una parada dentro, la tasa cambia varios puntos según los años que se usen, con cualquier método.
 
+### 6.10 Resultados de los análisis que quedaban (22 de diciembre)
+
+Me pediste seguir con lo que quedaba. Lo entendí como visto bueno para ejecutar también los dos análisis que esperaban tu decisión: la época del año (decisión 3) y la prueba de RdTools con pérdida conocida. Ejecutarlos no compromete nada: el método principal no cambia y qué entra en el artículo sigue siendo decisión tuya.
+
+Las reglas de cada análisis se escribieron en el plan antes de calcular. Hay una salvedad: al probar el programa de la época del año vi dos resultados sueltos antes de escribir la tabla de reglas. No cambié nada después, y el plan lo dice.
+
+#### La tasa depende del periodo, y no es por el sensor
+
+Era el primer punto débil de la parte 5: DS2 y DS3 no mostraban pérdida en 2011–2016 y sí en 2013–2021. La sospecha era el sensor descalibrado. Se ha repetido el cálculo por periodos con la radiación del satélite, que no depende del sensor.
+
+| Instalación | 2011–2016 | 2016–2021 | 2011–2021 |
+| --- | --- | --- | --- |
+| DS1 | 0,39 | 1,96 | 1,47 |
+| DS2 | −0,38 | 1,38 | 0,59 |
+| DS3 | −0,38 | 0,78 | 0,44 |
+| DS4 | 0,24 | 2,39 | 1,20 |
+| DS5 | 0,57 | 0,60 | 0,55 |
+
+Tasas de DML con la radiación del satélite, en %/año.
+
+- **El satélite no acerca los periodos.** Baja todas las tasas entre 0,2 y 0,4 puntos, pero la distancia entre la primera mitad y la segunda sigue igual.
+- **Tampoco es ruido.** En la simulación con una pérdida constante, dos periodos como estos difieren menos de 0,7 puntos en el 95 % de los casos y 1,04 como mucho. En DS1 a DS4 difieren entre 1,05 y 1,38.
+- **En DS1 a DS4 la pérdida no es constante.** Hasta 2016 es prácticamente nula y después está entre 0,8 y 2,4 %/año. La cifra de los once años es el promedio de dos tramos distintos.
+- **DS5 es la única estable:** entre 0,4 y 0,6 %/año en cualquier periodo.
+- **La causa no está identificada.** DS5 comparte emplazamiento y estación meteorológica con las otras cuatro y no muestra el cambio, así que parece estar en las propias instalaciones y no en la medida de la radiación. Es una lectura mía, sin comprobar.
+
+Qué implica: de las cinco instalaciones fiables, solo en DS5 tiene sentido dar una tasa anual única. En las otras cuatro hay que dar la tasa con su periodo y decir que la pérdida se concentra en la segunda mitad.
+
+#### RdTools con una pérdida conocida
+
+Hasta ahora comparábamos RdTools con nuestros métodos sin saber cuál acertaba. Se han hecho dos pruebas en las que la pérdida verdadera se conoce.
+
+**Primera prueba: en la simulación.** Se aplicó el cálculo de RdTools (la mediana de los cambios de un año al siguiente) a las 3.200 instalaciones simuladas. Es el mejor caso posible para RdTools, porque se le da hecho el descuento de la meteorología.
+
+| Caso simulado, Alice Springs | Pérdida total | Cálculo de RdTools | DML |
+| --- | --- | --- | --- |
+| Sin pérdida | 0,00 | 0,00 | −0,23 |
+| Pérdida de 1 %/año | 1,01 | 1,00 | 0,79 |
+| Nueve meses produciendo al 30 % | 1,19 | 0,51 | 0,98 |
+| Caída brusca del 15 % | 2,00 | 0,38 | 1,77 |
+| Sensor que lee un 1 % más cada año | 0,00 | 0,90 | 0,41 |
+
+- **Con una pérdida constante, el cálculo de RdTools es mejor que los nuestros.** Acierta sin quedarse corto y varía menos de una repetición a otra, hasta tres veces menos en Yulara. Compara cada día con el mismo día del año siguiente, y eso elimina el efecto de la época del año que sesga a los nuestros.
+- **Con una parada, mide lo que pierde la instalación cuando funciona, no lo que deja de entregar.** En el caso de la parada da 0,51, que es la pérdida gradual que había por debajo (0,50), y no 1,19.
+- **De una caída brusca recoge una parte pequeña:** 0,38 de 2,00.
+- **Un sensor descalibrado le afecta más que a los nuestros:** 0,90 frente a 0,41.
+
+**Segunda prueba: en los datos reales, con el programa RdTools completo.** A cinco instalaciones (DS1 a DS4 y DS17) se les quitó producción de forma conocida y se repitió todo el cálculo, con RdTools y con nuestros tres métodos.
+
+| Pérdida añadida a DS1–DS4 | Lo que sube RdTools | Lo que sube DML |
+| --- | --- | --- |
+| 1 %/año | 0,85 a 0,96 | 0,84 a 0,93 |
+| Caída brusca del 15 % | 0,74 a 1,14 | 1,96 a 2,15 |
+| 270 días produciendo al 30 % | 0,40 a 0,59 | 0,78 a 0,82 |
+| Parada total de junio a noviembre de 2020 | −0,44 a −0,34 | 2,47 a 2,74 |
+
+- **A una pérdida gradual, RdTools responde igual que nuestros métodos.**
+- **De una caída brusca o de una parada parcial recoge más o menos la mitad.**
+- **Una parada total como la de Yulara la lee al revés:** su tasa baja, como si la instalación hubiera mejorado. Mi explicación, coherente con los datos pero no comprobada día a día: RdTools no usa 2019 en estas instalaciones, así que solo compara los meses de la parada con los mismos meses de 2021, cuando la producción ya se ha recuperado.
+- En DS17 RdTools responde más, pero allí su cálculo es muy poco preciso.
+
+Esto corrige en parte lo que dije en el apartado 6.9. RdTools no ignora del todo las pérdidas concentradas: recoge una parte, que depende de cuántas comparaciones entre años toca la pérdida y de qué años le faltan.
+
+#### Añadir la época del año al cálculo (decisión 3)
+
+El hallazgo 9 mostró que nuestros métodos se quedan unos 0,2 puntos cortos, porque la relación entre radiación y producción cambia a lo largo del año y el modelo no sabe en qué época cae cada día. La decisión 3 preguntaba qué hacer. Se ha probado a decírselo: se añaden al cálculo dos variables que indican el momento del año. Se ha hecho en la simulación y en las 21 instalaciones. El método principal no cambia; esto es una comprobación aparte.
+
+| Caso simulado, Alice Springs | Pérdida total | Regresión: sin y con época | DML: sin y con época |
+| --- | --- | --- | --- |
+| Sin pérdida | 0,00 | −0,23 y −0,07 | −0,23 y −0,01 |
+| Pérdida de 1 %/año | 1,01 | 0,80 y 0,94 | 0,79 y 0,96 |
+| Caída brusca del 15 % | 2,00 | 1,81 y 1,95 | 1,77 y 1,88 |
+| Nueve meses produciendo al 30 % | 1,19 | 0,94 y 1,10 | 0,98 y 1,48 |
+| Sensor que lee un 1 % más cada año | 0,00 | 0,58 y 0,80 | 0,41 y 0,79 |
+
+En la simulación:
+
+- **Con una pérdida constante, el defecto casi desaparece.** Pasa de unos 0,2 puntos a menos de 0,07, sin que el resultado se vuelva más variable. Se cumple el criterio escrito de antemano, que era reducirlo a menos de la mitad.
+- **Con un sensor descalibrado, empeora.** Los dos errores iban en sentido contrario y se compensaban en parte. Al quitar uno, el otro queda entero: sin pérdida alguna, DML pasa de 0,41 a 0,79.
+- **Con una parada, DML se pasa de largo:** da 1,48 cuando la pérdida es 1,19. La regresión sencilla no (1,10).
+- **En Yulara no arregla nada** que se distinga del ruido de tener solo seis años.
+
+En las 21 instalaciones:
+
+- **Ninguna cambia de lado respecto al umbral.** Las ocho alarmas son las mismas con y sin época del año.
+- **En las cinco fiables, la regresión sube lo que predice la simulación:** entre 0,11 y 0,14 puntos.
+- **DML apenas se mueve** (entre −0,04 y 0,07), cuando la simulación predice que suba unos 0,2. No sé por qué.
+- **DML con época del año es inestable donde hay paradas,** igual que en la simulación: DS8 pasa de 0,93 a 1,27, DS9 de 7,46 a 8,87 y DS14 de 2,06 a 2,72. La regresión casi no cambia en las dos primeras (0,01 y 0,05 puntos) y sube 0,31 en DS14.
+
+Como en Alice Springs el sensor está descalibrado, añadir la época del año con la radiación de la estación quita un error y deja al descubierto el otro. La cifra que no tiene ninguno de los dos errores conocidos es la que usa el satélite y la época del año:
+
+| Instalación | Cifra principal (DML, estación) | Regresión con satélite y época del año | Horquilla de DML en las cuatro variantes |
+| --- | --- | --- | --- |
+| DS1 | 1,71 | 1,60 | 1,47 a 1,72 |
+| DS2 | 0,86 | 0,73 | 0,59 a 0,94 |
+| DS3 | 0,72 | 0,57 | 0,44 a 0,72 |
+| DS4 | 1,49 | 1,34 | 1,20 a 1,50 |
+| DS5 | 0,86 | 0,68 | 0,55 a 0,86 |
+
+Las cuatro variantes son: estación o satélite, con o sin época del año. Ninguna cambia el signo de la pérdida. La horquilla es de unos 0,3 puntos. Hay un supuesto sin comprobar: que el defecto de la época del año sea igual con el satélite que con la estación, porque la simulación no se ha hecho con el satélite.
+
+**Mi recomendación para la decisión 3.** Contarlo en el artículo como comprobación, hecha con la regresión sencilla y no con DML, y dar para DS1 a DS5 la horquilla de la tabla junto a la cifra principal. No usarlo para corregir la cifra principal.
+
+#### Por qué DS18 se separaba
+
+En el apartado 6.9 quedó sin explicar que en DS18 el método del congreso diera 7,80 y DML 5,77.
+
+- **A DS18 le faltan datos del 21 de febrero al 31 de mayo de 2020,** justo antes de la parada. Es la única instalación de Yulara con ese hueco.
+- **El método del congreso cuenta cada año por igual; DML y la regresión cuentan cada día.** Con el hueco, el año de la parada pesa menos en DML y en la regresión.
+- **Si se hace que cada año pese lo mismo, la regresión sube de 5,83 a 6,87** y la distancia baja de 2,0 a 0,9 puntos, que es la que tienen DS19, DS20 y DS21 y cabe en el ruido de la simulación.
+- **DS17 sigue sin explicación:** el peso de los años no cambia nada allí.
+
+#### Cómo encaja la regresión entre los métodos publicados
+
+Un asistente leyó las fuentes y anotó la página de cada dato. Yo comprobé en los documentos originales tres de los datos que más pesan. El detalle está en `revision_igpl/resultados/wp8_manuscrito/metodos_regresion_publicados.md`.
+
+- **Los métodos publicados trabajan en dos pasos:** primero corrigen la producción por la meteorología y después miran la tendencia de lo que queda. Nuestra regresión lo hace en un paso. No hemos encontrado ningún trabajo que haga lo mismo con energía diaria, aunque no haberlo encontrado no prueba que no exista.
+- **Los parientes más cercanos** son un método llamado XbX, que usa las mismas variables que nosotros pero en dos pasos, y un estudio de 411 plantas de Estados Unidos (Bolinger y otros, 2020) que incluye la edad y la meteorología en la misma ecuación, pero con datos anuales y solo para conjuntos de plantas.
+- **La nueva unidad de la tasa es la habitual.** El informe internacional de referencia (IEA, 2021) divide la pérdida anual por el nivel inicial, igual que hemos decidido hacer. La unidad del envío no aparece en ninguna de las fuentes leídas.
+- **Las tasas publicadas quitan las paradas antes de calcular.** Así que nuestra cifra con días de producción normal es la comparable con las publicadas, y la cifra con todos los días mide algo distinto. El precedente de una tasa con las paradas dentro es el estudio de Bolinger, que por eso obtiene pérdidas mayores (1,2 a 1,3 %/año frente a 0,75).
+- **Valores publicados:** en una flota de 4.915 inversores la pérdida mediana es de 0,75 %/año y solo uno de cada diez supera 1,90. El umbral de alarma de 5 %/año queda muy por encima de eso, lo que ayuda a defenderlo como aviso de un problema de funcionamiento y no de degradación.
+- **No hemos encontrado ningún trabajo que use DML para medir degradación.**
+- Falta leer el texto completo de cuatro de las fuentes, de las que solo se vio el resumen.
+
+### 6.11 Qué implican estos resultados y qué queda
+
+Para la orientación que propones (apartado 6.6):
+
+- **La primera parte sale reforzada.** La regresión sencilla da lo mismo que DML y que el método del congreso, y al añadir la época del año se comporta mejor que DML.
+- **La segunda parte hay que formularla con cuidado.** Para medir una degradación constante, el cálculo de RdTools es mejor que los nuestros: no se queda corto y es igual de preciso o más. No podemos decir que medimos mejor. Lo que sí podemos decir es que medimos otra cosa: toda la energía que la instalación deja de entregar, incluidas caídas bruscas y paradas, que RdTools recoge a medias o no recoge.
+- **Las tasas de las cinco instalaciones fiables necesitan más contexto del que tenían.** En DS1 a DS4 la pérdida se concentra después de 2016, y según se use estación o satélite y se añada o no la época del año, la cifra se mueve unos 0,3 puntos. El signo no cambia en ningún caso.
+- **La unidad y el umbral elegidos el día 21 tienen respaldo en lo publicado.** La unidad es la del informe internacional de referencia, y 5 %/año queda muy por encima de lo que pierde una instalación que solo se degrada.
+
+Lo que queda:
+
+1. **Análisis previstos: ninguno.** Todo lo que estaba en la lista está hecho y anotado en el plan.
+2. **Preguntas sin respuesta,** que se pueden dejar dichas como tales en el artículo:
+   - qué cambió hacia 2016 en DS1 a DS4;
+   - por qué DML da unos 0,6 puntos más que RdTools en DS4;
+   - por qué en DS17 el método del congreso se separa de los otros dos;
+   - por qué DML no reacciona a la época del año en los datos reales como en la simulación;
+   - por qué una parada total baja la tasa de RdTools (tengo una explicación, sin comprobar).
+3. **Lecturas pendientes:** el texto completo de cuatro fuentes y el contraste de las ecuaciones que se vayan a citar.
+4. **Tus decisiones.** La 1 (acuerdo con los coautores, incluida la orientación) sigue siendo la que bloquea la escritura. La 3 ya tiene resultados y mi recomendación está en el apartado 6.10. Las demás no cambian.
+5. **Escritura:** manuscrito revisado y carta de respuesta, sin empezar.
+
 ---
 
 ## Glosario
@@ -831,6 +980,7 @@ La lectura práctica se mantiene: RdTools resume el cambio típico de un año al
 | **Días de producción normal** | Días en que la instalación estuvo produciendo al menos el 90 % del tiempo con sol |
 | **Radiación horizontal** | La que mide el sensor de la estación, sobre una superficie plana. Los paneles están inclinados y reciben una cantidad distinta |
 | **Simulación** | Instalaciones ficticias en las que se conoce la pérdida verdadera, para comprobar si el método la encuentra |
+| **Época del año (variables de)** | Dos variables que indican en qué momento del año cae cada día. Se añaden al cálculo solo como comprobación (apartado 6.10) |
 
 ## Dónde está cada cosa
 

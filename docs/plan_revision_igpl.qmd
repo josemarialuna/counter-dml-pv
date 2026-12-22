@@ -1200,6 +1200,16 @@ El plan funciona salga lo que salga. Esta tabla fija de antemano qué se escribe
 | Apéndices | Metadatos corregidos; tabla de reconciliación; resultados completos |
 | Disponibilidad | Repositorio y versión citables |
 
+Con las decisiones del 22 de diciembre de 2026 (@sec-decisiones), a lo anterior se añade:
+
+| Sección | Cambio |
+| --- | --- |
+| Título, resumen y §1 | El objeto es el esquema de ajuste por meteorología con tres estimadores, no DML. Título nuevo por decidir |
+| §2 | La regresión propia, situada frente a los métodos publicados en dos pasos (@sec-publicados) |
+| §4 | El esquema y sus tres estimadores; la tasa sobre el nivel inicial; las dos cifras por instalación |
+| §5 | Los tres estimadores sobre los mismos días y años (@sec-mismos); la simulación con los tres (@sec-sim-cf); RdTools con pérdida conocida (@sec-rdtools-conocida); tasas por periodos de DS1–DS5 (@sec-periodos); horquilla de DS1–DS5 con satélite y época del año (@sec-epoca) |
+| §6 | Qué mide el esquema y qué mide RdTools; la pérdida no constante de DS1–DS4; limitaciones: deriva del sensor, sesgo por estacionalidad y ventanas cortas en Yulara |
+
 ::: {.callout-warning}
 ## Extensión
 La revisión añade al menos cinco tablas y dos figuras. Conviene confirmar el límite de páginas de la revista antes de decidir qué va al cuerpo y qué al suplemento.
@@ -1243,7 +1253,20 @@ Las tres decisiones del 21 de diciembre de 2026 (dos cifras por instalación, un
 Cautela para cuando se revisen: cambiar la unidad o la presentación en dos cifras no altera ningún resultado, solo cómo se expresa. Cambiar el umbral sí cambia qué sistemas se llaman alarma, y hacerlo después de ver el resultado choca con la regla de fijar los criterios de antemano. Si se cambia, se anota la fecha y el motivo en @sec-prefijado y el artículo lo dice.
 :::
 
-Orientación propuesta por Jose el 21 de diciembre de 2026, pendiente de validar con los coautores (pendiente 5):
+Resueltas el 22 de diciembre de 2026, por decisión de Jose y con todos los análisis ya hechos:
+
+- **Se cuenta todo lo encontrado** (pendiente 5). El artículo revisado recoge también lo que los revisores no pidieron: las tres cifras corregidas, que solo DS1–DS5 tienen fiabilidad alta, que DML no mejora a la regresión, la deriva del sensor (@sec-sensor), el sesgo por estacionalidad, que en DS1–DS4 la pérdida no es constante (@sec-periodos) y que el interanual de RdTools mide mejor una degradación constante (@sec-rdtools-conocida).
+- **Se adopta la orientación del 21 de diciembre** (pendientes 5 y 9), descrita a continuación. La segunda idea se formula como resulta de @sec-rdtools-conocida: el esquema no mide mejor que RdTools, mide otra cosa.
+- **La época del año entra como sensibilidad** (pendiente 8): con la regresión y no con DML, y con la horquilla de DS1–DS5 entre las cuatro variantes (estación o satélite, con o sin época del año) junto a la cifra principal, que no cambia (@sec-epoca).
+
+Consecuencias, anotadas por la sesión principal:
+
+- **Deriva del sensor** (pendiente 6). La horquilla necesita las tasas con satélite, así que estas entran en el artículo y no solo en la carta, como se proponía. Qué va al cuerpo y qué al suplemento depende de la extensión (pendiente 1).
+- **Título.** El actual nombra DML como objeto del artículo. Hay que proponer uno nuevo (pendiente 10).
+- **Coautores.** El plan no recoge si la orientación se ha hablado ya con ellos. Si piden cambios, se anotan aquí con la fecha.
+- La orientación sigue entre las decisiones provisionales del 21 de diciembre.
+
+Orientación propuesta por Jose el 21 de diciembre de 2026 y adoptada el 22 de diciembre:
 
 - El objeto del artículo pasa de DML a un esquema contrafactual general con tres estimadores: la simulación contrafactual del congreso, DML y la regresión lineal. La comparación entre los tres es un resultado, y lo esperado es que la regresión baste en estos datos.
 - Frente a RdTools, el esquema mide la pérdida de energía entregada, incluidas paradas y averías, y no solo el rendimiento en funcionamiento normal.
@@ -1255,11 +1278,12 @@ Pendientes:
 2. **Publicación del código.** R1.6 pide acceso al código. Hay que decidir si el repositorio se hace público y con qué contenido, y si los resultados de la revisión entran en Git: hoy `revision_igpl/` está excluido.
 3. **Dependencias nuevas.** La comprobación cruzada de R2.19 requiere instalar DoubleML.
 4. **Conocimiento de las instalaciones.** El cruce con avisos del operador y la interpretación de Yulara ganarían con quien conozca las plantas. La parada de Yulara de junio a noviembre de 2020 no tiene causa documentada.
-5. **Cambio de mensaje del artículo.** Con la revisión, las alarmas pasan a leerse como pérdidas de disponibilidad y no como degradación, y solo DS1–DS5 tienen fiabilidad alta. Conviene validarlo con los coautores antes de redactar el manuscrito (oleada 4).
-6. **Deriva del sensor de Alice Springs.** Hay que decidir cuánto entra en el artículo. El contraste a mediodía (@tbl-mediodia) solo usa datos de la propia estación y un modelo de cielo claro; el del satélite añade una fuente externa. Propuesta: el primero en el artículo, como limitación de los datos, y el segundo en la carta.
+5. **Cambio de mensaje del artículo.** Con la revisión, las alarmas pasan a leerse como pérdidas de disponibilidad y no como degradación, y solo DS1–DS5 tienen fiabilidad alta. Conviene validarlo con los coautores antes de redactar el manuscrito (oleada 4). *Resuelto el 22 de diciembre de 2026:* se cuenta todo y se adopta la orientación del 21 de diciembre.
+6. **Deriva del sensor de Alice Springs.** Hay que decidir cuánto entra en el artículo. El contraste a mediodía (@tbl-mediodia) solo usa datos de la propia estación y un modelo de cielo claro; el del satélite añade una fuente externa. Propuesta: el primero en el artículo, como limitación de los datos, y el segundo en la carta. *22 de diciembre de 2026:* con la horquilla de la época del año, las tasas con satélite entran en el artículo; queda decidir si en el cuerpo o en el suplemento.
 7. **Criterio de R² de energía.** Mantener el corte de 0,4 pedido por el revisor tal cual, o complementarlo con el R² del modelo completo (afecta a DS7 y DS10).
-8. **Sesgo por estacionalidad.** La simulación muestra que el ajuste con irradiancia horizontal diaria subestima la pérdida unos 0,2–0,4 puntos cuando la irradiancia tiene tendencia (@tbl-simulacion). Hay que decidir si solo se documenta o si se añade una sensibilidad con términos estacionales como covariables, en la simulación y en los 21 sistemas. Si se añade, sus parámetros se fijan en @sec-prefijado antes de ejecutarla. *21 de diciembre de 2026:* Jose pidió seguir con los análisis que quedaban, y la sensibilidad se ejecuta con los parámetros de @sec-prefijado. Qué parte entra en el artículo sigue abierto; la especificación principal no cambia. *22 de diciembre de 2026:* ejecutada (@sec-epoca). En Alice Springs corrige el sesgo con pérdida constante, pero deja entero el del sensor y, en DML, se pasa con las paradas. Propuesta de la sesión principal: darla como sensibilidad con la regresión, junto a la variante con satélite, y no como corrección de la cifra principal.
-9. **Presentación de la aportación de DML.** La regresión lineal L iguala a C en los datos reales y en la simulación. Propuesta: presentar la aportación como el marco de diagnóstico completo y reconocer que la versión lineal basta en estos datos.
+8. **Sesgo por estacionalidad.** La simulación muestra que el ajuste con irradiancia horizontal diaria subestima la pérdida unos 0,2–0,4 puntos cuando la irradiancia tiene tendencia (@tbl-simulacion). Hay que decidir si solo se documenta o si se añade una sensibilidad con términos estacionales como covariables, en la simulación y en los 21 sistemas. Si se añade, sus parámetros se fijan en @sec-prefijado antes de ejecutarla. *21 de diciembre de 2026:* Jose pidió seguir con los análisis que quedaban, y la sensibilidad se ejecuta con los parámetros de @sec-prefijado. Qué parte entra en el artículo sigue abierto; la especificación principal no cambia. *22 de diciembre de 2026:* ejecutada (@sec-epoca). En Alice Springs corrige el sesgo con pérdida constante, pero deja entero el del sensor y, en DML, se pasa con las paradas. Propuesta de la sesión principal: darla como sensibilidad con la regresión, junto a la variante con satélite, y no como corrección de la cifra principal. *Resuelto el 22 de diciembre de 2026:* Jose acepta la propuesta.
+9. **Presentación de la aportación de DML.** La regresión lineal L iguala a C en los datos reales y en la simulación. Propuesta: presentar la aportación como el marco de diagnóstico completo y reconocer que la versión lineal basta en estos datos. *Resuelto el 22 de diciembre de 2026:* con la orientación adoptada, DML queda como uno de los tres estimadores del esquema.
+10. **Título del artículo.** Añadido el 22 de diciembre de 2026. El actual nombra DML como objeto; con la orientación adoptada hay que proponer uno nuevo y acordarlo con los coautores.
 
 ## Riesgos
 

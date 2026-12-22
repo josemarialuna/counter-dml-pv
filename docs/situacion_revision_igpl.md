@@ -1,6 +1,6 @@
 # Situación de la revisión del artículo IGPL, explicada paso a paso
 
-Fecha: 18 de diciembre de 2026. Actualizado el 21 de diciembre de 2026 con las decisiones de ese día (parte 6) y el 22 de diciembre con los resultados de los análisis que quedaban (apartado 6.10).
+Fecha: 18 de diciembre de 2026. Actualizado el 21 de diciembre de 2026 con las decisiones de ese día (parte 6) y el 22 de diciembre con los resultados de los análisis que quedaban (apartado 6.10) y las decisiones de ese día (apartado 6.12).
 
 Artículo: *Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems* (envío 7, *Logic Journal of the IGPL*), ampliación del trabajo presentado en SOCO 2025.
 
@@ -17,7 +17,7 @@ Está escrito para que se entienda sin haber seguido el trabajo de estos días. 
 
 Al final hay un glosario con los términos técnicos. Las cifras completas y las tablas de los 21 sistemas están en [plan_revision_igpl.qmd](plan_revision_igpl.qmd).
 
-Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y los apartados 6.1 y 6.11.
+Si solo tienes cinco minutos, lee el resumen que sigue y los apartados 6.11 y 6.12.
 
 ## Resumen
 
@@ -34,6 +34,7 @@ Si solo tienes cinco minutos, lee el resumen que sigue, la parte 4 y los apartad
 11. **Actualización del 21 de diciembre.** Has tomado cuatro decisiones provisionales: dar dos cifras por instalación, expresar la tasa respecto a la producción del principio del periodo, mantener el umbral de alarma en 5 %/año y proponer que el artículo deje de girar en torno a DML. Con la nueva unidad, DS7 pasa de 17,8 a 9,5 %/año y las alarmas bajan de diez a ocho. Está en la parte 6.
 12. **Resultados del 21 de diciembre.** Sobre los mismos días y años, la regresión sencilla, DML y el método del congreso dan lo mismo, también en la simulación. RdTools no ve las alarmas por su forma de resumir los datos, no porque filtre las paradas. Está en el apartado 6.9.
 13. **Resultados del 22 de diciembre.** Están hechos todos los análisis que quedaban. En DS1 a DS4 la pérdida no es constante: es casi nula hasta 2016 y de 0,8 a 2,4 %/año después, y no se debe al sensor. Para medir una degradación constante, el cálculo de RdTools es mejor que los nuestros; lo que los nuestros recogen y RdTools no es la energía perdida por caídas bruscas y paradas. Añadir la época del año corrige el defecto de 0,2 puntos, pero deja al descubierto el error del sensor. Está en los apartados 6.10 y 6.11.
+14. **Decisiones del 22 de diciembre.** Has decidido contar todo lo encontrado, seguir la orientación que propusiste el día 21 y presentar la época del año como comprobación, con la regresión y con una horquilla para DS1 a DS5. Con eso ya se puede escribir. Falta saber quién escribe, cuánto cabe y qué título lleva. Está en el apartado 6.12.
 
 ---
 
@@ -511,6 +512,8 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 
 **Qué necesito.** Que lo hables con los coautores y me digas si hay acuerdo, o qué partes quieren tratar de otra manera. Este documento puede servirte para explicárselo.
 
+*Decidido el 22 de diciembre: se cuenta todo (apartado 6.12).*
+
 ### Decisión 2. Cómo presentar el papel de DML
 
 **Por qué hace falta decidir.** El título y el planteamiento del artículo giran en torno a DML. El hallazgo 5 muestra que una regresión sencilla da tasas casi iguales. Hay que decidir qué decimos que aporta el artículo.
@@ -525,6 +528,8 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 
 *Actualización del 21 de diciembre:* has propuesto una orientación que va más allá de la B, pendiente de hablar con los coautores. Está en el apartado 6.6.
 
+*Decidido el 22 de diciembre: se sigue esa orientación (apartado 6.12).*
+
 ### Decisión 3. Qué hacer con el sesgo de 0,2 puntos que ha mostrado la simulación
 
 **Por qué hace falta decidir.** Es un resultado de hoy que no estaba previsto (hallazgo 9). El método se queda corto porque la relación entre radiación y producción cambia con la época del año, y el modelo no conoce la época del año.
@@ -537,7 +542,7 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 
 **Mi recomendación.** La segunda. Si la aceptas, antes de calcular nada dejaré escrito en el plan exactamente qué variable se añade, para respetar la regla de fijar los criterios de antemano.
 
-*22 de diciembre: el análisis adicional está hecho (apartado 6.10). Queda decidir qué parte entra en el artículo.*
+*22 de diciembre: el análisis adicional está hecho (apartado 6.10). Decidido ese mismo día: entra como comprobación, con la regresión y con la horquilla (apartado 6.12).*
 
 ### Decisión 4. Qué hacer con DS7 y DS10 en la clasificación
 
@@ -568,6 +573,8 @@ Las tres primeras bloquean la redacción del manuscrito. Las demás pueden esper
 **Mi propuesta.** En el artículo, la comprobación contra el sol teórico, presentada como una limitación de los datos de Alice Springs: solo usa los datos de la propia estación. En la carta o en el material suplementario, la comprobación contra el satélite y las tasas recalculadas.
 
 **Alternativa.** Todo en el material suplementario y una sola frase en el artículo.
+
+*22 de diciembre: la horquilla de la época del año usa las tasas con satélite, así que estas entran en el artículo. Queda decidir si en el cuerpo o en el suplemento (apartado 6.12).*
 
 ### Decisión 8. Plazo, extensión y quién escribe
 
@@ -951,8 +958,33 @@ Lo que queda:
    - por qué DML no reacciona a la época del año en los datos reales como en la simulación;
    - por qué una parada total baja la tasa de RdTools (tengo una explicación, sin comprobar).
 3. **Lecturas pendientes:** el texto completo de cuatro fuentes y el contraste de las ecuaciones que se vayan a citar.
-4. **Tus decisiones.** La 1 (acuerdo con los coautores, incluida la orientación) sigue siendo la que bloquea la escritura. La 3 ya tiene resultados y mi recomendación está en el apartado 6.10. Las demás no cambian.
+4. **Tus decisiones.** La 1 (acuerdo con los coautores, incluida la orientación) sigue siendo la que bloquea la escritura. La 3 ya tiene resultados y mi recomendación está en el apartado 6.10. Las demás no cambian. *Las decisiones 1 y 3 se tomaron ese mismo día: apartado 6.12.*
 5. **Escritura:** manuscrito revisado y carta de respuesta, sin empezar.
+
+### 6.12 Decisiones del 22 de diciembre
+
+| Decisión | Qué has decidido |
+| --- | --- |
+| 1. Qué se cuenta | Todo lo encontrado, también lo que los revisores no pidieron |
+| 1 y 2. Orientación | La que propusiste el día 21 (apartado 6.6): un esquema con tres métodos, y DML como uno de ellos |
+| 3. Época del año | Entra como comprobación, hecha con la regresión, y con la horquilla de DS1 a DS5 junto a la cifra principal |
+
+Lo que se sigue de ellas:
+
+- **La cifra principal no cambia.** La época del año y el satélite acompañan a la cifra, no la sustituyen.
+- **La comparación con RdTools se formula como «medimos otra cosa».** No como «medimos mejor»: para una degradación constante, el cálculo de RdTools es mejor (apartado 6.10).
+- **La decisión 7 (sensor) queda resuelta en parte.** La horquilla usa las tasas con satélite, así que el sensor descalibrado y el satélite entran en el artículo. Falta decidir si en el cuerpo o en el material suplementario.
+- **Hace falta un título nuevo.** El actual presenta DML como el objeto del artículo.
+- **La orientación sigue siendo provisional,** como las otras decisiones del día 21 (apartado 6.8).
+- **No sé si los coautores han dado ya su acuerdo.** Si piden cambios, se anotan aquí.
+
+Lo que todavía hace falta para escribir:
+
+1. **Quién escribe y en qué formato** (decisión 8): el manuscrito y la carta completos, o un borrador por secciones para repartir.
+2. **Cuánto cabe.** No conocemos el límite de páginas ni el plazo.
+3. **El título.**
+
+Siguen abiertas, sin bloquear nada: DS7 y DS10 en la clasificación (decisión 4), publicar el código (5), instalar DoubleML (6) y la causa de la parada de Yulara (9).
 
 ---
 

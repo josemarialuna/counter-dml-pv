@@ -1,0 +1,251 @@
+% response_to_reviewers.tex -- point-by-point response (IGPL submission 7)
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\input{revision_marks}
+% Reviewer comment and reply.
+\newcommand{\rcomment}[2]{\medskip\noindent\textbf{#1.} \emph{#2}\par\smallskip}
+\newenvironment{reply}{\noindent\textbf{Response.}\ }{\par}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\Large Response to the reviewers}\\[2mm]
+Submission 7 to the \emph{Logic Journal of the IGPL} (SOCO 2025 special issue)\\[1mm]
+Submitted title: ``Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems''\\[1mm]
+Revised title: ``Weather-Adjusted Performance Drift in Photovoltaic Systems: Counterfactual Simulation, Double Machine Learning and Linear Regression Compared''
+\end{center}
+\revisionlegend
+
+We thank both reviewers for their detailed comments. We have corrected the data preparation, expanded validation and narrowed the claims where the evidence does not support physical degradation or calibrated inference. The revised title reflects the comparison with ordinary regression and the audit of the counterfactual construction. References below refer to the revised manuscript. All 30 comments are answered individually; blue manuscript changes carry the corresponding reviewer and comment identifiers.
+
+\section*{Summary of the revision}
+\begin{enumerate}[leftmargin=*]
+\item Two data-preparation defects are identified and reconciled system by system, including the anomalous Ridge results.
+\item Production learners, covariates, folds, seeds, telemetry thresholds and calendar windows are varied. Yulara's observed low-output episodes are distinguished from absent records.
+\item RdTools is evaluated on all 21 systems. An additional comparison recomputes RdTools, DML and OLS on exactly the same daily samples, both before and after operational selection.
+\item Known-loss experiments and dependence-aware intervals are supplemented by direct OLS coverage evaluation (6,400 fits). Undercoverage is reported rather than hidden behind wider intervals. Binary reliability labels are removed.
+\item The historical counterfactual reference is audited with analytical controls, all-system fixed-reference comparisons and same-training tests. Implementation is cross-checked against DoubleML on synthetic and real panels.
+\end{enumerate}
+
+
+\section*{Reviewer 1}
+
+\rcomment{R1.1}{Limited covariates: The analysis relies on irradiance, ambient temperature and rainfall, while operational factors such as maintenance, soiling and inverter availability are not considered.}
+\begin{reply}
+\rev{R1.1}{We agree that weather covariates cannot isolate physical aging. Sections 3.2 and 4.1 now define the target as change in recorded non-negative daily energy. Missing telemetry, observed zero production and full-production selection are treated separately. The full-production comparison is not described as a causal decomposition of availability.
+
+Additional weather and rain-proxy analyses are reported where the variables exist. Appendix I audits all 21 raw files and repeats estimation at 80, 90 and 95\% telemetry/daytime-quality thresholds. Finite negative power counts as observed telemetry but is excluded from the non-negative energy target. Appendix J compares common Yulara episode windows in all seven plants. These analyses quantify sensitivity; they do not supply missing maintenance or soiling logs. We explicitly retain that limitation and withdraw individual physical-degradation attribution.}
+\end{reply}
+
+\rcomment{R1.2}{Statistical uncertainty: The reported confidence intervals do not account for temporal autocorrelation. More robust uncertainty estimates should be considered.}
+\begin{reply}
+\rev{R1.2}{We have added HAC intervals with calendar lags, a moving-block bootstrap and a year jackknife (Sections 4.7 and 5.5). We also test their coverage rather than assuming that a dependence correction is sufficient. RF-DML 365-day HAC coverage is only 35--36\% at Alice Springs and 80--81\% at Yulara in the linear-loss simulations. The 97--98\% Yulara jackknife coverage belongs to Ridge, not RF.
+
+Appendix J now evaluates OLS and seasonal OLS on 3,200 simulated series (6,400 fits), including uncertainty in the fitted initial reference. OLS 365-day HAC coverage is 58--63\% at Alice Springs and 85--86\% at Yulara. Seasonal terms improve some cases but do not establish 95\% coverage. All interval levels are therefore labelled nominal, and the significance-based reliability classification is removed. This is a measured limitation of the estimators under the tested generator, not a claim that uncertainty calibration has been solved.}
+\end{reply}
+
+\rcomment{R1.3}{Benchmarking: A comparison with established PV degradation tools such as RdTools would strengthen the evaluation.}
+\begin{reply}
+\rev{R1.3}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is explicitly distinguished from the new matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
+
+Matching does not equate intraday filtering, irradiance inputs or reference denominators, which are disclosed. In DS15, DML changes from 11.07 to 1.30\%/year between the two common-day selections, whereas RdTools changes from 1.30 to 1.26. The DS4 disagreement and extreme DS9 values remain visible. We do not infer superiority from these differences: a linear slope and a median annual change summarize an outage differently. The constant-loss simulation with exact normalization favours YoY.}
+\end{reply}
+
+\rcomment{R1.4}{Extreme drift estimates: Several systems show very high apparent losses. Further validation using operational data would help clarify their causes.}
+\begin{reply}
+\rev{R1.4}{Section 5.8 connects the large rates with production trajectories and public operator notes. The eight main-panel rates above 5\%/year are DS7, DS9, DS10, DS15, DS16, DS18, DS19 and DS21. DS20 shares the Yulara episode but is below the threshold at 4.88. DS9 has a documented disconnection; DS7 and DS10 have documented equipment/capacity changes.
+
+Appendix J distinguishes missing records from observed low output and applies the same two episode exclusions to all seven Yulara plants. Removing 2020 alone leaves DS15/DS16 rates of 8.56/8.36 because their late-2021 episode remains; excluding both windows reduces them to 3.89/3.28. DS17 changes from apparent gain to loss under the same restriction. These are influence diagnostics, not corrected degradation rates. No operational log confirms the Yulara cause, so curtailment remains a hypothesis.}
+\end{reply}
+
+\rcomment{R1.5}{Robustness: Some systems show substantial sensitivity to the choice of nuisance models, limiting the reliability of their estimates.}
+\begin{reply}
+\rev{R1.5}{The anomalous Ridge estimates were traced to sensor error codes and corrected at the reading level (Section 3.3). Robustness checks now vary the production learner, covariates, folds, time scale and seeds (Section 5.4). The learner-grid range is at most 0.16 points in DS1--DS5 and has a median of 0.32 across systems.
+
+Appendices I--J add coverage, common-reference and calendar-window sensitivity. Identical yearly models evaluated on different references isolate a 0.49--0.79 percentage-point/year effect in DS17 across three seeds, alongside seed sensitivity. Stability within a chosen specification is no longer equated with reliability: the diagnostic table reports fit, range, nominal interval and preferred temporal shape separately.}
+\end{reply}
+
+\rcomment{R1.6}{Reproducibility: The authors should provide access to the analysis code and clarify the data-processing and implementation details.}
+\begin{reply}
+\rev{R1.6}{Sections 3.2 and 4.3 give raw resolution, units, aggregation, filters, folds, model settings and software versions. The base source is \url{https://github.com/jossanlop/counter-dml-pv/tree/review-jose}, commit \texttt{64ad05f}.
+
+The revision package adds a 21-file input checksum manifest, daily panels and audits, predictions, machine-readable results, scripts, environment versions, regeneration instructions and manuscript sources. It separates preserved base results from the new analyses and includes the table-generation code. Forty-two real-panel comparisons verify numerical agreement with DoubleML for the tested RF/RF specification. The additional package is publicly available at \href{https://github.com/josemarialuna/counter-dml-pv/tree/32188bcd8367a7c0e1fda517410a90fb5e7e6343/revision_2026_12_24}{\texttt{josemarialuna/counter-dml-pv}, revision commit \texttt{32188bc}}. This immutable commit contains the additions, separately from the preserved base workflow.}
+\end{reply}
+
+\section*{Reviewer 2}
+
+\rcomment{R2.1}{The orthogonalization with respect to time does not seem to add anything. Calendar time cannot be predicted from the weather, and Table 6 confirms it (R is negative in 20 of the 21 systems), and the variance of the residual of D is even larger than that of D itself. In practice, the estimator reduces to a regression of the residuals on time. The authors should justify what DML adds compared with something simpler.}
+\begin{reply}
+\rev{R2.1}{We agree that DML needs a simpler comparator. Section 5.3 compares raw trends, ordinary weather-adjusted regression, regression of the same out-of-fold energy residuals on time, and DML. OLS differs from DML by less than 0.06 points in DS1--DS5 and at most 0.42 over all 21 main panels. We find no clear practical point-estimation advantage for DML in this specification and have revised the title, abstract and conclusions accordingly.
+
+Weather and time can be statistically associated through climate, sensor or sampling trends. Negative out-of-fold time-model $R^2$ may reflect chronological extrapolation; it does not establish independence. Section 4.3 distinguishes the fitted outcome nuisance $\ell_0=\mathbb E[Y\mid X]$ from the structural $g_0$. Residualizing both variables defines the DML score, but its difference from residual-on-time regression is not evidence of superiority over OLS. Appendix J also demonstrates that replacing DML by OLS does not resolve interval undercoverage or sensitivity to the Yulara episodes.}
+\end{reply}
+
+\rcomment{R2.2}{The Yulara results in Table 5 are strange. RF/Ridge returns exactly 0.000 for all seven systems, and Ridge/Ridge returns values of up to $-387.7$\%/year. This does not look like a simple sensitivity to the nuisance model, but rather a computational error or a covariate with a temporal trend (for example, sensor drift). It should be investigated, since it could also affect the Yulara alarms.}
+\begin{reply}
+\rev{R2.2}{The reviewer correctly identified a processing problem. The Yulara files contain error codes on 15 April 2016, including irradiance above 90,000~W/m$^2$ and temperature below $-10^9$~$^{\circ}$C. Their daily averages destabilized Ridge. Filtering them reading by reading removes the zero/extreme results: the three learner configurations agree within 0.6 points at Yulara, while no RF/RF rate changes by more than 0.07 points (Section 3.3 and the reconciliation table).
+
+A second defect computed weather means only after power-based row selection. Correcting it substantially changes DS8, DS9 and DS21. The remaining large Yulara slopes correspond to observed low-output episodes, not simply missing rows. Appendix J shows why deleting 2020 is insufficient and why excluding both episode windows affects DML and OLS. The cause of the episodes remains unconfirmed. Separate irradiance-reference checks raise an Alice Springs sensor-stability concern without claiming a proven calibration drift.}
+\end{reply}
+
+\rcomment{R2.3}{I consider that the comparison between RF/RF and RF/Ridge does not demonstrate robustness, because only the time model changes, which, as shown above, provides no information. It would be more useful to vary the production model or the covariates.}
+\begin{reply}
+\rev{R2.3}{We agree. Section 5.4 varies the production and time learners across five RF, Ridge and gradient-boosting combinations, evaluates additional covariates on common available days and substitutes satellite irradiance in a separate sensitivity. The learner-grid range is at most 0.16 points in DS1--DS5 and reaches 1.40 in DS15. Appendices I--J add preprocessing and window sensitivity. Agreement is interpreted only within the tested choices; it does not rule out shared bias or omitted operational variables.}
+\end{reply}
+
+\rcomment{R2.4}{Why are 5 chronological folds used that do not match complete years? In Yulara each fold covers about 1.2 years, and this may introduce seasonal effects.}
+\begin{reply}
+\rev{R2.4}{The five chronological blocks are retained as the submitted reference specification, not asserted to be optimal. Complete-calendar-year folds, with and without a 30-day training gap, change RF/RF rates by at most 0.03 points in DS1--DS5 and 0.23 across all systems; the largest Yulara change is 0.17 (Section 5.4). Continuous date and seed sensitivities are also reported.
+
+These are point-estimate checks. They do not establish temporal independence or remove seasonal misspecification. The simulation explicitly demonstrates seasonal bias and undercoverage, including for the OLS comparator; we no longer claim that the fold check fully resolves those issues.}
+\end{reply}
+
+\rcomment{R2.5}{The model assumes that the drift is linear. A value of 18.630\%/year over 11 years (DS7) is physically impossible and rather points to abrupt changes. It would be interesting to show how the residuals evolve over time.}
+\begin{reply}
+\rev{R2.5}{We agree. The revised DS7 rate is 9.45\%/year relative to a fitted initial level, but changing the denominator does not make an unconstrained line physically valid. Section 4.5 explains the exact normalization and states that multiplying a fitted rate by the window length is not a valid cumulative-loss calculation through abrupt changes.
+
+Figure 2 shows representative monthly residuals; Appendix I extends this to all 21 systems under two coverage selections. The diagnostic table compares a line, level shift and two connected segments. DS7 has documented tracker/inverter changes, and DS1--DS4 favour two segments. Appendix J adds identical Yulara calendar exclusions for DML and OLS. No system is labelled reliable solely because an interval excludes zero or a line beats one alternative shape.}
+\end{reply}
+
+\rcomment{R2.6}{The confidence intervals do not take into account autocorrelation, and yet they are used to classify the systems. Computing HAC standard errors or a block bootstrap is not difficult and should already be done in this version.}
+\begin{reply}
+\rev{R2.6}{We have added HAC intervals with calendar lags, a moving-block bootstrap and a year jackknife (Sections 4.7 and 5.5). We also test their coverage rather than assuming that a dependence correction is sufficient. RF-DML 365-day HAC coverage is only 35--36\% at Alice Springs and 80--81\% at Yulara in the linear-loss simulations. The 97--98\% Yulara jackknife coverage belongs to Ridge, not RF.
+
+Appendix J now evaluates OLS and seasonal OLS on 3,200 simulated series (6,400 fits), including uncertainty in the fitted initial reference. OLS 365-day HAC coverage is 58--63\% at Alice Springs and 85--86\% at Yulara. Seasonal terms improve some cases but do not establish 95\% coverage. All interval levels are therefore labelled nominal, and the significance-based reliability classification is removed. This is a measured limitation of the estimators under the tested generator, not a claim that uncertainty calibration has been solved. The classification now uses only explicitly descriptive magnitude bins; the nominal interval, model fit, specification range and temporal shape are displayed separately. No significance-based pass/fail decision is made.}
+\end{reply}
+
+\rcomment{R2.7}{I miss a validation with known degradation, for example by adding synthetic degradation to the series.}
+\begin{reply}
+\rev{R2.7}{Section 4.9 specifies a physical model calibrated on DS3/DS17 and seasonal residual-block noise. Eight scenarios at two sites, each with 200 repetitions, cover zero and linear loss, an outage, a step, sensor drift and recording gaps. Real-data injections additionally apply known factors to DS1--DS4 and DS17, with the complete RdTools chain rerun. The near-total-outage factor is 0.01 (99\% reduction), explicitly distinguished from exact zero.
+
+The reference for a step/outage is the initial-level-normalized linear projection of the imposed factor, not integrated lost energy. Appendix J adds direct OLS interval evaluation and reports bias, coverage and width for all scenarios. Its gap-scenario reference includes the imposed recording factor and is not pure degradation. Appendix H also supplies counterfactual negative controls; Appendix I quantifies reference and training sensitivity on real panels. These experiments expose limitations, including shared seasonal bias and undercoverage, rather than validate the methods merely because their estimates agree.}
+\end{reply}
+
+\rcomment{R2.8}{Matching the range of the conference paper (0.75--1.75\%) is weak validation. The comparison should be done system by system, and the counterfactual method should also be applied to the 21 systems.}
+\begin{reply}
+\rev{R2.8}{We agree that matching a published range was weak validation and have removed that argument. The counterfactual procedure is now applied system by system to all 21 panels, with a separate fixed-reference analysis on both the main and 90\% selections (Appendix I).
+
+The audit identified an additional limitation of the conference construction: excluding each training year changes the weather distribution on which each yearly model is evaluated. A no-loss control then gives 0.1433\%/year; a common-reference construction removes that effect in the simple control. The historical main-table CF column is explicitly labelled as a method audit, not an independent accuracy benchmark. Same-training comparisons isolate the reference effect in six real systems over three seeds: 0.070--0.077 points/year in DS3 and 0.49--0.79 in DS17. Held-out common-reference estimates, marginal-support checks and seed sensitivity are reported. This answers the system-by-system comparison request without claiming that the fixed-reference variant has independently validated physical accuracy.}
+\end{reply}
+
+\rcomment{R2.9}{It is not explained how YoY is computed. Moreover, it gives the opposite sign to DML in DS2, DS3, DS9, and six of the seven Yulara systems, and this is never analyzed.}
+\begin{reply}
+\rev{R2.9}{Section 4.8 and Appendix G define the submitted YoY comparator as the unweighted median of changes in recorded annual totals. It has neither weather adjustment nor coverage correction and is distinct from RdTools daily normalized YoY. The appendix compares original totals with totals matched by days and five-minute readings.
+
+The nine sign disagreements remain. Yulara has a fall and recovery summarized differently by a median of annual changes and a full-window slope; DS2/DS3 have little raw-energy trend but positive weather-adjusted loss; DS9 has very small annual denominators. DS17 also illustrates coverage-driven sign sensitivity. These findings do not establish that DML is correct. The annual-total comparator is retained only as a naive historical reference; the established benchmark and exact daily-sample comparison are separately documented.}
+\end{reply}
+
+\rcomment{R2.10}{Why is there no comparison with RdTools, given that it is open source and the DKASC data are public?}
+\begin{reply}
+\rev{R2.10}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is explicitly distinguished from the new matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
+
+Matching does not equate intraday filtering, irradiance inputs or reference denominators, which are disclosed. In DS15, DML changes from 11.07 to 1.30\%/year between the two common-day selections, whereas RdTools changes from 1.30 to 1.26. The DS4 disagreement and extreme DS9 values remain visible. We do not infer superiority from these differences: a linear slope and a median annual change summarize an outage differently. The constant-loss simulation with exact normalization favours YoY. The native-workflow uncertainty table is retained for provenance, with nominal circular-block intervals. Its intervals are not reused for the newly matched point estimates, and larger bootstrap width is not presented as evidence of correct coverage.}
+\end{reply}
+
+\rcomment{R2.11}{Global horizontal irradiance is used, but according to Table 7 several systems have solar trackers (DS7, DS9--DS12, DS14), and DS14 is a concentrating system, which depends on direct irradiance. Interestingly, the largest alarms correspond to systems with trackers. This information is important and should appear in the main text, not only in the appendix.}
+\begin{reply}
+\rev{R2.11}{Section 3.1 and Table 1 now give mounting and technology, including the concentrating DS14 system. The main text explicitly states that horizontal irradiance may inadequately represent the incident resource for these configurations. Adding diffuse irradiance improves DS14's energy fit from 0.46 to 0.59, but does not prove physical adequacy.
+
+DS7's tracker was deactivated in September 2012, within the analysed window. The revised alarm list includes five fixed Yulara plants; a sixth affected plant, DS20, is below the threshold. Thus large rates are not exclusive to trackers, but this small heterogeneous sample cannot establish or rule out an association. Equipment changes, mounting and the limitations of the available irradiance channels are discussed in Section 5.8 and Appendix B.}
+\end{reply}
+
+\rcomment{R2.12}{The weather adjustment is rather poor: $R^2_Y$ is below 0.4 in 15 of the 21 systems and negative in 9. Where do the weather data for each system come from?}
+\begin{reply}
+\rev{R2.12}{Sections 3.2--3.4 identify one shared weather station per site, whose readings are included in each plant's five-minute file, and report variables, units, filters and availability. Correcting the power-conditioned weather averages is documented and reconciled system by system.
+
+Poor out-of-fold fit can arise when a weather-only model cannot reproduce operational changes across years. Negative $R^2_Y$ is not inevitable and does not show that weather adjustment is adequate. It remains a warning, shown directly in the diagnostic profile. Neither a fit threshold nor agreement with another estimator is used to establish a degradation interpretation. The matched benchmark also retains differences in the physical irradiance inputs explicitly.}
+\end{reply}
+
+\rcomment{R2.13}{The classification criteria are not consistent. DS6, DS12, DS13, and DS14 have low $R^2_Y$ values (between 0.17 and 0.38) and are still considered compatible with degradation. Nor are ``stable'' and ``moderate'' defined, or the 5\%/year threshold justified.}
+\begin{reply}
+\rev{R2.13}{We agree that the previous classification mixed magnitude, model adequacy and uncertainty. Section 4.11 now defines apparent gain ($r<0$), moderate ($0\leq r\leq5$\%/year) and alarm ($r>5$\%/year) as descriptive bins only. Moderate does not mean typical physical degradation. The 5\% threshold is an exploratory inspection trigger; 3 and 7\% sensitivities are reported, without claiming calibrated diagnostic performance.
+
+The binary reliability labels are removed. The table instead gives $R^2_Y$, the specification range, the full nominal HAC interval and the preferred temporal shape. This includes the preferred two-segment models for DS1--DS4 and avoids penalizing a precise zero estimate. Undercoverage in both DML and OLS is explicitly reported, so exclusion of zero does not establish reliability or compatibility with module degradation.}
+\end{reply}
+
+\rcomment{R2.14}{Even the moderate drifts (1.5--2.5\%/year) are above typical degradation values (0.5--1\%/year).}
+\begin{reply}
+\rev{R2.14}{Sections 5.9 and 6.3 distinguish published PLR context from validation of these plants. Revised DS1--DS5 rates span 0.72--1.71\%/year and 0.44--1.72 across irradiance/seasonal variants. Some exceed typical medians; comparison with the cited fleet's 1.90\%/year 90th percentile does not validate them.
+
+The Alice Springs station-to-reference ratios rise over time, raising a sensor-stability concern. Satellite substitution is not a proven correction. DS1--DS4 also favour two-segment trajectories. These reference/window sensitivities and the uncertainty findings prevent interpreting the moderate rates as established physical degradation.}
+\end{reply}
+
+\rcomment{R2.15}{Section 5.2 includes DS17 among the alarms (``DS15--DS21''), but in Table 4 it appears as ``apparent gain''.}
+\begin{reply}
+\rev{R2.15}{Corrected. DS17 is an apparent gain in the main panel, not an alarm. The explicit alarm list is DS7, DS9, DS10, DS15, DS16, DS18, DS19 and DS21; DS20 shares the low-output episode but is below 5\%/year. Appendix B also corrects the plant-name mapping: DS17 is Desert Gardens. The new calendar-window analysis shows that its sign changes under selection, which is reported separately from main-panel alarm membership.}
+\end{reply}
+
+\rcomment{R2.16}{The total mean in Table 2 is not correct.}
+\begin{reply}
+\rev{R2.16}{The arithmetic mean of the 21 submitted rates is 5.769, not 5.439. We removed a pooled mean across these heterogeneous systems and retain a system-by-system reconciliation in Appendix A. The nuisance-diagnostic table also corrects the DS8/DS9 residual variances. We do not replace the erroneous mean with another fleet-wide degradation claim.}
+\end{reply}
+
+\rcomment{R2.17}{Preprocessing details are missing (resolution of the raw data, how daily energy is computed when records are missing, why 200 valid days, and units of the variables).}
+\begin{reply}
+\rev{R2.17}{Section 3.2 specifies five-minute readings, kW power, kWh recorded daily energy, W/m$^2$ irradiance, degrees Celsius and mm rainfall-counter readings. Energy is the sum of finite non-negative power times the five-minute interval. Entirely missing energy remains missing; measured zeros are retained. The main panel has no minimum daily coverage and is explicitly a recorded-energy target. Weather means use all in-range readings, independently of valid-power selection.
+
+The 200-day annual threshold is the submitted choice; 150--250-day sensitivity changes only DS10, while 300 days excludes Yulara's partial 2016. This is not a daily completeness guarantee. Appendix I adds 80/90/95\% telemetry/daytime-quality sensitivity and matches retained years when thresholds alter the window. DS14's 90 versus 95\% comparison changes from 2.26 versus 0.65 on their own windows to 0.58 versus 0.65 on common years.
+
+The audit counts finite negative readings as telemetry, with a separate daytime non-negativity check. It excludes DS20's 300 rainfall-only off-grid rows from coverage slots while retaining their rainfall values; no artificial readings are created. Appendix J records the exact daily intersections for benchmarking and the common Yulara calendar exclusions. No coverage filter is claimed to recover unobserved energy or identify physical degradation.}
+\end{reply}
+
+\rcomment{R2.18}{Section 4.2 does not explain how the annual rate is obtained from Equation (3).}
+\begin{reply}
+\rev{R2.18}{Section 4.2 now gives the conversion explicitly: fit $\bar E_y=a+by$ across training years and report $-100b/(a+by_1)$, where $y_1$ is the first training year. The conference version used predicted annual sums; the daily-panel comparison uses predicted daily means and states the changed year weighting.
+
+We also disclose that the historical construction changes the reference weather by excluding each model's training year. It is labelled historical CF and is not used as independent validation. Appendix H explains the artifact analytically and tests zero/one-percent controls. Appendix I applies a fixed held-out reference to all 21 systems and repeats reference comparison under identical fitted models, separating reference choice from changed training. Limitations of support and temporal independence remain explicit.}
+\end{reply}
+
+\rcomment{R2.19}{The hyperparameters of Random Forest and Ridge are not reported, nor whether the DoubleML library is used.}
+\begin{reply}
+\rev{R2.19}{Section 4.3 reports scikit-learn 1.8.0, seed 42, RF tree counts (200 for DML, 300 for yearly counterfactual models), squared-error splits, unlimited depth, minimum split/leaf sizes 2/1, all features and bootstrap sampling. Ridge uses standardized covariates and penalty 1; gradient boosting uses the stated version's defaults. Five consecutive unshuffled folds define the reference fit.
+
+Plant estimates use a custom partialling-out implementation. DoubleML 0.11.1 is used for independent numerical cross-checks: six synthetic learner/fold configurations and RF/RF on all 21 main plus 21 coverage-selected real panels. All satisfy absolute tolerance $10^{-10}$ for the coefficient, nominal error and nuisance predictions; the largest real-panel coefficient difference is $2.27\times10^{-13}$. These are implementation checks, not coverage validation. Versions, supplied folds, outputs and scripts are retained in the revision package; the additional package is published at the immutable revision URL given in response R1.6.}
+\end{reply}
+
+\rcomment{R2.20}{The normalization by mean energy in Equation (11) should be justified. On the other hand, Tables 2 and 5 refer to ``percentage points'', but these are relative percentages.}
+\begin{reply}
+\rev{R2.20}{Section 4.5 now explains that mean-energy and fitted-initial-level normalization are both relative-scale conventions, not an invalid and a valid estimator respectively. The revision uses the fitted initial level, gives the exact transformation and retains mean-normalized values in the reconciliation table. The adjusted reference averages over the empirical weather distribution; it is not generally the nonlinear model prediction at mean weather.
+
+Changing the denominator does not impose a physical 100\% bound or justify extrapolation. Rates are relative percentages/year; percentage points/year denote differences between rates. RdTools' first-year median reference is explicitly distinguished from the fitted regression reference in the matched benchmark.}
+\end{reply}
+
+\rcomment{R2.21}{Figure 1 repeats Table 3; it would be more useful to add the confidence intervals. In Figure 2 the boxes overlap and the text is cut off, and the ``Alt text'' should be removed from the figure captions.}
+\begin{reply}
+\rev{R2.21}{Figure 1 now includes DML HAC intervals and labels them nominal 95\% intervals with inadequate simulated coverage. The historical counterfactual series is identified as such. The overlapping-box figure has been replaced by monthly residual trajectories; Appendix I extends those to all 21 plants. Appendix J adds a Yulara record audit separating low recorded production from missing energy. The original overlapping diagram and caption ``Alt text'' have been removed.}
+\end{reply}
+
+\rcomment{R2.22}{The paragraph describing the structure of the paper in the introduction does not mention Section 3.}
+\begin{reply}
+\rev{R2.22}{Corrected. The introduction's organization paragraph now includes Section 3 and identifies the data, methodology, results, discussion and supplementary analyses.}
+\end{reply}
+
+\rcomment{R2.23}{It would be interesting to add to the related work PLR methods based on regression models of performance.}
+\begin{reply}
+\rev{R2.23}{Section 2.2 now discusses regression-based PLR methods, including temperature-corrected performance ratios, XbX, PVUSA, the 6K model and fleet regressions on age and irradiance. We do not claim that joint regression on weather and time is a new regression principle.
+
+The contribution is the audited application and comparison under explicit data and diagnostic conditions. OLS and DML fit a daily time coefficient; the counterfactual method fits yearly models before extracting a trend. Different PLR workflows need not share filtering, normalization or the same estimand.}
+\end{reply}
+
+\rcomment{R2.24}{Some references are incomplete.}
+\begin{reply}
+\rev{R2.24}{We checked the bibliography against DOI registry metadata and primary publisher/repository records. The conference chapter is completed as CCIS 2806, pp. 171--181, Springer, published in 2026 for SOCO 2025, DOI 10.1007/978-3-032-19763-4\_16. The Theristis article uses its 2024 volume/issue year. RdTools 3.1.1 is identified by the verified version DOI 10.5281/zenodo.19115216.
+
+We completed the Solar Data Tools author list, added the arXiv identifier/DOI and the IEA report link, and removed internal editorial notes from printed citations. The audit records the sources checked and the final compiled bibliography is checked for unresolved citation keys.}
+\end{reply}
+
+\end{document}

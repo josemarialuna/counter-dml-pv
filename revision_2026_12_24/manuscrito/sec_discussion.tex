@@ -1,0 +1,66 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the scheme measures}
+\label{subsec:discussion-object}
+
+The three estimators answer the same question: given the weather that was observed, how much less energy does the system deliver per year than at the beginning of the window? Every day counts, so an outage, a failed inverter or a disabled tracker is lost energy and enters the rate. Established PLR workflows answer a different question, how the system performs while it operates, and best practice removes outages before the trend is fitted \citep{ieapvps2021plr,lindig2022best}. Neither question is the better one. An asset owner needs both: the first for the energy that was actually delivered, the second for the condition of the equipment.
+
+The validation with known loss delimits the two. For a loss that is constant over time, the YoY estimator of RdTools is the better instrument: it is unbiased, where the scheme has a seasonal bias of $-0.2$ to $-0.4$ points, and it is at least as precise. We do not claim that the scheme improves on RdTools as a measure of degradation. For losses that are concentrated in time, a step, a partial outage or a total outage, the scheme recovers the lost energy in full and YoY recovers half of it or less, and a total outage followed by recovery can even lower the YoY rate. The 21 systems show the same pattern: the two approaches agree to within a few tenths of a point in the regular systems and differ by an order of magnitude where there are outages or failures, and they converge again when the scheme is restricted to full-production days.
+
+The two rates reported for each system make the distinction operational. A large all-days rate that collapses on full-production days is an availability problem (the six Yulara systems, DS9). A large rate that does not change is a loss of capacity while operating (DS7, DS10). A small rate that does not change is the candidate for degradation (DS1--DS5), and it is the one comparable with published PLR values.
+
+\subsection{The linear regression is sufficient}
+\label{subsec:discussion-regression}
+
+The submitted version presented DML as the contribution. The comparison requested by the reviewers does not support that emphasis. On the same days, an ordinary regression of daily energy on time, irradiance, temperature and rainfall gives the same rates as DML, within 0.06 points in the regular systems, and the counterfactual simulation of the conference paper gives the same rates as both. In the simulation the three have the same bias and the same variance. Cross-fitting does not protect against the two problems that matter in these data, a covariate with a spurious trend and seasonality that the daily covariates do not capture, and with time-of-year terms DML is less stable than the regression when there are outages. The residualization of time, questioned by one reviewer, is needed only to undo the scale distortion that chronological cross-fitting introduces.
+
+What moves the rate is the weather adjustment itself, not the learner. The regression is therefore the estimator we recommend for this scheme: it has no tuning parameters or random seed, it is reproducible to machine precision, its relation to the regression-based PLR family of Section~\ref{subsec:related-regression} is direct, and standard autocorrelation-robust inference applies to it. DML and the counterfactual simulation remain useful as checks: agreement among three estimators with different functional assumptions indicates that the linear specification is not what drives the result. Flexible learners might matter with richer covariates or with a strongly nonlinear response to weather; these data, with three daily covariates, do not allow that to be tested.
+
+\subsection{The moderate rates in the light of published values}
+\label{subsec:discussion-moderate}
+
+One reviewer noted that the moderate rates of the submitted version (1.5--2.5\%/year) exceeded typical degradation values. Three corrections apply. First, the classification now separates magnitude from reliability, and DS6 and DS12--DS14, which had those rates, have low reliability; on full-production days DS6 and DS13 give 0.5 and 1.0\%/year. Second, the five reliable systems give 0.72 to 1.71\%/year, and between 0.44 and 1.72 across the variants that address the sensor drift and the seasonal bias (Table~\ref{tab:range}). Third, these are system-level rates of delivered energy, which include recoverable losses.
+
+Against the fleet distribution of \citep{jordan2022fleet} (median 0.75\%/year, mean 0.88, nine out of ten inverters below 1.90), DS2, DS3 and DS5 are typical, and DS1 and DS4 are above the median but within the bulk of the distribution. The eleven-year rate of DS1--DS4 nevertheless averages two regimes, almost no loss until 2016 and 0.8 to 2.4\%/year afterwards, so a single annual rate does not summarize these systems well. We have not identified the cause of the change; DS5, which shares site and weather station, does not show it.
+
+\subsection{The alarm threshold}
+\label{subsec:discussion-threshold}
+
+The threshold of 5\%/year is not a degradation level. It lies far above the 90th percentile of the published fleet distribution, so a rate above it indicates an operational problem and calls for inspection. The eight alarms confirm this reading: six are outages and two are documented losses of capacity. The conclusions do not depend on the exact value: with 3 or 7\%/year the alarms are ten or five, and none has high reliability. The simulation adds a caution for short windows: with six years, one outage of nine months is enough to produce a rate above 3\%/year in most cases.
+
+\subsection{Limitations}
+\label{subsec:discussion-limitations}
+
+\emph{Interpretation.} The rate is a weather-adjusted temporal association. Calendar time is not a treatment, and anything that changes with time and is not in the covariates is part of the rate.
+
+\emph{Covariates and sensors.} The weather covariates come from one station per site, shared by all its systems. The horizontal irradiance sensor of Alice Springs drifts by about 0.6\%/year, which inflates the rates of the regular systems of that site by about 0.3 points; the satellite irradiance that we use as a reference has its own uncertainty and a worse daily fit. Daily horizontal irradiance leaves a seasonal bias of $-0.2$ to $-0.4$ points; the correction with time-of-year terms was validated in simulation with the station irradiance only, and its use with the satellite irradiance assumes that the bias is the same. Plane-of-array irradiance, module temperature and wind are not available over the whole window. Rainfall carries no information at Yulara, so soiling could only be examined at Alice Springs.
+
+\emph{Operational records.} No maintenance or curtailment logs are available. The causes of the largest rates at Alice Springs are documented in the operator's public notes, but the simultaneous outage of six Yulara plants in 2020 is not, and its attribution to curtailment is a conjecture.
+
+\emph{Short windows.} With six years and noisy data, the rates of Yulara have a standard deviation of about 1.5 points in the simulation. They can identify an outage, not a moderate loss. One system of that site, DS17, shows an apparent gain and a disagreement between estimators that we have not explained.
+
+\emph{Uncertainty.} The robust intervals are much wider than the nominal ones, but at Alice Springs none reaches its nominal coverage in the simulation, because of the bias. The intervals do not include the systematic uncertainty from the sensor, the seasonal bias or the choice of window.
+
+\emph{Validation.} The simulation applies YoY to a series normalized with the model that generated it, which is the most favourable case for YoY. The losses imposed on real data pass through the complete RdTools chain, but only on five systems and without repetitions. The comparison with RdTools is limited by the coverage of the plane-of-array sensor, which excludes 2011, 2012 and 2019 at Alice Springs.
+
+\emph{Unexplained results.} Four results remain without an identified cause and are reported as such: the change of regime of DS1--DS4 around 2016, the difference between DML and RdTools in DS4, the behaviour of DS17, and the weak reaction of DML to time-of-year terms in real data.
+
+\emph{Implementation.} DML is our own implementation on scikit-learn; it has not been cross-checked against the DoubleML package. Random-forest estimates carry a numerical noise of a few hundredths of a point.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+This paper extends a counterfactual machine-learning study of PV performance loss into a weather-adjustment scheme for temporal performance drift, estimated with cross-year counterfactual simulation, Double Machine Learning and linear regression, and evaluated on 21 Australian systems, on 3,200 simulated series with known loss and against RdTools.
+
+The main conclusions are the following.
+\begin{enumerate}[leftmargin=*]
+    \item The three estimators measure the same quantity and agree on the same days. The linear regression is sufficient in these data, and DML adds no measurable advantage over it.
+    \item The scheme measures the drift of delivered energy, availability included. It recovers step losses and outages in full, where the YoY estimator of RdTools recovers half or less; for a constant loss YoY is unbiased and at least as precise, and the scheme is not an improvement on it. The two are complementary, and reporting the rate with all days and with full-production days separates availability from performance while operating.
+    \item Every rate above 5\%/year in these data is an outage or a documented loss of capacity, not module degradation. The five systems that meet the reliability conditions lose 0.72 to 1.71\%/year, in line with published fleet values.
+    \item The moderate rates are limited by three factors that the weather adjustment cannot remove by itself: a drifting irradiance sensor, a seasonal bias from the use of horizontal irradiance, and a loss that is not constant over the window. Together they amount to a few tenths of a point, more than the width of the nominal intervals.
+    \item Inference must account for temporal dependence. Autocorrelation-robust standard errors are 1.9 to 10.9 times the nominal ones, and even robust intervals do not reach their nominal coverage when the estimate is biased.
+    \item Two data-preparation defects, sensor error codes and weather averaged over rows selected by power, had distorted three of the submitted estimates and all the Ridge-based results of one site. Weather covariates must not be computed on rows selected by the state of the system.
+\end{enumerate}
+
+Future work should use plane-of-array irradiance and module temperature where they exist, replace the single trend by a piecewise one where the residual shows a change of regime, incorporate operational records to attribute outages, and test the scheme on fleets with longer windows.

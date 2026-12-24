@@ -1,0 +1,130 @@
+\section{Additional validation on the original plant records}
+\label{app:real-validation}
+
+\begin{revision}{R1.1, R1.5, R1.6; R2.8, R2.17, R2.19}
+This post-audit analysis reads all 21 original CSV files supplied by the authors. It reconstructs the preceding revised panel and evaluates additional coverage and reference choices; it does not replace the earlier interval tables or simulations. The source manifest records the file name, byte size and SHA-256 digest for every input, as well as duplicate and sampling-grid checks. The executable package, daily audits, model predictions and result tables are included in the revision package. The code snapshot is commit \texttt{64ad05f}; the environment is the one documented in Appendix~\ref{app:implementation-checks}. Forests run with one worker each, without changing their tree count or random seed.
+\end{revision}
+
+\subsection{Telemetry, negative readings and daily selection}
+\begin{revision}{R1.1; R2.17}
+There are 19,774,951 raw records in the 2011--2021 target window, with no duplicate timestamps. DS20 contains 300 off-grid rows, each at 00:00:01, with rainfall only (295 zeros and five positive values) and no power, irradiance or temperature value. These auxiliary rows do not count as five-minute coverage slots, but their rainfall values remain in the daily mean. No timestamp is rounded and no measurement is created; their count is retained in the audit. No other off-grid rows occur. The available Yulara records start in 2016. The first coverage candidate counted only non-negative power as valid telemetry. Applied to the original files, it left no year with 200 eligible days in the six Yulara files that passed the grid check, even at an 80\% threshold; DS20 required the auxiliary-row resolution above. This was an unsuitable general coverage rule: recorded negative power is observed telemetry, although its physical interpretation still needs care. In DS3, 11,944 of 12,027 negative readings occur with valid irradiance at or below 50~W/m$^2$.
+
+The revised sensitivity check separates three quantities. Telemetry coverage is the fraction of the 288 expected daily readings with finite power, including negative values. Daytime power quality is the fraction with finite, non-negative power among readings with valid GHI above 50~W/m$^2$. Weather coverage is measured independently for each covariate after the existing physical-range filters. Telemetry and daytime quality must both reach 80, 90 or 95\%, while each weather variable must reach 90\%. At least 200 accepted days per year are required. The 100\% case is retained as a coverage-count audit only.
+
+Energy remains the sum of recorded finite, non-negative power divided by 12, as in the preceding revision. Missing readings are not filled and negative readings are not relabelled as measured zeros; entirely missing energy remains missing. Actual zero-output days are not excluded merely for being zero. The test fixture confirms these distinctions, including observed negative night readings. The selection still includes a daytime non-negativity condition, so it is a joint coverage-and-quality sensitivity, not a pure telemetry experiment. It does not resolve net versus gross energy, the physical interpretation of negative daytime readings, or non-random missingness. Accepted incomplete days still have partial sums.
+\end{revision}
+
+\begin{table}[htbp]
+\centering\small
+\ifrevisionmarks\color{RevisionBlue}\fi
+\caption{Coverage and daytime-quality sensitivity. $n_0,r_0$: reconstruction of the preceding revised panel; $n_{90}$ and years: 90\% selection. Years are abbreviated as 20xx. All rates are DML RF/RF, in \%/year relative to each panel's adjusted initial level. Weather coverage remains 90\%; the varied threshold applies to telemetry and daytime power quality. [R1.1; R2.17]}
+\label{tab:real-coverage}
+\begin{tabular}{lrrlrrrr}
+\toprule
+System & $n_0$ & $n_{90}$ & Years$_{90}$ & $r_0$ & $r_{80}$ & $r_{90}$ & $r_{95}$ \\
+\midrule
+DS1 & 3977 & 3947 & 11--21 & 1.71 & 1.76 & 1.76 & 1.77 \\
+DS2 & 3977 & 3947 & 11--21 & 0.86 & 0.91 & 0.91 & 0.91 \\
+DS3 & 3977 & 3947 & 11--21 & 0.72 & 0.76 & 0.76 & 0.77 \\
+DS4 & 3977 & 3947 & 11--21 & 1.49 & 1.53 & 1.53 & 1.54 \\
+DS5 & 3907 & 3817 & 11--21 & 0.86 & 0.87 & 0.88 & 0.88 \\
+DS6 & 3977 & 3947 & 11--21 & 1.41 & 1.46 & 1.46 & 1.45 \\
+DS7 & 3977 & 3947 & 11--21 & 9.45 & 9.50 & 9.50 & 9.50 \\
+DS8 & 3975 & 3506 & 11--15, 17--21 & 0.93 & 0.84 & 1.02 & 1.02 \\
+DS9 & 3979 & 3946 & 11--21 & 7.46 & 7.44 & 7.41 & 7.58 \\
+DS10 & 2882 & 2862 & 14--21 & 10.00 & 9.98 & 9.98 & 10.00 \\
+DS11 & 3977 & 3943 & 11--21 & 4.69 & 4.71 & 4.72 & 4.72 \\
+DS12 & 2882 & 2861 & 14--21 & 1.96 & 1.98 & 1.98 & 1.98 \\
+DS13 & 3977 & 3947 & 11--21 & 2.24 & 2.30 & 2.30 & 2.30 \\
+DS14 & 3794 & 2223 & 11--15, 18--21 & 2.06 & 2.17 & 2.26 & 0.65 \\
+DS15 & 2034 & 1943 & 16--21 & 10.98 & 11.07 & 11.10 & 11.15 \\
+DS16 & 2038 & 1939 & 16--21 & 10.59 & 10.88 & 10.88 & 10.84 \\
+DS17 & 2043 & 1953 & 16--21 & -2.50 & -2.34 & -2.34 & -2.29 \\
+DS18 & 1938 & 1844 & 16--21 & 5.77 & 6.01 & 5.97 & 5.92 \\
+DS19 & 2038 & 1945 & 16--21 & 5.65 & 5.71 & 5.71 & 5.72 \\
+DS20 & 2040 & 1920 & 16--21 & 4.88 & 5.05 & 5.16 & 5.21 \\
+DS21 & 2040 & 1957 & 16--21 & 6.22 & 6.21 & 6.22 & 6.27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{revision}{R1.5; R2.17}
+Table~\ref{tab:real-coverage} reports the new point estimates alongside the reconstructed preceding estimates. The largest absolute change at 90\% is 0.29 points in DS16. Year retention is explicit because a threshold can change both the selected days and the observation window. Two systems change their retained years across the tested thresholds: DS8 and DS14. We therefore also refit all four selections on their common retained years. In DS14, the full-window 90 and 95\% rates are 2.26 and 0.65\%/year; on the common years 2011--2015 and 2018--2020 they are 0.58 and 0.65. The preceding panel on those same years gives 0.10, compared with 2.06 on its own full window. In DS8, after excluding 2016 from every selection, the preceding-panel rate is 0.77 and the 80, 90 and 95\% rates are 0.79, 1.02 and 1.02. These comparisons match years, not individual days: they distinguish window changes from within-year selection but do not validate either rate. The matched RdTools benchmark is reported separately in Appendix~\ref{app:closure}. DS20 also crosses the exploratory 5\%/year trigger: 4.88 in the preceding panel versus 5.16 at 90\%. This is selection sensitivity, not evidence of a newly established failure. No threshold was chosen to match published degradation rates. The complete files give retained years at every threshold, exclusion reasons and observed-zero counts. These results support sensitivity assessment; they do not justify attaching the earlier intervals to the new rates or treating the selected panel as recovered complete-day energy.
+\end{revision}
+
+\subsection{Counterfactual reference and training-sample effects}
+\begin{revision}{R2.8, R2.18}
+The fixed-reference candidate of Appendix~\ref{app:implementation-checks} has now been run on all 21 preceding panels and on their 90\% selections (Table~\ref{tab:real-cf}). All yearly models are evaluated on the same pooled held-out weather, with equal total weight per reference year. The 300-tree forests and 20\% holdout are unchanged. Table~\ref{tab:real-cf} also reports ordinary regression on exactly the corresponding 90\% panel. Because reserving observations changes training as well as the reference, the difference between the existing and candidate CF columns cannot be attributed solely to the reference.
+
+We therefore added a controlled comparison in DS1, DS3, DS7, DS10, DS17 and DS21, spanning small rates, capacity-change alarms and the Yulara disagreement. For each of three seeds, the fitted yearly models are held fixed. One estimate uses all pooled reserved weather; the other removes the model's own year from that same pool and renormalizes the weights. This isolates the evaluation-reference choice from the training-sample change. In DS3, changing the reference alone raises the rate by 0.070--0.077 points/year. In DS17 the corresponding paired difference is 0.49--0.79 points/year, while the fixed-reference estimate ranges from $-2.65$ to $-1.86$\%/year across seeds. The discrepancy therefore involves both reference choice and fitting/sampling sensitivity; it cannot be dismissed as numerical precision.
+\end{revision}
+
+\begin{table}[htbp]
+\centering\small
+\ifrevisionmarks\color{RevisionBlue}\fi
+\caption{Counterfactual-reference sensitivity and OLS comparator (\%/year). Subscripts identify the preceding panel (0) or 90\% selection. Fixed CF reserves 20\% of each year for a common reference; thus these columns change both reference and training sample. ``Outside'' is the largest annual weight outside at least one training-variable range for Fixed CF$_{90}$, not a joint-support diagnostic. [R2.1, R2.8, R2.18]}
+\label{tab:real-cf}
+\begin{tabular}{lrrrrrr}
+\toprule
+System & CF$_0$ & Fixed CF$_0$ & CF$_{90}$ & Fixed CF$_{90}$ & OLS$_{90}$ & Outside (\%) \\
+\midrule
+DS1 & 1.78 & 1.72 & 1.81 & 1.74 & 1.76 & 4.15 \\
+DS2 & 0.94 & 0.85 & 0.95 & 0.88 & 0.90 & 4.15 \\
+DS3 & 0.80 & 0.72 & 0.82 & 0.75 & 0.78 & 4.15 \\
+DS4 & 1.54 & 1.46 & 1.56 & 1.48 & 1.50 & 4.15 \\
+DS5 & 0.91 & 0.86 & 0.93 & 0.83 & 0.86 & 6.15 \\
+DS6 & 1.61 & 1.58 & 1.63 & 1.55 & 1.56 & 4.15 \\
+DS7 & 9.42 & 9.42 & 9.43 & 9.44 & 9.50 & 4.15 \\
+DS8 & 1.01 & 0.88 & 1.07 & 0.93 & 1.07 & 5.92 \\
+DS9 & 6.98 & 6.71 & 6.92 & 6.79 & 7.09 & 5.16 \\
+DS10 & 10.07 & 10.04 & 10.08 & 10.06 & 10.07 & 6.08 \\
+DS11 & 4.66 & 4.64 & 4.69 & 4.67 & 4.71 & 4.15 \\
+DS12 & 2.21 & 2.09 & 2.21 & 2.11 & 2.06 & 5.23 \\
+DS13 & 2.26 & 2.25 & 2.32 & 2.21 & 2.24 & 4.15 \\
+DS14 & 2.17 & 2.03 & 2.43 & 2.33 & 2.13 & 9.52 \\
+DS15 & 10.56 & 10.37 & 10.65 & 10.50 & 10.65 & 7.25 \\
+DS16 & 10.22 & 9.75 & 10.42 & 10.18 & 10.43 & 8.08 \\
+DS17 & -1.25 & -1.86 & -1.47 & -1.82 & -2.53 & 7.80 \\
+DS18 & 7.80 & 7.71 & 7.90 & 7.45 & 5.98 & 15.32 \\
+DS19 & 6.28 & 5.91 & 6.32 & 6.04 & 5.61 & 9.38 \\
+DS20 & 5.53 & 5.17 & 5.51 & 5.19 & 4.77 & 8.22 \\
+DS21 & 6.73 & 6.50 & 6.71 & 6.35 & 5.97 & 7.87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\ifrevisionmarks\color{RevisionBlue}\fi
+\caption{Controlled reference comparison on six preceding panels, seeds 42, 73 and 2026. Within each seed, both references use exactly the same annual fitted models and held-out weather pool. Ranges across three seeds are exploratory sensitivity, not confidence intervals. Rates and paired differences are in \%/year and percentage points/year, respectively. [R2.8, R2.18]}
+\label{tab:controlled-real-cf}
+\begin{tabular}{lrrr}
+\toprule
+System & Fixed-reference range & Changing minus fixed & Max. outside (\%) \\
+\midrule
+DS1 & 1.71 to 1.74 & 0.06 to 0.07 & 6.0 \\
+DS3 & 0.72 to 0.75 & 0.07 to 0.08 & 6.0 \\
+DS7 & 9.39 to 9.42 & 0.02 to 0.03 & 6.0 \\
+DS10 & 10.01 to 10.04 & 0.04 to 0.07 & 5.9 \\
+DS17 & -2.65 to -1.86 & 0.49 to 0.79 & 9.8 \\
+DS21 & 6.41 to 6.94 & 0.12 to 0.33 & 10.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{revision}{R1.5; R2.8}
+These are exploratory sensitivity checks, not a new accuracy benchmark. Some reference points lie outside the annual training ranges. Remaining inside every marginal range would still not guarantee joint support, and reserving individual days does not ensure temporal independence. We therefore retain these as reference-sensitivity results and label the main CF estimates as the historical construction, not an independent accuracy benchmark. The controlled comparison explains a component of disagreement, not the physical cause of drift.
+\end{revision}
+
+\subsection{Real-panel equivalence and residual trajectories}
+\begin{revision}{R1.6; R2.5, R2.19}
+The custom RF/RF partialling-out implementation was compared with DoubleML 0.11.1 on all 21 reconstructed preceding panels and all 21 90\% panels, using identical five chronological folds and learners. All 42 comparisons satisfy the absolute tolerance $10^{-10}$ for the coefficient, nominal standard error and both sets of out-of-fold predictions. The largest absolute coefficient difference is $2.27\times10^{-13}$. This verifies computational agreement for the tested real panels; it does not validate the outcome model, physical attribution, HAC/bootstrap coverage or superiority over OLS. The earlier six synthetic configurations cover different learner/fold choices; those six were not all rerun on every real plant.
+
+Figure~\ref{fig:real-residuals} extends the residual inspection to every system and overlays the preceding and 90\% selections. Values are monthly mean out-of-fold energy residuals, divided by the preceding panel's mean energy; months with fewer than ten observations are omitted. Each system uses a common vertical scale for both curves, but scales differ across systems. The curves are descriptive: each selection refits the nuisance models, so their difference is not a pure effect of discarded observations. The residual plot is read with the separate fit, magnitude, sensitivity, interval and shape diagnostics, not a binary reliability label.
+\end{revision}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=.85\textheight,keepaspectratio]{real_residual_profiles.pdf}
+\caption{Monthly out-of-fold energy residuals for all 21 systems: preceding revised panel (grey) and 90\% coverage/daytime-quality selection (blue). Gaps in monthly observations are not joined. The common denominator within each system permits visual comparison; the curves remain descriptive. [R2.5, R2.17]}
+\label{fig:real-residuals}
+\end{figure}

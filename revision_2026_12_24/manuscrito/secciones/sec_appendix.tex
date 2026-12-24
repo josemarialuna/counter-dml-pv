@@ -1,0 +1,110 @@
+\section{Relation to the conference paper and to the submitted version}
+\label{app:extension}
+
+The conference paper \citep{sanchez2025counterfactual} introduced the cross-year counterfactual simulation and applied it to four DKASC arrays. With respect to it, this paper (i) places that estimator, DML and a linear regression in a common scheme and compares them on the same days and in the same unit; (ii) extends the evaluation from 4 to 21 systems and applies the counterfactual method to all of them; (iii) adds a validation with known losses and a comparison with the complete sensor-based workflow of RdTools; (iv) adds autocorrelation-robust inference and \rev{R2.5; R2.13}{separate diagnostic profiles}; and (v) diagnoses each large rate and the limits of the moderate ones.
+
+With respect to the first submitted version of this paper, the main specification changes in two points only, both corrections of errors in the data preparation (Section~\ref{subsec:defects}), and the rate is referred to the initial level instead of the mean energy of the window (Section~\ref{subsec:annualization}). Everything else that was added is reported as a sensitivity analysis or a validation. The submitted estimates are reproduced exactly and reconciled in Appendix~\ref{app:reconciliation}.
+
+\section{Corrections to the system metadata}
+\label{app:metadata}
+
+The system identities were checked against the public page of each system on the operator's website. Seven rows of Table~7 of the submitted version did not match the page of the file that had been analysed. In four Alice Springs rows the operator's site number was wrong: DS2 is site 12 (not 10), DS3 is site 11 (not 21), DS4 is site 20 (not 16) and DS11 is site 5 (not 14). In three Yulara rows the plant was wrong: the file of DS17 is the Desert Gardens plant (not Connellan Airport), that of DS20 is the Connellan Airport array (not Sails in the Desert 3-B), and that of DS21 is the Sails in the Desert 3-B array (not Desert Gardens). The data files and the estimates were not affected; Table~\ref{tab:systems} gives the corrected metadata. \rev{R2.11}{The tracker of DS7 was deactivated in September 2012, within the analysed window; DS9 is reported as fixed during that window. The installation type and its subsequent operating state are distinct.}
+
+\section{Reconciliation between the submitted and the revised estimates}
+\label{app:reconciliation}
+
+Table~\ref{tab:reconciliation} gives, for each system, the RF/RF rate of the three specifications of Section~\ref{subsec:defects} in the unit of the submitted version, and the revised rate in the unit of this paper. The number of days differs by at most two per system: at Alice Springs two days (19 March 2018 and 6 March 2020) are left without a valid temperature once the out-of-range readings are removed, and at Yulara one day has a slightly negative mean irradiance over all rows and positive energy and is excluded. With the threshold of 5\%/year applied in the submitted unit, the alarms are ten in both the submitted and the revised specification, but not the same ten: DS8 leaves and DS9 enters. In the unit of this paper they are eight.
+
+\input{tablas/tab_reconciliation}
+
+\section{Diagnostics of the nuisance models}
+\label{app:nuisance}
+
+\input{tablas/tab_nuisance}
+
+Table~\ref{tab:nuisance} replaces Table~6 of the submitted version. Since the weather covariates are common to the systems of a site, the time model is the same for all of them, and so is its out-of-fold $R^2$. The trivial $R^2_D$ is the value obtained by a model that predicts, for each held-out block, the mean time of the other four blocks; the random forest is somewhat worse than this trivial predictor in every system. The $R^2$ of the energy model is negative in the systems with large losses because that model does not see time: it predicts the mean level of the training years, which lies far from the level of the held-out years. The last column adds the estimated time term to the prediction.
+
+\section{Time-of-year terms in the simulation}
+\label{app:season}
+
+\input{tablas/tab_season_sim}
+
+Table~\ref{tab:season-sim} gives the effect of adding time-of-year terms to the covariates in the simulated series. At Alice Springs the terms remove most of the seasonal bias in the linear and step scenarios. They do not help with a drifting sensor, where the apparent loss grows from 0.58 to 0.80\%/year in the regression and from 0.41 to 0.79 in DML: in the base specification the seasonal bias, downwards, partly offsets the sensor bias, upwards. With an outage DML overshoots (1.48 \rev{R2.7}{for a reference trend of 1.19}) and the regression does not. At Yulara the regression is unchanged and DML halves its bias, with a standard deviation of 1.2 to 1.6 points that dominates in every case.
+
+\section{Stability of the irradiance sensors}
+\label{app:sensor}
+
+\input{tablas/tab_sensor}
+
+Table~\ref{tab:sensor} gives the annual values behind the sensor check of Section~\ref{subsec:reliable-systems}. Clear days are those in which the coefficient of variation of the ratio between the five-minute reading and the clear-sky model, between 11:30 and 13:30, is at most 1\%; days are not selected by the level of the reading. At Alice Springs the reading rises gradually until 2017 and in two steps, in 2018 and 2019. The slope, with a fixed effect per month, is 0.64\%/year, the same with the Haurwitz clear-sky model, and 0.55\%/year with a stricter criterion of 0.5\%. \rev{R2.14}{Similar ratios in the earlier records are not an independent calibration and do not establish which absolute sensor level is correct.}
+
+\section{The year-on-year comparator of the submitted version}
+\label{app:yoy}
+
+The submitted version compared DML with a YoY estimate that was not defined. For each system, let $E_y$ be the sum of recorded daily energy in year $y$. For each pair of consecutive retained years the loss is $100\,(1 - E_y/E_{y-1})$, and the estimate is the unweighted median of these losses; all 169 pairs of the data set are consecutive calendar years. The input is recorded energy on the available days, without weather adjustment and without correction for differences in coverage. It is therefore not the YoY estimator of RdTools, which compares daily normalized performance one year apart.
+
+\input{tablas/tab_yoy}
+
+Table~\ref{tab:yoy} gives this comparator together with two variants in which the two totals of each pair are recomputed on the days, or on the individual five-minute readings, that are present in both years. The comparator has the opposite sign to the DML rate in nine systems, the same nine with the submitted and with the revised estimates: DS2, DS3, DS9, DS15, DS16 and DS18--DS21. The disagreements remain after matching days or readings, and they have three different causes.
+
+In the six Yulara systems, recorded energy on matched readings falls by 58.7 to 74.7\% from 2019 to 2020 and rises again in 2021. A median of five annual changes gives each pair the same weight and ignores the size of an isolated loss: for DS15 the five changes on matched readings are $-4.43$, $-1.76$, $-2.48$, $+62.28$ and $-40.38$\%, and their median is $-2.48$\%. In DS2 and DS3 raw energy has no trend (Table~\ref{tab:estimators}, column A); the positive DML rate comes from the weather adjustment, since measured irradiance rises over the window. In DS9 the comparator is dominated by small denominators: recorded annual energy falls from 2,415.8~kWh in 2019 to 35.3~kWh in 2020 and rises to 1,646.6~kWh in 2021. Coverage can change even the sign of this comparator: in DS17 it is $-16.29$\%/year as submitted and $+2.21$\%/year on matched readings, because the first pair compares 271 recorded days of 2016 with 357 of 2017.
+
+This comparator is kept as a naive reference only. Its rank correlation with the revised DML rates is $-0.12$.
+
+
+\section{Implementation checks and counterfactual negative controls}
+\label{app:implementation-checks}
+
+\begin{revision}{R1.6; R2.7, R2.19}
+These additional checks use synthetic inputs and the analysis code at commit \texttt{64ad05f}. They were designed after the implementation audit. They test specific computational properties, not the accuracy of the 21 plant estimates or the coverage of their intervals. The executable script \texttt{validation\_additional.py} and its machine-readable results are included in the revision package. The check environment uses Python 3.12, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, DoubleML 0.11.1 and statsmodels 0.14.6. This is the environment of the additional checks; it is recorded separately from the preserved base workflow. The package retains both source provenance and the numerical-equivalence tests.
+\end{revision}
+
+\subsection{Agreement with DoubleML}
+\begin{revision}{R2.19}
+We compared our partialling-out estimator with \texttt{DoubleMLPLR}, using identical observations, learners and externally supplied folds. The synthetic panel contains 2,190 daily observations, three weather covariates, a time-related irradiance component, a non-linear energy term and additive noise (generator seed 73). Both implementations use the same normalized calendar-year regressor. We tested RF/RF and standardized Ridge/Ridge under three partitions: five consecutive blocks, whole calendar years, and whole calendar years with a 30-day exclusion gap in training. Model settings are those of Section~\ref{subsec:dml-formulation}.
+
+All six configurations agreed within an absolute tolerance of $10^{-10}$. Across configurations, the maximum difference was $1.22\times10^{-15}$ for the time coefficient, $3.12\times10^{-17}$ for its nominal standard error, and $3.55\times10^{-14}$ for the out-of-fold nuisance predictions. The standard-error comparison concerns the unadjusted partialling-out formula, not HAC or bootstrap inference. This establishes numerical agreement for these fixtures; it does not establish correct model specification, interval coverage or an advantage over OLS. The real-panel cross-check is reported separately in Appendix~\ref{app:real-validation}.
+\end{revision}
+
+\subsection{A changing-reference artifact in the counterfactual estimator}
+\begin{revision}{R2.7, R2.8, R2.18}
+The dependence identified in Section~\ref{subsec:counterfactual-baseline} can produce drift even when every yearly production function is identical. With $J$ years, let $\mu_j$ be the mean prediction of this common function under the weather of year $j$. Evaluating each model on all other years gives
+\begin{equation}
+ \bar E_y=\frac{\sum_{j=1}^{J}\mu_j-\mu_y}{J-1}.
+\end{equation}
+Thus, a linear increase in $\mu_y$ with slope $b$ induces a slope $-b/(J-1)$ in $\bar E_y$, without any performance loss. The artifact follows from changing the evaluation distribution, even with perfectly learned models.
+
+We tested this mechanism on 11 synthetic years (2011--2021), with 300 observations per year and two irradiance levels, 100 and 200. In year $j=0,\ldots,10$, the lower level occurs $150-7j$ times and the higher level $150+7j$ times; temperature and rainfall are constant. Energy is $G(1-rj/100)$, where $r$ is 0 or 1\%/year. There is no noise or change in weather support.
+
+The candidate correction reserves 20\% of each year's observations (seed 42) and pools their weather into one reference of 660 points, with equal total weight per year. Each yearly forest is fitted on the remaining 80\% and evaluated on that same reference; reference energy values are never used. Both constructions use 300-tree forests with seed 42. A line is fitted to the yearly levels and normalized by its fitted initial level, as in Eq.~\eqref{eq:cf-rate}.
+\end{revision}
+
+\begin{table}[htbp]
+\centering
+\ifrevisionmarks\color{RevisionBlue}\fi
+\caption{Synthetic counterfactual controls (\%/year; positive denotes loss). These are implementation checks, not new plant estimates. [R2.7, R2.8, R2.18]}
+\label{tab:cf-negative-controls}
+\begin{tabular}{rrr}
+\toprule
+Imposed loss & Existing reference & Fixed reference \\
+\midrule
+0.0000 & 0.1433 & 0.0000 \\
+1.0000 & 1.1292 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{revision}{R2.7, R2.8, R2.18}
+Table~\ref{tab:cf-negative-controls} confirms the induced trend in the no-loss control and its removal in this simple candidate implementation. Both fixed-reference errors are below $10^{-9}$ percentage points/year. This result is deliberately narrow: the candidate also changes the training sample, and these noise-free, two-level controls do not evaluate variance, temporal dependence, extrapolation or realistic model error. All reference values fall within each training sample's marginal ranges; that check is not a general guarantee of joint support. Appendix~\ref{app:real-validation} evaluates the candidate on the plant panels and isolates reference choice under identical training. Its limited controls do not establish accuracy under all realistic noise or support conditions; the historical construction remains explicitly labelled and is not used as independent validation.
+\end{revision}
+
+\subsection{Missing telemetry versus measured zero production}
+\begin{revision}{R1.1; R2.17}
+A candidate coverage filter constructs an explicit five-minute calendar in the Australia/Darwin time zone and sums observed valid energy without imputing or extrapolating missing readings. Weather aggregation is independent of valid power. A four-day synthetic fixture checks five properties: a complete production day is retained; a measured zero-output day is retained; a day missing half its daylight power readings is excluded; a day with entirely missing power remains missing rather than zero; and duplicate timestamps are rejected. All five checks passed, using 90\% power and weather coverage, daylight defined by irradiance above 50~W/m$^2$, and a one-day annual minimum only for this unit test.
+
+These checks verify the intended distinction between telemetry and operation. They do not select a scientifically optimal coverage threshold, recover unrecorded energy or establish robustness of the plant rates. In particular, daylight coverage is conditional on valid irradiance, and accepted incomplete days still contain partial energy sums. Application to all 21 original files exposed a limitation of the initial coverage rule; Appendix~\ref{app:real-validation} reports that finding and the revised sensitivity analysis.
+\end{revision}
+\input{real_data_appendix}
+
+\clearpage
+\input{closure_validation}

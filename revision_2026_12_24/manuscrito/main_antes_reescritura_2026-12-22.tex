@@ -1,0 +1,617 @@
+% main.tex
+\documentclass[11pt]{article}
+
+% ------------------------------------------------------------
+% Encoding, typography and layout
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% ------------------------------------------------------------
+% Mathematics
+% ------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ------------------------------------------------------------
+% Tables
+% ------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+
+% ------------------------------------------------------------
+% Figures
+% ------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ------------------------------------------------------------
+% Algorithms
+% ------------------------------------------------------------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% ------------------------------------------------------------
+% Lists and citations
+% ------------------------------------------------------------
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+
+% ------------------------------------------------------------
+% Hyperlinks
+% ------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+\title{Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems}
+
+\author{
+Jose E. Sanchez-Lopez,
+Jos\'e Mar\'ia Luna-Romera,
+Daniel Mateos-Garc\'ia,
+and F. Javier Gal\'an-Sales\\[2mm]
+\small Departamento de Lenguajes y Sistemas Inform\'aticos, Universidad de Sevilla,\\
+\small Avenida de la Reina Mercedes s/n, Seville 41012, Spain
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Estimating long-term performance changes in photovoltaic (PV) systems is challenging because measured energy production is affected by aging, weather variability, soiling, maintenance, sensor quality, and other operational factors. This paper extends a previous counterfactual machine-learning framework by introducing a Double Machine Learning (DML) approach for estimating weather-adjusted temporal performance drift. Daily energy production is modeled as the outcome, normalized calendar time as the temporal exposure, and global horizontal irradiance, ambient temperature, and rainfall as meteorological controls. DML is used as an orthogonalization tool, not as evidence of fully identified causal degradation. The method is evaluated on 21 Australian PV systems grouped into DKASC, DKASC Other, and Yulara datasets. For the four DKASC systems previously analyzed with cross-year counterfactual simulation, the proposed estimator obtains rates between 0.789\% and 1.741\% per year, consistent with the original 0.75--1.75\% range. Across the full dataset, the approach identifies stable moderate drift in some systems, non-significant or negative drift in others, and several extreme apparent-loss cases interpreted as operational-drift alarms rather than physical module degradation. The results support counterfactual and orthogonal machine learning as complementary diagnostic tools for PV monitoring, provided that the estimated rates are interpreted as weather-adjusted performance drift rather than pure degradation.
+
+\end{abstract}
+
+\noindent\textbf{Keywords:} photovoltaic systems; performance loss rate; temporal drift; counterfactual simulation; Double Machine Learning; degradation; SCADA data.
+
+\section{Introduction}
+\label{sec:introduction}
+
+Photovoltaic (PV) systems are long-lived energy assets whose economic value and maintenance strategy depend on their capacity to produce energy reliably over time. A central quantity in this context is the performance loss rate (PLR), commonly reported as a percentage loss per year. Reliable PLR estimation supports warranty evaluation, asset valuation, fault diagnosis, predictive maintenance, and long-term energy-yield forecasting. However, estimating this quantity from operational data is difficult because measured PV production is not determined by equipment condition alone.
+
+PV energy output depends on environmental, technical, and operational factors. Irradiance, ambient and module temperature, rainfall, wind, soiling and cleaning, inverter availability, clipping, curtailment, shading, maintenance, sensor drift, and data‑acquisition changes can all affect the measured signal. As a result, a simple temporal trend in raw energy may be misleading. A decrease in annual production may reflect degradation, but it may also be caused by less favorable weather, soiling, outages, or sensor changes. Conversely, an apparent improvement may be caused by maintenance, component replacement, or changes in data coverage. Separating long-term performance drift from environmental and operational variability is therefore a central problem in PV monitoring.
+
+Traditional PLR workflows transform raw measurements into normalized performance indicators and then apply filtering, aggregation, and robust trend-estimation procedures. Year-on-year (YoY) methods, clear-sky fitting, seasonal-trend decomposition, and RdTools-style pipelines are important references for this task \citep{jordan2018robust,lindig2022best,rdtools,meyers2019scsf}. These methods are specifically designed for PV time-series analysis and provide robust statistical tools for estimating degradation or system-level performance loss. Nevertheless, the resulting estimate depends on the normalization strategy, available sensors, filtering decisions, and target definition. System-level PLR is broader than pure module degradation and can include recoverable and non-recoverable loss mechanisms \citep{deceglie2023perspective}.
+
+Machine learning has increasingly been used in PV monitoring because it can model nonlinear relationships between weather and production. Supervised models can forecast power output, detect anomalies, classify operating conditions, or support loss attribution. However, predictive accuracy does not imply that a model has isolated degradation. A black-box model may predict output accurately while still confounding environmental variability, maintenance events, and long-term equipment aging. This motivates counterfactual and causal-ML perspectives, where the aim is not only to predict production, but also to estimate how production evolves under comparable environmental conditions.
+
+The conference version of this work introduced a counterfactual simulation framework for estimating performance loss in PV systems \citep{sanchez2025counterfactual}. Separate regression models were trained on year-specific data and transferred across years to simulate how the same PV system would have performed under environmental conditions observed in other periods. Applied to four PV arrays from the Desert Knowledge Australia Solar Centre (DKASC), the method produced annual performance-loss estimates between approximately 0.75\% and 1.75\%. This provided an interpretable counterfactual view of performance drift, but the method was mainly based on cross-year prediction envelopes and did not explicitly estimate an orthogonalized temporal association.
+
+This paper extends that work by reformulating the problem as a Double Machine Learning (DML) orthogonalization task. DML provides a principled way to estimate a low-dimensional parameter while using flexible machine-learning models for nuisance functions \citep{chernozhukov2018double,bach2022doubleml}. In the proposed formulation, daily energy production is the outcome, normalized calendar time is the temporal exposure of interest, and meteorological variables are observed controls. The method residualizes both energy production and calendar time with respect to weather and estimates the remaining temporal association. The resulting coefficient is then converted into an annual weather-adjusted temporal drift estimate.
+
+The motivation is counterfactual, but the interpretation is deliberately cautious. Given comparable environmental conditions, the method asks whether the learned mapping from weather to energy production changes over calendar time. Calendar time is not interpreted as a manipulable causal treatment. Instead, the DML formulation is used to obtain an orthogonalized temporal association after accounting for observed meteorological variables. The proposed method is therefore positioned as a low-data diagnostic layer for weather-adjusted performance monitoring, complementary to established PLR workflows such as YoY and RdTools.
+
+The main contributions of this paper are:
+\begin{enumerate}[leftmargin=*]
+    \item A DML-based orthogonalization framework for estimating weather-adjusted temporal performance drift in PV systems.
+    \item An empirical extension of the original four-system DKASC case study to 21 Australian PV systems, increasing the heterogeneity of the evaluation.
+    \item A consistency check showing that the proposed formulation reproduces the drift range obtained in the original DKASC case study while revealing heterogeneous diagnostic profiles in the extended systems.
+    \item A robustness and diagnostic analysis that separates degradation-compatible cases from non-significant, negative, and operational-anomaly candidates.
+    \item A cautious interpretation framework distinguishing physical degradation, system-level performance loss, and weather-adjusted operational drift.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:related-work} reviews PV degradation estimation, RdTools/YoY pipelines, ML for PV performance monitoring, and DML-based causal inference. Section~\ref{sec:data} describes the data and the quality-control procedure. Section~\ref{sec:methodology} presents the proposed methodology. Section~\ref{sec:results} reports the empirical results. Section~\ref{sec:discussion} discusses interpretation and monitoring implications. Section~\ref{sec:conclusions} concludes.
+
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{PV degradation and performance-loss-rate estimation}
+\label{subsec:related-plr}
+
+PV performance assessment is commonly summarized through degradation rates or PLR estimates. At module level, degradation refers to physical aging processes such as encapsulant discoloration, corrosion, cell cracking, solder fatigue, and potential-induced degradation. At system level, measured temporal trends may also include soiling, inverter availability, clipping, curtailment, shading, maintenance events, sensor drift, and data-acquisition changes. Therefore, system-level PLR is generally broader than pure module degradation.
+
+Deceglie et al.~\citep{deceglie2023perspective} emphasize that PLR is a high-level metric for changes in PV system output over time, but it does not have a single precise standard definition. They also highlight the importance of distinguishing recoverable and non-recoverable losses. Lindig et al.~\citep{lindig2022best} review best practices for PLR calculations and show that the estimated value can depend strongly on data quality, filtering, aggregation, and trend-estimation choices. These observations are central to the present paper, because the proposed estimator is interpreted as weather-adjusted temporal performance drift rather than isolated physical degradation.
+
+A reference methodology for robust PV degradation analysis was proposed by Jordan et al.~\citep{jordan2018robust}. Their approach uses normalized performance signals and year-on-year comparisons to reduce the influence of seasonality, data shifts, and outliers. Later studies have examined the effects of climate, data quality, and methodology on PLR estimation. For example, Theristis et al.~\citep{theristis2023climate} show that PLR accuracy and uncertainty depend on climate zone, PV technology, data quality, and the selected analysis pipeline. Nonlinear performance evolution has also been considered; Livera et al.~\citep{livera2023changepoint} compare change-point methods for PLR estimation in fielded PV systems.
+
+\subsection{YoY, RdTools, and statistical benchmarks}
+\label{subsec:related-rdtools}
+
+The YoY estimator is one of the most widely used strategies for PV degradation analysis. Rather than fitting a single trend over the full series, YoY compares normalized performance values at equivalent times in different years and constructs a distribution of annual rates of change. The median or central tendency of this distribution is used as the degradation estimate, while the spread provides uncertainty information.
+
+RdTools operationalizes this family of methods as an open-source Python library for PV time-series analysis \citep{rdtools}. It implements workflows for normalizing PV power, filtering unreliable observations, aggregating the performance signal, and estimating degradation through robust statistical procedures. Sensor-based RdTools workflows use active power, plane-of-array irradiance, temperature, wind speed, rated power, and temperature coefficients, whereas clear-sky workflows rely on modeled clear-sky quantities to reduce sensitivity to sensor drift.
+
+In this paper, RdTools and YoY are treated as statistical reference points rather than components of the proposed estimator. The empirical benchmark reported in Section~\ref{sec:results} is a YoY comparator, not a full sensor-based or clear-sky RdTools execution. RdTools is retained in the discussion as the natural domain-specific benchmark for future work. This distinction is important because RdTools estimates degradation from normalized and filtered PV performance signals, whereas the proposed DML estimator estimates residual temporal association after conditioning on available weather variables.
+
+\subsection{Machine learning for PV performance monitoring}
+\label{subsec:related-ml-pv}
+
+SCADA and monitoring data have encouraged the use of machine learning for PV forecasting, anomaly detection, degradation analysis, and loss attribution. Supervised learning can model nonlinear responses of PV output to weather and operating conditions. However, forecasting accuracy alone does not imply that physical degradation has been isolated.
+
+Dunn et al.~\citep{dunn2021mlpv} use ML to explain variation in degradation across deployed PV systems, linking performance patterns to system metadata and climate conditions. Meyers and Deceglie~\citep{meyers2024loss} propose automatic loss-factor modeling and attribution on unlabeled PV energy data. Meyers et al.~\citep{meyers2020signal} develop signal-processing methods for degradation analysis under limited metadata availability. Solar Data Tools provides automated processing of unlabeled PV time series \citep{miskovich2025solardatatools}. These works motivate scalable and low-data monitoring approaches, especially for large fleets with heterogeneous data quality.
+
+\subsection{Counterfactual reasoning and Double Machine Learning}
+\label{subsec:related-dml}
+
+Counterfactual reasoning is central to causal inference and explainable machine learning. In time-series settings, counterfactual methods ask how an outcome would have changed under alternative conditions or operating states. Ates et al.~\citep{ates2021comte} study counterfactual explanations for multivariate time series, providing a conceptual foundation for reconstructing alternative temporal patterns.
+
+DML was introduced by Chernozhukov et al.~\citep{chernozhukov2018double} to estimate low-dimensional causal or structural parameters in the presence of high-dimensional or nonlinear nuisance functions. Its key ingredients are sample splitting, cross-fitting, and orthogonal scores, which reduce regularization bias from flexible nuisance learners. DoubleML provides a practical implementation of this framework in Python and R \citep{bach2022doubleml}.
+
+DML has recently entered energy and PV-adjacent research, but its direct use for long-term PV PLR estimation remains limited. Moon and Kim~\citep{moon2026pm25} use a double/debiased ML framework with an instrumental-variable strategy to estimate the causal impact of PM2.5 on solar PV output in South Korea. Yu et al.~\citep{yu2026grassland} use DML to estimate ecological effects of PV installations on grassland productivity. These studies confirm the relevance of DML in PV-related settings, but they do not address long-term PV performance loss or degradation-rate estimation.
+
+\subsection{Research gap}
+\label{subsec:related-gap}
+
+The literature suggests a methodological gap between established PV degradation pipelines and causal or orthogonal ML approaches. PLR estimation is dominated by YoY, RdTools-style workflows, clear-sky normalization, change-point analysis, and signal-processing methods. These methods are robust and domain-specific, but they do not usually formulate temporal performance assessment as an orthogonal ML problem. Conversely, DML provides a formal framework for residualized temporal association, but has not become a standard tool for PV performance-loss estimation. The present work addresses this gap by combining the counterfactual viewpoint of the conference version with a DML estimator for weather-adjusted temporal performance drift.
+
+\section{Data}
+\label{sec:data}
+
+The empirical analysis uses 21 Australian PV systems grouped into three datasets: DKASC, DKASC Other, and Yulara. The first group contains the four DKASC systems analyzed in the conference version. These systems correspond to PV arrays at the Alice Springs site and provide a direct comparison point between the original cross-year counterfactual simulation and the new DML formulation. The extended dataset adds ten DKASC Other systems and seven Yulara systems.
+
+The baseline daily variables used by the DML estimator are daily energy production, global horizontal irradiance, ambient temperature, and rainfall. These variables are available consistently across the retained systems and therefore support a common low-data monitoring formulation. When richer PV-specific variables such as plane-of-array irradiance, module temperature, wind speed, inverter availability, or maintenance logs are available, they should be incorporated in future versions of the framework.
+
+\begin{table}[ht]
+\centering
+\caption{Original DKASC systems retained from the conference version.}
+\label{tab:dkasc-systems}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllrl}
+\toprule
+System & Manufacturer & Technology & Mounting & Nominal capacity (kW) & Panel configuration \\
+\midrule
+DS1 & BP Solar & Poly-Si & Roof & 4.95 & 30 $\times$ BP 3165 \\
+DS2 & BP Solar & Mono-Si & Ground & 5.10 & 30 $\times$ BP 4170N \\
+DS3 & BP Solar & Poly-Si & Ground & 4.95 & 30 $\times$ BP 3165N \\
+DS4 & Sungrid & Poly-Si & Ground & 5.04 & 18 $\times$ SG-280P6 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Retained sample after quality control. Drift values are reported in percentage points per year.}
+\label{tab:retained-sample}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Dataset group & Systems & Daily observations & Year span & Mean drift & Median drift & Range \\
+\midrule
+DKASC       & 4  & 15,916 & 2011--2021 & 1.278 & 1.291 & 0.789--1.741 \\
+DKASC Other & 10 & 37,346 & 2011--2021 / 2014--2021 & 5.772 & 2.364 & 0.133--18.630 \\
+Yulara      & 7  & 14,177 & 2016--2021 & 8.330 & 6.565 & -2.600--15.353 \\
+\midrule
+Total       & 21 & 67,439 & -- & 5.769 & 2.509 & -2.600--18.630 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Raw measurements are cleaned and aggregated to daily scale. Records with missing or negative active power are removed. Physically inconsistent days with non-positive irradiance and positive production are excluded. Years with fewer than 200 valid daily observations are removed. This quality-control step defines the final daily panel used in the DML estimator. The preprocessing is intentionally conservative and common across systems, but it does not remove all operational effects. Therefore, the estimated rates are interpreted as weather-adjusted temporal drift.
+
+\section{Methodology}
+\label{sec:methodology}
+
+This section presents the proposed framework for estimating weather-adjusted temporal performance drift in PV systems. The method extends the cross-year counterfactual simulation of the conference version by formulating the problem as an orthogonal DML estimation task.
+
+\subsection{Estimand, assumptions, and scope}
+\label{subsec:estimand}
+
+Let $i$ denote a PV system and $t$ a valid daily observation. We observe daily energy production $Y_{it}$, normalized calendar time $D_{it}$, and weather covariates
+\begin{equation}
+X_{it} = \left(\mathrm{GHI}_{it}, T_{it}, R_{it}\right),
+\end{equation}
+where $\mathrm{GHI}_{it}$ is daily mean global horizontal irradiance, $T_{it}$ is daily mean ambient temperature, and $R_{it}$ is daily rainfall.
+
+The temporal variable $D_{it}$ is defined from the observation date and scaled to the interval $[0,1]$ within the valid observation window of each system. It is therefore a normalized time index rather than an intervention. We do not interpret calendar time as a manipulable treatment; the DML formulation is used to obtain an orthogonalized temporal association after adjusting for observed weather.
+
+The target estimand is the temporal association between production and calendar time after adjusting for observed weather. This is an orthogonalized weather-adjusted drift estimate, not a fully identified causal effect of time and not a direct estimator of pure module degradation. The estimate can be interpreted as degradation-compatible only when unobserved operational factors are negligible, approximately time-invariant, or sufficiently captured by preprocessing and available covariates.
+
+This distinction is central to the method. A PV system may lose output because of physical degradation, but also because of soiling, partial outages, inverter unavailability, clipping, curtailment, maintenance history, sensor drift, or configuration changes. Since these variables are not fully observed in the present dataset, the proposed estimator is positioned as a diagnostic layer for temporal performance drift, not as a replacement for engineering degradation analysis.
+
+\subsection{Cross-year counterfactual simulation baseline}
+\label{subsec:counterfactual-baseline}
+
+The conference version trained one regression model per year and transferred each model across evaluation years. Let $f_y(\cdot)$ be a model trained using observations from year $y$. Given weather conditions observed in year $y'$, the prediction
+\begin{equation}
+\widehat{Y}_{t}^{(y \rightarrow y')} = f_y(X_t), \qquad t \in y',
+\end{equation}
+estimates the production expected in year $y'$ if the operating state learned from year $y$ had persisted. Annual aggregation gives
+\begin{equation}
+\widehat{E}_{y \rightarrow y'} = \sum_{t \in y'} \widehat{Y}_{t}^{(y \rightarrow y')}.
+\end{equation}
+This provides an intuitive counterfactual view of performance drift. The DML formulation below retains the same motivation but estimates an orthogonal residual temporal association.
+
+\subsection{DML formulation}
+\label{subsec:dml-formulation}
+
+For each PV system, the partially linear model is
+\begin{align}
+Y_t &= \theta D_t + g_0(X_t) + U_t, \label{eq:outcome}\\
+D_t &= m_0(X_t) + V_t, \label{eq:treatment}
+\end{align}
+where $g_0(\cdot)$ and $m_0(\cdot)$ are nuisance functions. The parameter $\theta$ summarizes the temporal drift in daily production after adjusting for weather.
+
+The nuisance functions are estimated with machine-learning models. The residuals are
+\begin{align}
+\widetilde{Y}_t &= Y_t - \widehat{g}(X_t),\\
+\widetilde{D}_t &= D_t - \widehat{m}(X_t).
+\end{align}
+The DML estimate is obtained by residual-on-residual regression:
+\begin{equation}
+\widehat{\theta}
+=
+\frac{\sum_t \widetilde{D}_t\widetilde{Y}_t}
+{\sum_t \widetilde{D}_t^2}.
+\label{eq:theta}
+\end{equation}
+A negative $\widehat{\theta}$ means that weather-adjusted production decreases as calendar time advances.
+
+\subsection{Chronological cross-fitting}
+\label{subsec:cross-fitting}
+
+The nuisance models are fitted using chronological 5-fold cross-fitting. For each held-out fold $I_k$, models are trained on the remaining folds and evaluated out of sample:
+\begin{align}
+\widehat{g}_{-k}(X_t) &\approx \mathbb{E}[Y_t\mid X_t], \qquad t\in I_k,\\
+\widehat{m}_{-k}(X_t) &\approx \mathbb{E}[D_t\mid X_t], \qquad t\in I_k.
+\end{align}
+Chronological folds are used to reduce temporal leakage. The baseline specification uses Random Forest regressors for both nuisance functions and is denoted RF/RF.
+
+\subsection{Annualized drift rate}
+\label{subsec:annualization}
+
+The coefficient $\widehat{\theta}$ is expressed in daily-energy units over normalized time. It is converted into an annual percentage drift magnitude as
+\begin{equation}
+\widehat{\mathrm{Drift}}
+=
+-100
+\times
+\frac{\widehat{\theta}}{\bar{Y}T},
+\label{eq:drift-conversion}
+\end{equation}
+where $\bar{Y}$ is mean daily energy and $T$ is the elapsed duration in years. Positive values indicate weather-adjusted performance loss; negative values indicate apparent performance gain. Throughout the paper, the term PLR is used only in this weather-adjusted system-level sense, not as a claim of pure module degradation.
+
+\subsection{Benchmark, robustness, and diagnostics}
+\label{subsec:benchmark-robustness}
+
+A YoY comparator is used as a non-causal statistical benchmark. It summarizes interannual performance changes but is not interpreted as ground truth. RdTools is discussed as the natural domain-specific benchmark for future fully sensor-based comparisons; unless explicitly stated, the empirical benchmark in this paper is the YoY comparator.
+
+Robustness is assessed with three nuisance configurations:
+\begin{enumerate}[leftmargin=*]
+    \item RF/RF: Random Forest for both nuisance functions.
+    \item Ridge/Ridge: Ridge regression for both nuisance functions.
+    \item RF/Ridge: Random Forest for the outcome nuisance and Ridge regression for the time nuisance.
+\end{enumerate}
+Stable estimates across configurations indicate lower sensitivity to nuisance specification. Systems with negative out-of-fold outcome nuisance performance, extreme rates, or strong robustness sensitivity are interpreted as diagnostic cases rather than reliable degradation estimates.
+
+\begin{algorithm}[ht]
+\caption{Weather-adjusted temporal drift estimation using DML}
+\label{alg:dml}
+\begin{algorithmic}[1]
+\Require Daily observations $\{Y_t,D_t,X_t\}_{t=1}^{n}$
+\Require Chronological folds $K$, nuisance learners $\mathcal{M}_Y$ and $\mathcal{M}_D$
+\State Split observations into $K$ chronological folds
+\For{$k=1,\dots,K$}
+    \State Train $\widehat{g}_{-k}$ on observations outside $I_k$
+    \State Train $\widehat{m}_{-k}$ on observations outside $I_k$
+    \For{each $t\in I_k$}
+        \State $\widetilde{Y}_t \gets Y_t-\widehat{g}_{-k}(X_t)$
+        \State $\widetilde{D}_t \gets D_t-\widehat{m}_{-k}(X_t)$
+    \EndFor
+\EndFor
+\State Estimate $\widehat{\theta}$ using Eq.~\eqref{eq:theta}
+\State Convert $\widehat{\theta}$ into annualized drift using Eq.~\eqref{eq:drift-conversion}
+\State Report drift, nominal intervals, nuisance diagnostics, and robustness checks
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Inference}
+\label{subsec:inference}
+
+Regression-based confidence intervals are reported as nominal diagnostics. Since daily observations are temporally dependent, these intervals should not be interpreted as complete time-series uncertainty bounds. They do not account for autocorrelation, sensor uncertainty, preprocessing choices, unobserved operational events, or model-selection uncertainty. Future work should use HAC standard errors, block bootstrap, or year-level resampling to obtain more conservative uncertainty estimates.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Baseline DML estimates}
+\label{subsec:baseline-results}
+
+Table~\ref{tab:baseline-dml} reports baseline RF/RF estimates. The four original DKASC systems obtain rates of 1.741\%, 0.937\%, 0.789\%, and 1.645\% per year for DS1--DS4. These values are consistent with the 0.75--1.75\% range obtained in the conference version using cross-year counterfactual simulation.
+
+\begin{longtable}{llrlrrr}
+\caption{Baseline RF/RF DML estimates. Positive values indicate weather-adjusted apparent performance loss; negative values indicate apparent performance gain. Intervals are nominal regression-based diagnostics.}
+\label{tab:baseline-dml}\\
+\toprule
+System & Group & Years & $n$ & Drift & 95\% CI & Interpretation \\
+\midrule
+\endfirsthead
+\toprule
+System & Group & Years & $n$ & Drift & 95\% CI & Interpretation \\
+\midrule
+\endhead
+DS1  & DKASC       & 2011--2021 & 3979 &  1.741 & [ 1.688,  1.793] & stable \\
+DS2  & DKASC       & 2011--2021 & 3979 &  0.937 & [ 0.875,  0.998] & stable \\
+DS3  & DKASC       & 2011--2021 & 3979 &  0.789 & [ 0.743,  0.835] & stable \\
+DS4  & DKASC       & 2011--2021 & 3979 &  1.645 & [ 1.590,  1.701] & stable \\
+DS5  & DKASC Other & 2011--2021 & 3909 &  0.910 & [ 0.847,  0.972] & moderate \\
+DS6  & DKASC Other & 2011--2021 & 3979 &  1.560 & [ 1.396,  1.724] & moderate \\
+DS7  & DKASC Other & 2011--2021 & 3979 & 18.630 & [18.188, 19.071] & alarm \\
+DS8  & DKASC Other & 2011--2021 & 3977 &  7.931 & [ 7.442,  8.420] & alarm \\
+DS9  & DKASC Other & 2011--2021 & 3981 &  0.133 & [-0.615,  0.881] & no evidence \\
+DS10 & DKASC Other & 2014--2021 & 2884 & 15.596 & [15.281, 15.910] & alarm \\
+DS11 & DKASC Other & 2011--2021 & 3979 &  6.142 & [ 5.812,  6.471] & alarm \\
+DS12 & DKASC Other & 2014--2021 & 2884 &  2.092 & [ 1.887,  2.298] & moderate \\
+DS13 & DKASC Other & 2011--2021 & 3979 &  2.509 & [ 2.293,  2.725] & moderate \\
+DS14 & DKASC Other & 2011--2021 & 3795 &  2.218 & [ 1.903,  2.534] & moderate \\
+DS15 & Yulara      & 2016--2021 & 2035 & 15.353 & [14.365, 16.341] & alarm \\
+DS16 & Yulara      & 2016--2021 & 2039 & 14.699 & [13.695, 15.703] & alarm \\
+DS17 & Yulara      & 2016--2021 & 2043 & -2.600 & [-3.217, -1.983] & apparent gain \\
+DS18 & Yulara      & 2016--2021 & 1939 &  6.565 & [ 5.777,  7.352] & alarm \\
+DS19 & Yulara      & 2016--2021 & 2039 &  6.518 & [ 5.769,  7.268] & alarm \\
+DS20 & Yulara      & 2016--2021 & 2041 &  5.360 & [ 4.611,  6.109] & alarm \\
+DS21 & Yulara      & 2016--2021 & 2041 & 12.414 & [11.616, 13.212] & alarm \\
+\bottomrule
+\end{longtable}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\textwidth,
+    height=7cm,
+    xlabel={PV system},
+    ylabel={Weather-adjusted drift (\%/year)},
+    symbolic x coords={DS1,DS2,DS3,DS4,DS5,DS6,DS7,DS8,DS9,DS10,DS11,DS12,DS13,DS14,DS15,DS16,DS17,DS18,DS19,DS20,DS21},
+    xtick=data,
+    x tick label style={rotate=60,anchor=east,font=\scriptsize},
+    ymin=-4,
+    ymax=20,
+    grid=major,
+    bar width=4.5pt
+]
+\addplot coordinates {
+(DS1,1.741) (DS2,0.937) (DS3,0.789) (DS4,1.645)
+(DS5,0.910) (DS6,1.560) (DS7,18.630) (DS8,7.931)
+(DS9,0.133) (DS10,15.596) (DS11,6.142) (DS12,2.092)
+(DS13,2.509) (DS14,2.218) (DS15,15.353) (DS16,14.699)
+(DS17,-2.600) (DS18,6.565) (DS19,6.518) (DS20,5.360) (DS21,12.414)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Baseline RF/RF DML weather-adjusted temporal drift estimates.}
+\label{fig:baseline-bars}
+\textbf{Alt text:} Bar chart of annual weather-adjusted temporal drift estimates for DS1 to DS21. DS1 to DS4 have moderate positive values. DS9 is close to zero. DS17 is negative. DS7, DS10, DS15, DS16, and DS21 show the largest positive values and are interpreted as operational-drift alarms.
+\end{figure}
+
+\subsection{Interpretive grouping}
+\label{subsec:interpretive-grouping}
+
+The results are grouped into three categories. First, DS1--DS6 and DS12--DS14 show moderate positive drift. These are degradation-compatible cases, although not definitive module-degradation estimates. Second, DS9 and DS17 do not support a standard loss interpretation: DS9 has no clear evidence of drift, whereas DS17 shows apparent performance gain. Third, DS7, DS8, DS10, DS11, DS15--DS16, and DS18--DS21 show large apparent losses. Values above 5\% per year are not interpreted as normal physical module degradation but as operational-drift alarms requiring further inspection.
+
+\begin{table}[ht]
+\centering
+\caption{Interpretation categories for baseline RF/RF estimates.}
+\label{tab:categories}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Category & Systems & Interpretation \\
+\midrule
+Stable/moderate drift & DS1--DS6, DS12--DS14 & Degradation-compatible weather-adjusted drift; requires validation with operational data \\
+No evidence or apparent gain & DS9, DS17 & No reliable loss signal or possible recovery/configuration/data effect \\
+Operational-drift alarms & DS7, DS8, DS10, DS11, DS15--DS16, DS18--DS21 & Too large for normal module degradation; inspect availability, soiling, curtailment, sensors, maintenance \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Comparison with YoY and nuisance robustness}
+\label{subsec:robustness-results}
+
+Table~\ref{tab:robustness} compares the baseline RF/RF estimates with a YoY comparator and alternative nuisance-learning specifications. The YoY column is a non-causal trend benchmark. The robustness columns assess sensitivity to nuisance modeling.
+
+\begin{longtable}{lrrrr}
+\caption{YoY comparator and nuisance-learner robustness. Values are percentage points per year. Extremely unstable Ridge/Ridge values are interpreted as failed robustness cases rather than valid physical estimates.}
+\label{tab:robustness}\\
+\toprule
+System & DML RF/RF & YoY & DML Ridge/Ridge & DML RF/Ridge \\
+\midrule
+\endfirsthead
+\toprule
+System & DML RF/RF & YoY & DML Ridge/Ridge & DML RF/Ridge \\
+\midrule
+\endhead
+DS1  &  1.741 &  0.274 &    1.779 &  1.719 \\
+DS2  &  0.937 & -0.746 &    0.987 &  0.925 \\
+DS3  &  0.789 & -0.714 &    0.856 &  0.772 \\
+DS4  &  1.645 &  0.906 &    1.685 &  1.621 \\
+DS5  &  0.910 &  2.870 &    0.890 &  0.854 \\
+DS6  &  1.560 &  2.630 &    1.653 &  1.555 \\
+DS7  & 18.630 &  8.422 &   18.348 & 18.321 \\
+DS8  &  7.931 &  4.302 &    8.677 &  6.977 \\
+DS9  &  0.133 & -8.854 &    3.808 &  0.025 \\
+DS10 & 15.596 &  9.682 &   15.849 & 15.538 \\
+DS11 &  6.142 &  1.630 &    6.145 &  6.048 \\
+DS12 &  2.092 &  7.139 &    2.291 &  2.133 \\
+DS13 &  2.509 &  0.619 &    2.480 &  2.504 \\
+DS14 &  2.218 &  6.824 &    1.879 &  2.143 \\
+DS15 & 15.353 & -1.663 &  -37.406 & -0.000 \\
+DS16 & 14.699 & -0.774 &  -45.084 & -0.000 \\
+DS17 & -2.600 & -16.293 & -387.737 &  0.000 \\
+DS18 &  6.565 & -1.799 &   -2.225 & -0.000 \\
+DS19 &  6.518 & -1.574 &  -68.648 & -0.000 \\
+DS20 &  5.360 & -1.447 &  -87.209 & -0.000 \\
+DS21 & 12.414 & -1.494 & -123.507 & -0.000 \\
+\bottomrule
+\end{longtable}
+
+The original DKASC systems are stable across nuisance specifications, supporting the interpretation that their weather-adjusted drift signal is robust. Several DKASC Other systems are also stable, including high-alarm cases such as DS7 and DS10. In contrast, the Yulara systems show strong sensitivity to nuisance specification. The extremely large negative Ridge/Ridge values are not interpreted as meaningful performance estimates; they indicate that a simple linear nuisance adjustment fails for these systems. Therefore, the baseline RF/RF estimates for Yulara should be treated primarily as monitoring alarms rather than degradation rates.
+
+\subsection{Nuisance diagnostics}
+\label{subsec:nuisance-results}
+
+Table~\ref{tab:nuisance} reports out-of-fold nuisance diagnostics for the baseline RF/RF configuration. The outcome nuisance $R^2_Y$ measures how well daily energy is predicted from the weather covariates. Systems with negative $R^2_Y$ are retained for monitoring, but their estimates are not treated as reliable degradation estimates.
+
+\begin{longtable}{lrrr}
+\caption{Out-of-fold nuisance diagnostics for the baseline RF/RF configuration.}
+\label{tab:nuisance}\\
+\toprule
+System & $R^2_Y$ & $R^2_D$ & $\mathrm{Var}(\widetilde{D})$ \\
+\midrule
+\endfirsthead
+\toprule
+System & $R^2_Y$ & $R^2_D$ & $\mathrm{Var}(\widetilde{D})$ \\
+\midrule
+\endhead
+DS1  &  0.816 & -0.661 & 0.166 \\
+DS2  &  0.873 & -0.649 & 0.165 \\
+DS3  &  0.912 & -0.640 & 0.164 \\
+DS4  &  0.797 & -0.659 & 0.166 \\
+DS5  &  0.839 & -0.634 & 0.163 \\
+DS6  &  0.293 & -0.648 & 0.165 \\
+DS7  & -0.843 & -0.860 & 0.185 \\
+DS8  & -0.071 &  0.154 & 0.085 \\
+DS9  &  0.273 & -0.840 & 0.181 \\
+DS10 & -0.337 & -0.672 & 0.179 \\
+DS11 & -0.066 & -0.644 & 0.164 \\
+DS12 &  0.360 & -0.694 & 0.181 \\
+DS13 &  0.383 & -0.666 & 0.166 \\
+DS14 &  0.172 & -0.611 & 0.162 \\
+DS15 & -0.305 & -0.778 & 0.196 \\
+DS16 & -0.277 & -0.797 & 0.199 \\
+DS17 &  0.498 & -0.792 & 0.199 \\
+DS18 & -0.051 & -0.746 & 0.196 \\
+DS19 & -0.006 & -0.807 & 0.200 \\
+DS20 &  0.040 & -0.760 & 0.195 \\
+DS21 & -0.373 & -0.794 & 0.196 \\
+\bottomrule
+\end{longtable}
+
+The four original DKASC systems show strong outcome nuisance performance, with $R^2_Y$ between 0.797 and 0.912. This supports the reliability of the adjustment for those systems. Several DKASC Other and Yulara systems show low or negative $R^2_Y$, indicating that the available weather covariates do not explain daily production sufficiently well. These systems should be prioritized for operational review rather than interpreted as clean degradation estimates.
+
+\subsection{Representative diagnostic cases}
+\label{subsec:representative-cases}
+
+Figure~\ref{fig:case-taxonomy} summarizes four representative interpretation profiles: a stable degradation-compatible case, a no-evidence case, an apparent-gain case, and an operational-drift alarm. The purpose of this figure is not to replace time-series inspection, but to make explicit how the proposed monitoring framework separates different types of results.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+box/.style={draw, rounded corners, align=center, minimum width=3.1cm, minimum height=1.4cm, font=\small},
+arrow/.style={-Latex, thick}
+]
+\node[box] (stable) {Stable drift\\DS1--DS4\\0.789--1.741\%/yr};
+\node[box, right=0.7cm of stable] (noev) {No evidence\\DS9\\CI includes zero};
+\node[box, right=0.7cm of noev] (gain) {Apparent gain\\DS17\\negative drift};
+\node[box, right=0.7cm of gain] (alarm) {Operational alarm\\DS7, DS10, DS15\\extreme drift};
+
+\node[box, below=0.9cm of stable, minimum width=3.1cm] (stablea) {degradation-compatible\\requires validation};
+\node[box, below=0.9cm of noev, minimum width=3.1cm] (noeva) {insufficient evidence\\monitor only};
+\node[box, below=0.9cm of gain, minimum width=3.1cm] (gaina) {possible recovery\\or data/configuration change};
+\node[box, below=0.9cm of alarm, minimum width=3.1cm] (alarma) {inspect availability,\\soiling, sensors, O\&M};
+
+\draw[arrow] (stable) -- (stablea);
+\draw[arrow] (noev) -- (noeva);
+\draw[arrow] (gain) -- (gaina);
+\draw[arrow] (alarm) -- (alarma);
+\end{tikzpicture}
+\caption{Interpretation taxonomy for representative DML outcomes.}
+\label{fig:case-taxonomy}
+\textbf{Alt text:} Diagram with four representative result types. Stable drift cases are degradation-compatible but require validation. DS9 is a no-evidence case. DS17 is an apparent-gain case. Systems such as DS7, DS10, and DS15 are operational alarms requiring inspection of availability, soiling, sensors, and maintenance records.
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The proposed DML framework estimates weather-adjusted temporal performance drift. It should not be interpreted as a direct estimator of pure physical module degradation. The estimator first removes the component of daily energy that can be predicted from GHI, ambient temperature, and rainfall, and then estimates the remaining temporal association. This is more informative than a raw trend, but it remains conditional on a limited covariate set.
+
+Several systems show rates that are physically too high for normal module degradation. These values are better interpreted as system-level operational drift. Possible explanations include inverter outages, reduced availability, maintenance events, soiling accumulation, curtailment, clipping, sensor changes, data-quality problems, or configuration changes. Rainfall may partially proxy cleaning and soiling dynamics, but it is not a substitute for direct soiling or maintenance information.
+
+The distinction between degradation, performance loss, and operational drift is central. Degradation refers to physical deterioration of PV modules. Performance loss refers to reduced system output, whatever its cause. Operational drift refers to any systematic temporal change in the mapping from environmental conditions to measured energy. The proposed DML estimator is best understood as estimating weather-adjusted operational performance drift. In well-behaved systems with good nuisance diagnostics and stable robustness checks, this drift may be degradation-compatible. In systems with extreme rates, poor nuisance diagnostics, or unstable robustness, it should be treated as an alarm.
+
+The comparison with YoY reinforces this interpretation. YoY summarizes interannual changes under a conventional trend logic, whereas DML estimates a residualized temporal association after weather adjustment. Disagreement between YoY and DML does not necessarily imply that either method is wrong. Instead, it reveals that the inferred trend is sensitive to the normalization and adjustment strategy. Agreement between methods is stronger evidence of persistent performance loss.
+
+The method is useful for PV monitoring because it can be deployed with low data requirements. It provides a scalable screening layer for fleets where only daily energy and basic weather variables are consistently available. A practical workflow would compute DML drift estimates, flag systems with moderate stable losses, extreme losses, negative rates, non-significant estimates, poor nuisance diagnostics, or strong robustness sensitivity, and then inspect flagged systems using engineering data such as maintenance logs, inverter availability, clipping indicators, sensor metadata, and cleaning records.
+
+The main limitation is that the covariate set is incomplete. Future versions should incorporate measured plane-of-array irradiance, module temperature, wind speed, inverter availability, curtailment indicators, clipping diagnostics, cleaning events, and soiling proxies. A second limitation is inference. The reported intervals are nominal and do not fully account for temporal dependence. More conservative uncertainty quantification should use HAC standard errors, block bootstrap, or year-level resampling.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+This paper presented a counterfactual and Double Machine Learning framework for estimating weather-adjusted temporal performance drift in PV systems. Building on a previous cross-year counterfactual simulation approach, the proposed method formulates long-term PV monitoring as an orthogonal ML problem. Daily energy production is treated as the outcome, normalized calendar time as the temporal exposure, and meteorological variables as observed controls. By residualizing both production and time with respect to weather, the method estimates the temporal drift that remains after conditioning on global horizontal irradiance, ambient temperature, and rainfall.
+
+The empirical analysis covered 21 Australian PV systems. For the four original DKASC systems, the DML estimates range from 0.789\% to 1.741\% per year, closely matching the 0.75--1.75\% range obtained in the conference version using cross-year counterfactual simulation. This agreement supports the consistency of the weather-adjusted temporal signal in the original case study. The extended systems show greater heterogeneity, including moderate stable drift, non-significant drift, apparent gain, and several extreme operational-drift alarms.
+
+The results demonstrate the usefulness and limits of the approach. DML provides a scalable diagnostic layer for identifying weather-adjusted temporal drift, but it does not by itself isolate physical module degradation. Large or unstable rates may reflect unobserved operational factors such as soiling, maintenance, inverter availability, curtailment, clipping, sensor changes, or data-quality issues. Therefore, the method should be used together with conventional PLR workflows and engineering domain knowledge.
+
+Future work will incorporate richer operational covariates, fully implemented sensor-based and clear-sky RdTools comparisons, conservative time-series uncertainty quantification, nonlinear or time-varying drift models, and validation across additional climates, technologies, and plant scales. Overall, the proposed framework provides a counterfactual and orthogonal ML complement to conventional PV performance-loss analysis, especially for low-data fleet monitoring and diagnostic prioritization.
+
+\section*{Acknowledgements}
+
+The authors would like to thank the Spanish Ministry of Science and Innovation for the support within the projects PID2020-117954RB-C22 and PID2023-146037OB-C21 funded by MICIU/AEI/10.13039/501100011033. This work is also supported by TED2021-131311B-C21 funded by MICIU/AEI/10.13039/501100011033 and the European Union NextGenerationEU/PRTR.
+
+\section*{Data and code availability}
+
+The PV datasets used in this study are based on public Australian PV monitoring data, including DKASC systems. The final analysis repository will be provided upon submission or acceptance.
+
+\section*{Conflict of interest}
+
+The authors declare no conflict of interest.
+
+\bibliographystyle{plainnat}
+\bibliography{sample}
+
+\appendix
+
+\section{Extension over the SOCO 2025 conference version}
+\label{app:extension}
+
+This manuscript is an extended and updated version of the SOCO 2025 contribution. The conference paper introduced cross-year counterfactual simulation on four DKASC systems. The present version adds: (i) a DML orthogonalization estimator; (ii) an expanded evaluation on 21 systems; (iii) YoY benchmarking; (iv) nuisance-learner robustness; (v) nuisance diagnostics; and (vi) a cautious interpretation framework distinguishing physical degradation, system-level performance loss, and weather-adjusted operational drift.
+
+\section{Extended system metadata}
+\label{app:metadata}
+
+Table~\ref{tab:extended-metadata} provides the metadata currently used for reproducibility. Hardware metadata for the additional DKASC and Yulara systems was completed from the public DKA Solar Centre source pages. For compactness, the notes column reports the public source identifier, mounting type, and module configuration when available.
+
+{\footnotesize
+\begin{longtable}{@{}llrrp{2.6cm}p{5.0cm}@{}}
+\caption{Metadata for the 21 PV systems.}
+\label{tab:extended-metadata}\\
+\toprule
+System & Group & Years & Valid days & Nominal power / technology & Notes \\
+\midrule
+\endfirsthead
+\toprule
+System & Group & Years & Valid days & Nominal power / technology & Notes \\
+\midrule
+\endhead
+DS1  & DKASC       & 2011--2021 & 3979 & 4.95 kW / Poly-Si & Site 3, BP Solar, roof mount, 30 $\times$ BP 3165 \\
+DS2  & DKASC       & 2011--2021 & 3979 & 5.10 kW / Mono-Si & Site 10, BP Solar, fixed ground mount, 30 $\times$ BP 4170N \\
+DS3  & DKASC       & 2011--2021 & 3979 & 4.95 kW / Poly-Si & Site 21, BP Solar, fixed ground mount, 30 $\times$ BP 3165N \\
+DS4  & DKASC       & 2011--2021 & 3979 & 5.04 kW / Poly-Si & Site 16, Sungrid, fixed ground mount, 18 $\times$ SG-280P6 \\
+DS5  & DKASC Other & 2011--2021 & 3909 & 5.40 kW / CdTe & Site 23, Calyxo, fixed ground mount, 108 $\times$ CX-50 \\
+DS6  & DKASC Other & 2011--2021 & 3979 & 6.30 kW / HIT hybrid silicon & Site 17, Sanyo, fixed ground mount, 30 $\times$ HIP-210NKHE5 \\
+DS7  & DKASC Other & 2011--2021 & 3979 & 26.52 kW / Mono-Si & Site 2, eco-Kinetics, dual-axis tracker, 156 $\times$ ECOKES 170M \\
+DS8  & DKASC Other & 2011--2021 & 3977 & 6.96 kW / CdTe & Site 7, First Solar, fixed ground mount, 96 $\times$ FS-272 \\
+DS9  & DKASC Other & 2011--2021 & 3981 & 2.16 kW / Poly-Si & Site 4, Kyocera, dual-axis tracker, 2 $\times$ 8 KD135GX-LP \\
+DS10 & DKASC Other & 2014--2021 & 2884 & 23.40 kW / Mono-Si & Site 1B, Trina, dual-axis tracker, 4 $\times$ 30 TSM-195DC01A \\
+DS11 & DKASC Other & 2011--2021 & 3979 & 5.40 kW / Poly-Si & Site 14, Kyocera, single-axis tracker, 5 $\times$ 8 KD135GX-LP \\
+DS12 & DKASC Other & 2014--2021 & 2884 & 10.50 kW / Mono-Si & Site 1A, Trina, dual-axis tracker, 2 $\times$ 30 TSM-175DC01 \\
+DS13 & DKASC Other & 2011--2021 & 3979 & 6.00 kW / Amorphous Si & Site 8, Kaneka, fixed ground mount, 100 $\times$ G-EA060 \\
+DS14 & DKASC Other & 2011--2021 & 3795 & 16.80 kW / CPV & Site 22, SolFocus, dual-axis tracker, 2 $\times$ 560 mirror units \\
+DS15 & Yulara      & 2016--2021 & 2035 & 226.80 kW / Poly-Si & Service Station, fixed ground mount, 720 $\times$ Jinko Solar JKM315PP \\
+DS16 & Yulara      & 2016--2021 & 2039 & 327.60 kW / Poly-Si & Laundry, fixed ground mount, 1040 $\times$ Jinko Solar JKM315PP \\
+DS17 & Yulara      & 2016--2021 & 2043 & 105.90 kW / Mono-Si & Connellan Airport, fixed roof mount, 326 $\times$ SPR-327NE modules \\
+DS18 & Yulara      & 2016--2021 & 1939 & 45.78 kW / Mono-Si & Sails in the Desert 3-C, fixed roof mount, 140 $\times$ SunPower SPR-327NE \\
+DS19 & Yulara      & 2016--2021 & 2039 & 22.56 kW / Mono-Si & Sails in the Desert 3-A, fixed roof mount, 69 $\times$ SunPower SPR-327NE \\
+DS20 & Yulara      & 2016--2021 & 2041 & 38.26 kW / Mono-Si & Sails in the Desert 3-B, fixed roof mount, 117 $\times$ SunPower SPR-327NE \\
+DS21 & Yulara      & 2016--2021 & 2041 & 1,058.40 kW / Poly-Si & Desert Gardens, fixed ground mount, 3360 $\times$ Jinko Solar JKM315PP \\
+\bottomrule
+\end{longtable}
+}
+
+\end{document}

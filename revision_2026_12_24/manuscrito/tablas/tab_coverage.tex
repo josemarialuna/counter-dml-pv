@@ -1,0 +1,16 @@
+\begin{table}[ht]
+\centering
+\caption{\rev{R1.2; R2.6}{Share of repetitions (\%) in which a nominal 95\% DML interval contains the reference trend, in four linear-loss scenarios. RF and Ridge are distinct configurations; these are not ordinary-regression coverage results.}}\label{tab:coverage}
+\begin{tabular}{lcccc}
+\toprule
+Interval & Alice Springs, RF & Alice Springs, Ridge & Yulara, RF & Yulara, Ridge \\
+\midrule
+Nominal & 13--14 & 18--20 & 36--39 & 38--39 \\
+HAC, 365 days & 35--36 & 56--66 & 80--81 & 84--85 \\
+HAC, 90 days & 41--45 & 78--84 & 85--86 & 89--90 \\
+HAC, automatic lag & 21--23 & 39--43 & 63--66 & 68--69 \\
+Block bootstrap & 35--36 & 69--73 & 87--88 & 92--93 \\
+Jackknife by year & -- & 84--89 & -- & 97--98 \\
+\bottomrule
+\end{tabular}
+\end{table}

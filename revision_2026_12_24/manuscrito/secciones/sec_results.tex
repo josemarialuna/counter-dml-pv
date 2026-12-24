@@ -1,0 +1,151 @@
+\section{Results}
+\label{sec:results}
+
+All rates are in \%/year relative to the initial level (Eq.~\eqref{eq:drift-conversion}) and refer to the revised specification unless stated otherwise. Positive values are losses.
+
+\rev{R1.5; R2.8, R2.17, R2.19}{Appendix~\ref{app:real-validation} adds a separately labelled reanalysis of all 21 original inputs: coverage/daytime-quality sensitivity, a common-reference counterfactual candidate, controlled reference comparisons and real-panel DoubleML checks. Its point estimates have not been combined with the earlier interval tables.}
+
+\subsection{From the submitted to the revised estimates}
+\label{subsec:reconciliation-results}
+
+Table~\ref{tab:reconciliation} (Appendix~\ref{app:reconciliation}) reconciles the two versions system by system. The submitted estimates are reproduced exactly from the recovered code. The range filter alone moves no RF/RF rate by more than 0.07 points. Averaging the weather over all rows of the day changes three systems: the alarm of DS8 was an artefact of the covariate (7.93 becomes 0.98\%/year in the submitted unit), the near-zero rate of DS9 hid a system that did not produce for years (0.13 becomes 11.85), and the rate of DS21 falls from 12.41 to 7.44. The remaining 18 systems change by less than 0.8 points. The change of unit then lowers the large rates (17.84 becomes 9.45 in DS7) and leaves the moderate ones almost unchanged.
+
+\subsection{The three estimators on the 21 systems}
+\label{subsec:main-results}
+
+Table~\ref{tab:main-rates} and Figure~\ref{fig:rates} give the three estimates of every system on the same days, the DML rate on full-production days and the RdTools native-workflow rate. The CF column retains the historical changing-reference estimator for audit; a fixed-reference sensitivity is reported in Appendix~\ref{app:real-validation}.
+
+\input{tablas/tab_main_rates}
+
+\begin{figure}[ht]
+\centering
+\input{tablas/fig_rates}
+\caption{Weather-adjusted drift of the 21 systems with the three estimators on the same days. \rev{R1.2; R2.6, R2.21}{Bars are nominal 95\% HAC intervals of the DML rate (365-day lag); simulated coverage is below 95\%.} The solid line marks zero and the dashed line the 5\%/year alarm threshold.}
+\label{fig:rates}
+\end{figure}
+
+\rev{R2.1; R2.8}{\emph{The existing point estimates are close in DS1--DS5.}} In DS1--DS5 the three rates of a system differ by at most 0.10 points, and the counterfactual lies 0.05 to 0.08 points above DML in all five. In the fourteen Alice Springs systems the counterfactual differs from DML by at most 0.25 points, except in DS9 (0.47, on a rate above 7\%/year), and the regression differs from DML by at most 0.17 points, except in DS9 (0.35). The agreement includes the largest rates: DS7 gives 9.45, 9.46 and 9.42 and DS10 gives 10.00, 10.04 and 10.07. Over the 21 systems the rank correlation between DML and the counterfactual is 0.99 and no pair has opposite signs.
+
+At Yulara, with six years, the dispersion is larger. The regression differs from DML by up to 0.42 points (DS15) and the counterfactual by about 0.4 to 0.7 points in DS15, DS16 and DS19--DS21, on rates between 5 and 11\%/year. Two systems stand apart: DS18 (counterfactual 7.80, DML 5.77) and DS17 ($-1.25$ and $-2.50$). In the simulation, differences of this size between two estimators applied to the same Yulara series are common (median 0.69 points, 95th percentile 1.45), so the observed differences in DS15, DS16, DS19--DS21 and DS17 fall within this simulated range; this does not establish noise as their real-data cause; that of DS18 is exceeded in only 0.4\% of the repetitions. DS18 is the only system with missing data inside the year of the outage described in Section~\ref{subsec:alarms-results} (no records from 21 February to 31 May 2020). The counterfactual gives each year the same weight, whereas the regression and DML weight each day; a regression weighted by the inverse of the number of days of each year gives 6.87 instead of 5.83, which accounts for half of the gap. The difference of DS17 with respect to the regression (1.53 points) is exceeded in 1.2\% of the simulated repetitions and is sensitive to reference and training choices, as quantified in Appendix~\ref{app:real-validation}.
+
+\emph{The window matters more than the estimator at Yulara.} With the conference rule, which requires 300 valid days per year, Yulara loses 2016. On those five years the three estimators give 13.6 to 14.0\%/year in DS15, against 10.6 to 11.0 with six years, and 1.3 to 1.6 in DS18, which also loses 2020.
+
+\emph{System-by-system comparison with the conference paper.} The conference paper reported 1.75, 0.89, 0.75 and 1.50\%/year for DS1--DS4 with the counterfactual method. The same algorithm on the revised panel and under the conference rule gives 1.77, 0.92, 0.78 and 1.52, and DML gives 1.71, 0.86, 0.72 and 1.49. The largest difference between the conference value and the DML value is 0.04 points. This reconciles the historical estimates; it does not validate accuracy, especially given the changing-reference artifact in that construction.
+
+\rev{R1.1; R2.17}{\emph{Two rates per system.} Restricting the estimation to full-production days reveals sensitivity to the selection of observations.} The rate collapses where the drift is an outage: the six Yulara systems other than DS17 go from 4.9--11.0 to between $-0.6$ and 1.1\%/year, and DS9 from 7.46 to 1.04. It does not change where capacity is lost without outages (DS7: 9.45 and 9.48; DS10: 10.00 and 9.99). And it does not change, and is small, \rev{R2.5}{where the two selections yield similar rates (DS1--DS5 and DS12, within 0.03 points).} DS6, DS11 and DS13 are intermediate cases, \rev{R1.1; R2.17}{with differences of 0.9 to 1.4 points associated with the change of selection, without identifying an availability effect.} The second rate of DS9 and DS14 rests on few days (1,136 of 3,979 and 2,211 of 3,794).
+
+\subsection{What the DML construction adds}
+\label{subsec:estimators-results}
+
+Table~\ref{tab:estimators} compares four estimators on the same days: the raw trend of daily energy (A), the linear regression (L), the out-of-fold energy residual regressed on centred time without residualizing time (B), and DML (C). B and C share exactly the same energy predictions.
+
+\input{tablas/tab_estimators}
+
+Three results follow. First, the weather adjustment is what moves the rate: from A to C there are 0.67 to 0.86 points in DS1--DS5. In DS2, DS3 and DS5 the raw energy has no trend at all (0.11, $-0.06$ and 0.00\%/year); their whole estimated loss comes from the fact that measured irradiance rises over the window, which makes the stability of the irradiance sensor decisive (Section~\ref{subsec:reliable-systems}).
+
+\rev{R2.1}{Second, using the same outcome predictions but leaving time unresidualized changes the estimating equation: estimator B exceeds C by 16 to 28\%, 23\% on average. The time-model diagnostics are consistent with chronological extrapolation: out-of-fold $R^2_D$ is about $-0.65$ for eleven-year Alice Springs panels, $-0.70$ for eight-year panels and $-0.80$ at Yulara, compared with $-0.52$ to $-0.54$ for the training-mean predictor. The variance of $\widetilde D$ exceeds that of $D$ by 65 to 80\%. These observations explain why residualizing time matters for this implementation, but do not prove that the nuisance model is well specified or that DML is needed for the task.}
+
+\rev{R2.1; R2.6}{Third, ordinary regression differs from DML by less than 0.06 points in DS1--DS5 and by at most 0.42 points over the 21 systems. The tested simulations also show similar error patterns. We find no clear practical advantage of DML for these point estimates. This finding is specific to the tested covariates, windows and scenarios; it neither proves that the linear response is correct nor validates ordinary-regression confidence intervals.}
+
+\subsection{Robustness}
+\label{subsec:robustness-results}
+
+\emph{Learners.} Over a grid of five combinations of learners for the energy and time models (random forest, Ridge and gradient boosting), the range of the rate has a median of 0.32 points per system, is at most 0.16 points in DS1--DS5 and reaches its maximum, 1.40 points, in DS15, on a rate of 11\%/year. With the sensor error codes removed, the Ridge-based configurations no longer return the values of exactly zero and of $-387.7$\%/year that the submitted version reported for Yulara.
+
+\emph{Folds, time scale and seed.} Folds made of complete calendar years, with or without a 30-day gap around the held-out year, change the RF/RF rate by at most 0.03 points in DS1--DS5 and by at most 0.23 points in any system (DS9). Using the continuous date instead of the calendar year changes DS1--DS5 by less than 0.04 points. Across ten seeds the range is between 0.004 and 0.11 points. The column ``Spec.\ range'' of Table~\ref{tab:classification} gives, for every system, the range over the 13 specifications that combine learners, folds and time scale.
+
+\emph{Additional covariates.} The additional covariates exist only for part of the systems or of the window, so each set is compared with the base covariates on the same days; the differences in this paragraph are in the unit of the submitted version, which nearly coincides with the unit of this paper for rates below 3\%/year. Days since the last rain, a soiling proxy, change DS1--DS5 by at most 0.03 points. Adding diffuse irradiance to the global one improves the energy fit (the out-of-fold $R^2$ of the concentrating system DS14 rises from 0.46 to 0.59) and changes the rates by at most 0.13 points, except in DS9 (0.58). The tilted irradiance of Alice Springs, available from 2013, fits worse than the horizontal one ($R^2$ of DS3: 0.82 against 0.89) and lowers DS1--DS5 by 0.11 to 0.19 points. At Yulara the additional pyranometer and wind change the rates by at most 0.21 points. Wind and humidity can only be used up to 2016 at Alice Springs. Covariates derived from the power itself (data coverage and fraction of the day in production) absorb the outages: with them \rev{R1.4; R2.11}{the six outage-affected Yulara systems fall} to between $-0.5$ and 1.8\%/year, in agreement with the restriction to full-production days. \rev{R1.1; R2.3}{These are descriptive sensitivity fits with outcome-derived covariates; they do not identify a causal decomposition.}
+
+\subsection{Uncertainty}
+\label{subsec:uncertainty-results}
+
+\input{tablas/tab_intervals}
+
+Table~\ref{tab:intervals} shows that the nominal intervals of the submitted version were far too narrow. The HAC standard error with a 365-day lag is between 1.9 and 10.9 times the nominal one. The interval end points are converted to the unit of this paper with the transformation of Section~\ref{subsec:annualization}. In DS1--DS5 every interval excludes zero, including the jackknife over years (DS3: 0.72, HAC 0.53--0.91, jackknife 0.32--1.10). With the HAC interval, zero is included in DS8, DS12, DS18 and DS20; with the jackknife, in twelve systems. The four largest rates (DS7, DS10, DS15 and DS16) exclude zero with every interval, although the jackknife intervals of the Yulara systems are extremely wide: with six years, removing one year changes the estimate completely.
+
+\rev{R1.2; R2.6, R2.13}{Table~\ref{tab:coverage} assesses interval coverage against the imposed trend. For RF-based DML, nominal intervals cover only 13--14\% at Alice Springs and 36--39\% at Yulara. HAC with a 365-day lag raises these to 35--36\% and 80--81\%, respectively, still below 95\%. The higher 97--98\% jackknife coverage at Yulara is reported for the Ridge configuration; the corresponding RF entries are unavailable. These results do not validate the current confidence labels. An interval excluding zero is insufficient evidence of a small non-zero drift when bias and undercoverage persist. Appendix~\ref{app:closure} now supplies that assessment for OLS: 365-day HAC coverage is only 58--63\% at Alice Springs and 85--86\% at Yulara in the linear-loss scenarios. Seasonal terms improve some cases but do not validate nominal 95\% coverage. We therefore do not recommend switching to OLS as a remedy for inference.}
+
+\input{tablas/tab_coverage}
+
+\subsection{Validation with known loss}
+\label{subsec:validation}
+
+\input{tablas/tab_simulation}
+
+\rev{R2.7}{\emph{The linear-loss simulations show similar bias across imposed slopes.}} In the scenarios with linear loss (Table~\ref{tab:simulation}), DML lies 0.20 to 0.23 points below the true loss at Alice Springs and 0.38 to 0.42 points below it at Yulara, whatever the size of the loss. The regression and the counterfactual behave in the same way. The standard deviation across repetitions is about 0.1 points at Alice Springs, with eleven years, and about 1.5 points at Yulara, with six years and a noisier base system: these simulations give poor precision for a moderate loss at Yulara. Without weather adjustment the raw trend is wrong by more than one point at both sites, because measured irradiance rises over the window.
+
+\emph{The bias is seasonal.} Without noise, and with no loss imposed, every estimator returns 0.00 at Alice Springs, and so it does when the noise is shuffled in time. The noise, taken from real residuals, has a seasonal pattern: real energy is 0.88 times the physical model in December and January and 1.18 times in June, as expected for tilted modules when horizontal irradiance is used. The pattern reduces the fitted coefficient of irradiance by 13\%, and since irradiance rises over the window, the unadjusted part appears as a gain. \rev{R2.7; R2.11}{This mechanism affects the tested estimators in the specified simulation; it is not a result for every possible irradiance-adjustment model.} Adding the first annual harmonic to the covariates removes most of it at Alice Springs (Table~\ref{tab:season-sim}, Appendix~\ref{app:season}): in the linear scenarios the bias of the regression goes from about $-0.2$ to $-0.07$ points, and to $-0.02$ with the interaction with irradiance. At Yulara the correction is not distinguishable from noise.
+
+\rev{R1.3; R2.5, R2.7}{\emph{Steps and outages affect the fitted trend.} With a permanent 15\% step, the three estimates are 1.77--1.84\%/year at Alice Springs, compared with a reference slope of 2.00. With the 270-day outage they are 0.94--1.03, compared with a reference slope of 1.19. These comparisons concern the linear projection of the performance trajectory. They do not measure the total missing energy or show that an outage is captured ``in full'': shifting the same outage within the window changes its contribution to the slope.}
+
+\emph{A drifting sensor and data gaps bias the three estimators.} An irradiance reading that grows 1\%/year, with no loss at all, produces apparent losses of 0.41 (DML) to 0.58\%/year (regression) at Alice Springs. Cross-fitting and the residualization of time do not protect against a covariate with a spurious trend. Data gaps shift the rates by 0.3 to 0.5 points with respect to the same loss without gaps, because a day with missing readings counts only the energy that was recorded.
+
+\emph{An outage in a short window produces alarm-sized rates without degradation.} At Alice Springs no repetition of any scenario exceeds 3\%/year. At Yulara, with the outage scenario, DML exceeds 3\%/year in 69\% of the repetitions and 5\%/year in 16\%, which is what the real Yulara data show.
+
+\rev{R1.3; R2.7, R2.10}{\emph{The YoY estimator.} With exact normalization by the simulation generator, RdTools YoY has bias between $-0.01$ and 0.03 points for a constant loss, with standard deviations of 0.06--0.10 points at Alice Springs and 0.5--0.6 at Yulara. This favourable benchmark does not include uncertainty in weather normalization. For non-linear trajectories, YoY and a fitted slope summarize different features: in the outage scenario YoY returns 0.51 against a reference slope of 1.19 at Alice Springs, and 0.24 against 3.68 at Yulara; in the step scenario it returns 0.38 against 2.00 at Alice Springs. These are differences between temporal summaries, not fractions of recovered energy. The specified data-gap scenario leaves YoY largely unchanged, while sensor drift produces apparent losses of 0.90 and 0.96 per imposed 1\%/year.}
+
+\subsection{Comparison with RdTools}
+\label{subsec:rdtools-results}
+
+\input{tablas/tab_rdtools}
+
+\rev{R1.3; R2.10}{Table~\ref{tab:rdtools} reports the native-workflow comparison for provenance; the exact matched-daily comparison is in Appendix~\ref{app:closure}, Table~\ref{tab:matched-rdtools}. The station- and satellite-DML fits use the intersection with the years selected by RdTools. The full-production column uses its own window, and DS10 and DS12 have one fewer year in the daily panel. Thus this native-workflow table is not used to isolate estimator differences. The new comparison recomputes all three methods on common dates rather than reusing those point estimates or intervals.}
+
+
+\emph{Native-workflow differences motivate the matched analysis.} In DS1--DS5, with the same retained years but potentially different days, DML is 0.41 points above RdTools on average (0.12 to 0.90). With the satellite irradiance the mean difference falls to 0.17 points, and is 0.10 or less in DS1, DS3 and DS5: \rev{R1.3; R2.12, R2.14}{this is sensitivity to the irradiance reference (Section~\ref{subsec:reliable-systems}), consistent with but not proof of sensor drift as the cause.} The difference in DS4 (0.62 points with the satellite irradiance) remains unexplained; it is the only one of the five systems in which the block-bootstrap interval of RdTools does not contain the DML rate.
+
+\rev{R1.2, R1.3; R2.6, R2.10}{\emph{Block resampling produces wider intervals.} The median width of the reported 95\% simple-resampling interval is 0.57 points, compared with 3.09 points under circular block resampling. The latter includes zero in 14 of the 21 systems. Greater width alone does not establish which interval is calibrated on real data. Comparisons with the existing full-production DML column are descriptive because its windows are not fully matched.}
+
+\emph{The temporal summaries respond differently to abrupt losses.} At Yulara it gives between $-0.4$ and 1.5\%/year in the seven systems, where DML gives 4.9 to 11.0 in the six systems with the outage and between $-0.6$ and 1.1 on their full-production days. In DS7 and DS10 it gives 5.85 and 1.31, where the three estimators give about 9.5 and 10.0 with or without outage days. \rev{R2.10}{The normalized series retains evidence of the episodes, so removal of every low-output day is not an adequate explanation.} The normalized series of RdTools contains the losses: in DS15 the filters keep 354 days of 2020, with a median normalized performance of 0.013, and in DS10 the annual median falls from 1.20 in 2016 to 0.44 in 2020. \rev{R2.10}{Both the temporal estimator and the usable comparison years matter:} the median of the year-on-year changes is insensitive to losses that are concentrated in a few years, and a year that fails the coverage filter (2019 at Alice Springs) removes the comparisons that would see the fall. The value for DS9 ($-8.60$) is not interpretable, since the system barely produces in four of the years.
+
+Table~\ref{tab:injection} confirms this reading with losses imposed on real data and run through the complete RdTools chain. To a linear loss RdTools responds like the three estimators (0.83 to 0.96 per imposed point in DS1--DS4; the shortfall with respect to one is a second-order effect common to all, since the imposed loss multiplies the one the system already had). \rev{R2.7; R2.10}{Its rate change after a step or partial outage is smaller than the slope of the imposed factor. A near-total outage (99\% reduction) of six months followed by recovery lowers its rate in DS1--DS4,} while the rates of the three estimators rise by 2.4 to 2.7 points. A possible mechanism, not independently established by this injection experiment, is that the filters remove only part of the outage days, and since 2019 is not among the selected years, the remaining days are compared only with 2021, where they appear as a recovery. In DS17 RdTools responds more, but on a poor series (its block-bootstrap interval goes from $-8.8$ to 8.3).
+
+\input{tablas/tab_injection}
+
+The comparison of the submitted version with a YoY computed on raw annual energy is kept only as a naive reference (Appendix~\ref{app:yoy}): that comparator has the opposite sign to the revised DML rate in nine systems because it is the median of a few annual changes of unadjusted energy.
+
+\subsection{What the large rates are}
+\label{subsec:alarms-results}
+
+\rev{R1.4; R2.11}{Eight systems exceed 5\%/year: DS7, DS9, DS10, DS15, DS16, DS18, DS19 and DS21. DS20 is outage-affected but has a rate of 4.88\%/year and is not an alarm under this threshold.} Figure~\ref{fig:residuals} shows the monthly mean of the energy residual, energy minus its out-of-fold weather prediction, for four representative systems.
+
+\begin{figure}[ht]
+\centering
+\input{tablas/fig_residuals}
+\caption{Monthly mean of the residual of the energy model, in percent of the mean daily energy of each system. \rev{R2.5; R2.21}{DS3: time-varying residual trend.} DS7: loss of capacity. DS15: outage in 2020 and at the end of 2021. DS17: the Yulara plant with an apparent gain.}
+\label{fig:residuals}
+\end{figure}
+
+\emph{Yulara: a simultaneous outage.} From June to November 2020, DS15, DS16 and DS18--DS21 produce between 0.4 and 1.7\% of the expected energy, with the data present. DS15 and DS16 stop again from September to December 2021. In the same months DS17, the 1~MW plant, produces between 9 and 91\% more than expected. A level shift is preferred to a straight line in all seven systems, with the change located in May 2020 in six of them and in February 2020 in DS18, whose records are missing from 21 February to 31 May. Without 2020 the rates of DS18--DS21 are between 0.0 and 1.7\%/year, and those of DS15 and DS16, which keep the 2021 outage, are 8.6 and 8.4. The public pages of the operator do not document the episode. The pattern, six plants stopped while the largest one produces more, suggests curtailment in an isolated grid, but we have no confirmation of the cause. \rev{R1.4; R2.5}{The large changes are dominated by this operational episode; they cannot be interpreted as pure module degradation.}
+
+\rev{R1.4; R2.1, R2.5, R2.17}{Appendix~\ref{app:closure} tests the two Yulara episode windows jointly in all seven systems and repeats the analysis at 90\% coverage. Excluding both windows reduces DS15/DS16 DML rates to 3.89/3.28\%/year, but also changes DS17 from $-2.50$ to $+2.35$. OLS exhibits the same dependence. The removed periods cannot simply be labelled missing telemetry: many contain measured near-zero production. These post-hoc fits are influence diagnostics, not replacement degradation estimates.}
+
+\emph{Alice Springs: two losses of capacity and several outages.} The operator's notes document the two largest rates. In DS7 the tracker was deactivated in September 2012, a module was damaged in a storm in 2015 and two of the three inverters were not operating in November 2018; mean energy falls from 167~kWh/day in 2011 to about 44 from 2019, without stopped days. In DS10 the notes report failed inverters and trackers that failed progressively; energy is stable at 145~kWh/day in 2014--2016 and then falls every year to about 60. DS9 was disconnected for another project between May 2013 and October 2017 and did not produce in more than 260 days of each year from 2014 to 2016, and again in 2020. DS8 is a control case: its inverter was out of service from 13 November 2015 to 8 June 2016 and from January to June 2018, and without those two episodes its rate is 0.15\%/year. DS11 falls until 2016, recovers and stops in 2021; DS13 is flat until 2020 and has full production in only 68\% of the days of 2021.
+
+\rev{R1.4; R2.11}{\emph{Trackers.} Five of the eight alarms are fixed Yulara plants (DS15, DS16, DS18, DS19 and DS21); the sixth affected plant, DS20, is below the 5\% threshold. Large rates are therefore not exclusive to trackers. DS7 includes observations before its tracker was deactivated in September 2012, and DS10 and DS12 experienced progressive failures. With this small heterogeneous sample, these observations cannot establish or rule out an association between mounting and drift. They do require explicit attention to mounting and operational changes when choosing the irradiance model.}
+
+\subsection{Moderate rates and temporal changes in DS1--DS5}
+\label{subsec:reliable-systems}
+
+\rev{R2.5; R2.13, R2.14}{The preceding-panel rates of DS1--DS5 range from 0.72 to 1.71\%/year. Their sensitivity to irradiance references and temporal windows requires closer examination; this subset is not a validated reliability or degradation class.}
+
+\rev{R2.2; R2.12, R2.14}{\emph{The irradiance references show a relative trend.} On 1,546 selected clear days, the ratio of station irradiance to a clear-sky model rises from 1.04 in 2011 to 1.11--1.12 in 2019--2021, or 0.64\%/year. The station-to-satellite ratio rises 0.59\%/year, whereas the corresponding Yulara diagnostic is more stable (Table~\ref{tab:sensor}). Agreement between two reference comparisons supports a sensor-stability concern. It is not an independent calibration: atmospheric variability, clear-day selection and satellite uncertainty can also contribute. Replacing station irradiance with the satellite reference reduces DS1--DS5 rates by 0.24--0.31 points (Table~\ref{tab:range}); this is a sensitivity range, not a verified correction for sensor error.}
+
+\emph{The seasonal bias acts in the opposite direction.} Time-of-year terms raise the regression rates of DS1--DS5 by 0.11 to 0.14 points, as the simulation predicts (0.13 to 0.16). DML reacts less, between $-0.04$ and 0.07 points with the station irradiance, which we cannot explain, and it becomes unstable in systems with outages (DS9: from 7.46 to 8.87), as it does in the outage scenario of the simulation; the sensitivity is therefore better read on the regression. The time-of-year terms are not a correction that can be added to the main estimate: \rev{R2.14}{with station irradiance they do not resolve its possible long-term measurement drift.} Table~\ref{tab:range} gives the four combinations of irradiance source and time-of-year terms. The DML rates lie between 1.47 and 1.72 in DS1, 0.59 and 0.94 in DS2, 0.44 and 0.72 in DS3, 1.20 and 1.50 in DS4 and 0.55 and 0.86 in DS5. No rate changes sign, no system crosses a threshold, and the range is 0.25 to 0.35 points wide.
+
+\input{tablas/tab_range}
+
+\emph{The loss of DS1--DS4 is not constant.} Table~\ref{tab:periods} gives the rates by period. With the satellite irradiance, the rates of DS1--DS4 are between $-0.4$ and 0.4\%/year in 2011--2016 and between 0.8 and 2.4 in 2016--2021, while DS5, at the same site and with the same weather station, loses 0.6\%/year in both. The difference between the windows 2013--2021 and 2011--2016 is 1.0 to 1.5 points in DS1--DS4 with DML, and 1.05 to 1.38 with the regression and the satellite irradiance. In the simulation with a constant loss of 1\%/year, the same difference, computed with the regression, lies between $-0.73$ and 0.65 in the central 95\% of the repetitions and never exceeds 1.04. \rev{R2.5; R2.14}{Replacing the irradiance source does not remove the difference between windows. This weakens a simple sensor-only explanation but does not identify the cause.} Consistently, a straight line is the preferred shape of the residual only in DS5; in DS1--DS4 two segments are preferred. The eleven-year rate of DS1--DS4 is thus the average of two different regimes. Because DS5 does not show the change, the cause appears to lie in the systems themselves, but we have not identified it.
+
+\input{tablas/tab_periods}
+
+\subsection{Diagnostic profiles}
+\label{subsec:classification-results}
+
+\input{tablas/tab_classification}
+
+\rev{R2.5; R2.6, R2.13}{Table~\ref{tab:classification} separates quantities that the earlier pass/fail screen conflated. DS1--DS4 have relatively high weather-only fit and small specification ranges, but favour two temporal segments. DS5 favours a line. Neither pattern establishes module degradation, and the nominal intervals do not resolve the demonstrated undercoverage. Removing the binary label also avoids treating a precise near-zero estimate as inherently unreliable.}
+
+\rev{R2.5; R2.12, R2.13}{DS7 and DS10 have low weather-only out-of-fold fit, documented operational changes and preferred two-segment shapes. Their descriptive full-model $R^2$, including the estimated time term, is 0.52 and 0.68, compared with 0.04--0.11 in the six outage-affected Yulara systems (Table~\ref{tab:nuisance}). These separate observations caution against a single linear degradation interpretation. The magnitude trigger is also sensitive to its chosen cut-off: at 3\%/year DS11 and DS20 join the alarm group; at 7\%/year DS18, DS19 and DS21 leave it.}
+
+\rev{R2.5; R2.17}{Figure~\ref{fig:real-residuals} extends residual inspection to every system and compares the preceding panel with the new 90\% selection. Those additional profiles supplement Table~\ref{tab:classification}; they do not supply a new significance-based classification.}

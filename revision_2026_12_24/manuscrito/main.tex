@@ -1,0 +1,113 @@
+% main.tex -- revised manuscript (IGPL submission 7)
+% The text of each section is in secciones/; tables and figures generated from
+% the result files are in tablas/ (scripts/wp8_tablas_manuscrito.py).
+\documentclass[11pt]{article}
+
+% ------------------------------------------------------------
+% Encoding, typography and layout
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+% ------------------------------------------------------------
+% Mathematics
+% ------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ------------------------------------------------------------
+% Tables
+% ------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+
+% ------------------------------------------------------------
+% Figures
+% ------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+
+% ------------------------------------------------------------
+% Algorithms
+% ------------------------------------------------------------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% ------------------------------------------------------------
+% Lists and citations
+% ------------------------------------------------------------
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+
+% ------------------------------------------------------------
+% Hyperlinks
+% ------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+% Items that the authors still have to confirm before submission.
+% Blue revisions and orange pending actions are defined centrally.
+\input{revision_marks}
+
+\title{Weather-Adjusted Performance Drift in Photovoltaic Systems: Counterfactual Simulation, Double Machine Learning and Linear Regression Compared}
+
+\author{
+Jose E. Sanchez-Lopez,
+Jos\'e Mar\'ia Luna-Romera,\\
+Daniel Mateos-Garc\'ia,
+and F. Javier Gal\'an-Sales\\[2mm]
+\small Departamento de Lenguajes y Sistemas Inform\'aticos, Universidad de Sevilla,\\
+\small Avenida de la Reina Mercedes s/n, Seville 41012, Spain
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+\revisionlegend
+
+
+\begin{abstract}
+\rev{R1.1--R1.4; R2.1, R2.5--R2.8, R2.13}{Measured photovoltaic (PV) production changes with weather, aging, outages, soiling and measurement quality. We compare cross-year counterfactual simulation, Double Machine Learning (DML) and ordinary linear regression for weather-adjusted temporal drift in 21 Australian PV systems. The outcome is recorded daily energy; the controls are horizontal irradiance, ambient temperature and rainfall. Two data-preparation defects found during revision affected the submitted estimates. In the revised panel, DML and linear regression differ by less than 0.06 percentage points/year in DS1--DS5, whose DML rates range from 0.72 to 1.71\%/year. The historical counterfactual construction has a changing-reference artifact, quantified with fixed-reference and same-training comparisons. This DML--OLS agreement supports linear regression as a simple comparator for point estimation in these data, but does not establish correct model specification or calibrated inference. Simulations show bias and substantial undercoverage of nominal 95\% intervals, even after autocorrelation adjustment. Eight systems exceed an exploratory 5\%/year alarm threshold; their records indicate major operational interruptions or capacity changes. Such slopes cannot be interpreted as pure module degradation or cumulative energy loss. Exact daily-sample comparisons with RdTools and common calendar exclusions at Yulara show sensitivity to non-linear changes, filtering and the observation window. Direct simulation of ordinary-regression intervals confirms that replacing DML does not resolve undercoverage. The principal limits are incomplete telemetry, irradiance-reference uncertainty, non-linear trajectories and the calibration of uncertainty. Additional real-data checks assess telemetry selection, expose counterfactual-reference sensitivity and verify numerical agreement with DoubleML. Diagnostic quantities are reported separately, with physical attribution requiring additional operational evidence.}
+\end{abstract}
+
+\noindent\textbf{Keywords:} photovoltaic systems; performance loss rate; temporal drift; counterfactual simulation; Double Machine Learning; linear regression; RdTools; SCADA data.
+
+\input{secciones/sec_intro_related}
+\input{secciones/sec_data_methods}
+\input{secciones/sec_results}
+\input{secciones/sec_discussion}
+
+\section*{Acknowledgements}
+
+The authors would like to thank the Spanish Ministry of Science and Innovation for the support within the projects PID2020-117954RB-C22 and PID2023-146037OB-C21 funded by MICIU/AEI/10.13039/501100011033. This work is also supported by TED2021-131311B-C21 funded by MICIU/AEI/10.13039/501100011033 and the European Union NextGenerationEU/PRTR.
+
+\section*{Data and code availability}
+
+\rev{R1.6; R2.19}{The five-minute PV and weather records are provided by the DKA Solar Centre for Alice Springs and Yulara. The satellite reference is NASA POWER daily all-sky surface shortwave downward irradiance at each site. The base analysis repository is \url{https://github.com/jossanlop/counter-dml-pv/tree/review-jose}, commit \texttt{64ad05f}. The additional revision package is publicly available at \href{https://github.com/josemarialuna/counter-dml-pv/tree/32188bcd8367a7c0e1fda517410a90fb5e7e6343/revision_2026_12_24}{\texttt{josemarialuna/counter-dml-pv}, revision commit \texttt{32188bc}}. It contains the additional analysis scripts, input checksums, daily panels, machine-readable outputs, environment versions and manuscript sources. Raw records are not redistributed. The package distinguishes the preserved base results from the additional analyses in Appendices H--J.}
+
+
+
+\section*{Conflict of interest}
+
+The authors declare no conflict of interest.
+
+
+\bibliographystyle{plainnat}
+\bibliography{sample}
+
+\appendix
+\input{secciones/sec_appendix}
+
+\end{document}

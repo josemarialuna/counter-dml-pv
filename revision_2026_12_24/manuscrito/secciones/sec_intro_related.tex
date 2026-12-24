@@ -1,0 +1,70 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Photovoltaic (PV) systems are long-lived energy assets whose economic value and maintenance strategy depend on their capacity to produce energy reliably over time. A central quantity in this context is the performance loss rate (PLR), commonly reported as a percentage loss per year. Reliable PLR estimation supports warranty evaluation, asset valuation, fault diagnosis, predictive maintenance, and long-term energy-yield forecasting. However, estimating this quantity from operational data is difficult because measured PV production is not determined by equipment condition alone.
+
+PV energy output depends on environmental, technical, and operational factors. Irradiance, ambient and module temperature, rainfall, wind, soiling and cleaning, inverter availability, clipping, curtailment, shading, maintenance, sensor drift, and data-acquisition changes can all affect the measured signal. As a result, a simple temporal trend in raw energy may be misleading. A decrease in annual production may reflect degradation, but it may also be caused by less favorable weather, soiling, outages, or sensor changes. Separating long-term performance drift from environmental and operational variability is therefore a central problem in PV monitoring.
+
+Traditional PLR workflows transform raw measurements into normalized performance indicators and then apply filtering, aggregation, and robust trend-estimation procedures. Year-on-year (YoY) methods, clear-sky fitting, seasonal-trend decomposition, and RdTools-style pipelines are important references for this task \citep{jordan2018robust,lindig2022best,rdtools,meyers2019scsf}. The resulting estimate depends on the normalization strategy, available sensors, filtering decisions, and target definition. System-level PLR is broader than pure module degradation and can include recoverable and non-recoverable loss mechanisms \citep{deceglie2023perspective}.
+
+The conference version of this work introduced a counterfactual simulation framework for estimating performance loss in PV systems \citep{sanchez2025counterfactual}. Separate regression models were trained on year-specific data and transferred across years to simulate how the same PV system would have performed under the weather observed in other periods. Applied to four PV arrays of the Desert Knowledge Australia Solar Centre (DKASC), the method produced annual losses between approximately 0.75\% and 1.75\%. The first submitted version of the present paper recast the problem as a Double Machine Learning (DML) task \citep{chernozhukov2018double,bach2022doubleml} and extended the evaluation to 21 systems.
+
+\rev{R2.1; R2.3, R2.8}{This study compares cross-year counterfactual simulation, DML and ordinary regression on a common daily panel. Its contribution is the empirical comparison and diagnosis of weather-adjusted temporal drift across 21 systems, rather than a claim that DML is necessary or superior. Similar point estimates are useful evidence of robustness to the tested specifications, but shared data defects or missing covariates can bias all three. Calendar time is not a manipulable treatment, and a temporal association is not a direct estimate of module degradation.}
+
+\rev{R1.1, R1.3; R2.10, R2.17}{We compare two selections of days: the existing all-days panel and a full-production subset. Their difference describes sensitivity to coverage and operating conditions; it does not identify an availability effect by itself. The RdTools comparison concerns the sensor-based workflow and YoY estimator evaluated here, not every analysis available in the library. Filtering and the temporal summary must be considered when interpreting disagreement between methods.}
+
+The main contributions of this paper are:
+\begin{enumerate}[leftmargin=*]
+    \item A weather-adjustment scheme for temporal performance drift, estimated with counterfactual simulation, DML and linear regression on the same daily panel and expressed in a common unit, \rev{R2.1; R2.8}{with close agreement of point estimates in several systems and explicit limits to their comparability.}
+    \item An evaluation on 21 Australian PV systems with a corrected and fully documented data preparation, including a reconciliation, system by system, between the submitted and the revised estimates.
+    \item A validation with known losses: 3,200 simulated series under eight scenarios and losses imposed on real series, also run through the complete RdTools chain. \rev{R2.7}{It quantifies bias relative to the imposed trend and tests sensitivity to non-linear performance changes.}
+    \item Dependence-aware uncertainty estimates, with coverage assessed for the tested estimator/interval combinations, \rev{R2.6; R2.13}{and diagnostic profiles that separate magnitude, fit, uncertainty and temporal shape.}
+    \item \rev{R1.4; R2.5, R2.14}{Operational evidence associated with the largest rates, and sensitivity of moderate rates to the irradiance reference, seasonal specification and observation window.}
+\end{enumerate}
+
+\rev{R2.7; R2.19}{The main panel corrects the two documented preparation defects. Other learners, covariates, coverage rules and calendar selections are reported as sensitivity analyses. Choices and their chronology are documented in the analysis scripts. Appendices~\ref{app:implementation-checks}--\ref{app:closure} report additional checks designed after the audit; the Yulara episode exclusions are explicitly post-hoc and are not used to select a preferred rate.}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:related-work} reviews PV degradation estimation, regression-based PLR methods, RdTools/YoY pipelines, machine learning for PV monitoring, and DML. Section~\ref{sec:data} describes the data and their preparation. Section~\ref{sec:methodology} presents the scheme, its three estimators, the inference and the validation design. Section~\ref{sec:results} reports the results. Section~\ref{sec:discussion} discusses interpretation and limitations. Section~\ref{sec:conclusions} concludes.
+
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{PV degradation and performance-loss-rate estimation}
+\label{subsec:related-plr}
+
+PV performance assessment is commonly summarized through degradation rates or PLR estimates. At module level, degradation refers to physical aging processes such as encapsulant discoloration, corrosion, cell cracking, solder fatigue, and potential-induced degradation. At system level, measured temporal trends may also include soiling, inverter availability, clipping, curtailment, shading, maintenance events, sensor drift, and data-acquisition changes. System-level PLR is therefore broader than pure module degradation.
+
+Deceglie et al.~\citep{deceglie2023perspective} emphasize that PLR is a high-level metric for changes in PV system output over time, without a single precise standard definition, and highlight the distinction between recoverable and non-recoverable losses. Lindig et al.~\citep{lindig2022best} review best practices for PLR calculations and show that the estimate can depend strongly on data quality, filtering, aggregation, and trend-estimation choices. Theristis et al.~\citep{theristis2023climate} show that PLR accuracy and uncertainty depend on climate zone, PV technology, data quality, and the analysis pipeline, and Romero-Fiances et al.~\citep{romerofiances2022impact} study the effect of record length and missing data. Nonlinear performance evolution has also been considered; Livera et al.~\citep{livera2023changepoint} compare change-point methods for PLR estimation in fielded systems.
+
+Published distributions give the scale of normal degradation. In a fleet analysis of 4,915 inverters, Jordan et al.~\citep{jordan2022fleet} report a median loss of 0.75\%/year and a mean of 0.88\%/year, with nine out of ten inverters losing less than 1.90\%/year; earlier compilations are given in \citep{jordan2016compendium}.
+
+\subsection{Regression-based PLR methods}
+\label{subsec:related-regression}
+
+A large family of PLR methods is based on regression models of performance. The international comparison coordinated by IEA PVPS Task~13 \citep{ieapvps2021plr,lindig2021international} organizes them in two steps. First, a performance metric is corrected for weather: a temperature-corrected performance ratio, or a predicted power obtained by fitting, within each day, week or month, a model of power on irradiance and temperature (the ``XbX'' family, of the form $P = \beta_0 + \beta_1 G + \beta_2 T$), the PVUSA regression to reference conditions, or the six-parameter 6K model. Second, a trend is extracted from the corrected series by linear regression, seasonal decomposition or YoY, and the relative PLR is the slope divided by the intercept of the trend, that is, by the initial level of the plant. The same report recommends removing outages before the trend is estimated.
+
+\rev{R2.1; R2.23}{The linear regression used here fits time and weather jointly to daily energy. This is a simple member of the regression-based family, not a claim of a new regression principle. Bolinger et al.~\citep{bolinger2020system,bolinger2022plant} provide related joint models using plant age, irradiance and fixed effects on annual fleet data, retaining downtime. The practical questions here concern daily resolution, operational selection and comparison with flexible estimators and the evaluated RdTools workflow.}
+
+\subsection{YoY, RdTools, and statistical benchmarks}
+\label{subsec:related-rdtools}
+
+The YoY estimator is one of the most widely used strategies for PV degradation analysis \citep{jordan2018robust}. Rather than fitting a single trend over the full series, YoY compares normalized performance values at the same time of the year in consecutive years and constructs a distribution of annual rates of change. The median of this distribution is the degradation estimate.
+
+RdTools implements this family of methods as an open-source Python library \citep{rdtools}. Its sensor-based workflow normalizes PV power by a model driven by plane-of-array irradiance and temperature, filters unreliable observations, aggregates the normalized signal, and applies YoY. In the submitted version RdTools was left for future work. In this version the complete sensor-based workflow is run on the 21 systems and, in addition, its YoY estimator is tested against known losses (Sections~\ref{subsec:validation} and~\ref{subsec:rdtools-results}).
+
+\subsection{Machine learning for PV performance monitoring}
+\label{subsec:related-ml-pv}
+
+SCADA and monitoring data have encouraged the use of machine learning for PV forecasting, anomaly detection, degradation analysis, and loss attribution. Dunn et al.~\citep{dunn2021mlpv} use ML to explain variation in degradation across deployed PV systems. Meyers and Deceglie~\citep{meyers2024loss} propose automatic loss-factor modeling and attribution on unlabeled PV energy data. Meyers et al.~\citep{meyers2020signal} develop signal-processing methods for degradation analysis under limited metadata availability, and Solar Data Tools provides automated processing of unlabeled PV time series \citep{miskovich2025solardatatools}. Dimitrievska et al.~\citep{dimitrievska2021statistical} compare statistical methods for degradation estimation and anomaly detection. Forecasting accuracy alone does not imply that degradation has been isolated: a flexible model may predict output accurately while confounding weather, maintenance events and aging.
+
+\subsection{Counterfactual reasoning and Double Machine Learning}
+\label{subsec:related-dml}
+
+In time-series settings, counterfactual methods ask how an outcome would have changed under alternative conditions; Ates et al.~\citep{ates2021comte} study counterfactual explanations for multivariate time series. DML was introduced by Chernozhukov et al.~\citep{chernozhukov2018double} to estimate low-dimensional parameters in the presence of high-dimensional or nonlinear nuisance functions. Its key ingredients are sample splitting, cross-fitting, and orthogonal scores, which reduce regularization bias from flexible nuisance learners; DoubleML provides a reference implementation \citep{bach2022doubleml}.
+
+DML has entered PV-adjacent research. Moon and Kim~\citep{moon2026pm25} use a double/debiased ML framework with an instrumental-variable strategy to estimate the impact of PM2.5 on solar PV output, and Yu et al.~\citep{yu2026grassland} use DML to estimate ecological effects of PV installations on grassland productivity. We have not found a study that applies DML or another causal-ML estimator to PV performance loss.
+
+\subsection{Research gap}
+\label{subsec:related-gap}
+
+\rev{R2.1; R2.7, R2.8, R2.23}{The question addressed here is how weather-adjusted temporal summaries differ across estimators and data selections in an operational PV panel. We compare daily regression and DML, the cross-year counterfactual construction, and an established RdTools workflow. The counterfactual procedure fits yearly models before extracting a trend; it is not a one-step estimator. Agreement, simulation error and operational evidence are reported separately because none alone establishes physical degradation.}

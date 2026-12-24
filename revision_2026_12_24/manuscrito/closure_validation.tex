@@ -1,0 +1,57 @@
+\section{Matched benchmarks, Yulara episodes and regression uncertainty}
+\label{app:closure}
+
+\subsection{Measured low production and missing telemetry at Yulara}
+\begin{revision}{R1.1, R1.4; R2.2, R2.5, R2.17}
+A telemetry gap and an observed low-output episode are different. The monthly audit in Figure~\ref{fig:yulara-record-audit} distinguishes missing energy from recorded energy. DS18 has an additional recording gap from 21 February to 31 May 2020. In contrast, the June--November 2020 episode contains recorded near-zero output in six systems; DS15 and DS16 show a second episode in late 2021. A telemetry-coverage threshold cannot remove a low-output interval whose readings are present. Conversely, filling a missing interval with zero would invent an operational loss.
+
+To quantify sensitivity without choosing dates separately for each plant, we fit DML and OLS on four common calendar selections in all seven Yulara systems: the main panel; the panel excluding calendar year 2020; the panel excluding 1 June--30 November 2020 and 1 September--31 December 2021; and observations before 2020. Dates are retained on their original calendar; no gap is compressed or imputed. Both models use the same days and the same three weather covariates within each comparison. The 200-day annual rule defines the starting panel and is not reapplied after these post-hoc window restrictions. Each fit recalculates its time span and initial reference level. We repeat all four selections on the 90\% coverage/daytime-quality panel: 56 DML/OLS comparisons in total. These are exploratory influence analyses, not a procedure for selecting a preferred degradation rate.
+\end{revision}
+
+\input{tab_closure_yulara}
+
+\begin{revision}{R1.4; R2.1, R2.5}
+Removing 2020 alone leaves DML rates of 8.56 and 8.36\%/year for DS15 and DS16 because their second episode remains. Excluding both common windows reduces them to 3.89 and 3.28; OLS changes from 10.56 and 10.23 to 3.15 and 2.48. The same restriction changes DS17 from an apparent gain ($-2.50$ DML, $-2.78$ OLS) to a loss (2.35 and 1.82). Before 2020, DS15 and DS16 have DML rates of 0.08 and 0.37, but OLS rates of $-1.57$ and $-1.26$. Thus the shorter window is not a validated estimate of an underlying constant degradation rate either.
+
+The 90\% panel gives the same qualitative result: after excluding both windows, DS15 and DS16 have DML rates of 3.73 and 3.28, while DS17 changes from $-2.34$ to 2.48. Coverage filtering and a switch to regression do not resolve non-linearity, changing reference levels or unobserved operational states. We retain the full-window rates as descriptive diagnostics and report the sensitivities rather than selecting the subset closest to expected degradation. Operational logs would be required to attribute the episodes or estimate component degradation separately.
+\end{revision}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{yulara_record_audit.pdf}
+\caption{Monthly Yulara record audit. Top: mean recorded daily energy relative to the mean of the twelve monthly means in 2019, without weather adjustment; the colour scale is capped at two. Bottom: fraction of calendar days with entirely missing recorded energy. Cyan boundaries delimit the two common episode windows. A dark low-energy month with few missing days represents observed low production rather than an absent record. [R1.4; R2.5, R2.17]}
+\label{fig:yulara-record-audit}
+\end{figure}
+
+\subsection{RdTools, DML and OLS on exactly the same daily dates}
+\begin{revision}{R1.3; R2.10}
+The native-workflow comparison in Table~\ref{tab:rdtools} includes different samples. We therefore rerun the RdTools~3.1.1 sensor chain and intersect its finite daily normalized output with the main daily panel separately for each system. We refit DML and OLS and recompute RdTools YoY on exactly these dates. A second comparison applies the original full-production indicator to that same intersection and refits all three methods again. Table~\ref{tab:matched-rdtools} contains 42 matched comparisons; Table~\ref{tab:matched-years} identifies their years. Intersections do not trigger another 200-day annual filter. Full daily date lists and YoY pair counts are retained with the outputs. Missing dates remain NaN on a complete calendar for the YoY calculation.
+
+Matching dates removes a sample-composition difference, but does not equate the estimands or preprocessing. DML and OLS use the recorded non-negative daily sum and horizontal-irradiance controls. RdTools uses its sensor normalization, subdaily filters, ambient temperature and wind, with the site's available tilted/additional irradiance channel. Its input preparation retains power in $[-5,5000]$~kW and clips retained negative power to zero; its irradiance and temperature ranges are $[-50,5000]$~W/m$^2$ and $[-100,100]$~$^{\circ}$C. These broad input ranges precede the library's filters. The temperature coefficient is $-0.45$\%/$^{\circ}$C; missing wind is replaced by the selected frame's median (1~m/s if wholly missing). These are explicit workflow assumptions, not validated sensor corrections. Its rate uses the first 365-day median normalized output as reference, whereas Eq.~\eqref{eq:drift-conversion} uses a fitted initial level. The matched table reports point estimates only; intervals from the native workflow are not attached to the new samples.
+\end{revision}
+
+\input{tab_closure_rdtools}
+\input{tab_closure_years}
+
+\begin{revision}{R1.3, R1.4; R2.5, R2.10}
+The episode dependence persists after matching. In DS15, DML is 11.07\%/year on all 1,938 common days and 1.30 on the 1,598 common full-production days; RdTools gives 1.30 and 1.26. In DS16, the corresponding DML rates are 11.13 and 0.73, against RdTools rates of 1.46 and 1.41. This does not establish that either selection is the physical degradation target. It shows that the full-window slope is strongly influenced by observed operational episodes, while YoY summarizes changes differently.
+
+Matching also exposes unstable cases rather than resolving every disagreement. DS9 gives a RdTools value of $-751.78$\%/year on the sparse full-production intersection (639 days, only 109 usable YoY pairs). Its first-year normalized reference is 0.109; on all common days it is only 0.013. The DML and OLS rates on the latter sample are also extreme ($-73.58$ and $-60.21$). These are unstable summaries of a disconnected/recovering system, not plausible physical gains. We report them rather than discard an unfavourable benchmark. In DS4, a gap remains even on common dates (DML 1.93, OLS 1.85, RdTools 1.01). Matching is necessary for comparison, but cannot resolve different normalization, irradiance geometry or temporal summaries.
+\end{revision}
+
+\subsection{Direct evaluation of OLS interval coverage}
+\begin{revision}{R1.2; R2.1, R2.6, R2.7}
+To test whether a simpler estimator resolves the inference problem, we evaluate OLS on 200 repetitions of each of the eight scenarios at each site using the physical/seasonal-block generator of Section~\ref{subsec:validation-design}. Calibration is reconstructed from the original DS3 and DS17 panels. Both OLS and OLS with annual and semiannual sine/cosine terms are fitted to each of the 3,200 series (6,400 fits). This seasonal comparator differs from the earlier first-harmonic/irradiance-interaction experiment. No model or bandwidth is selected to maximize observed coverage.
+
+The reference is the initial-level-normalized linear projection of the imposed performance factor. In the gap scenario this factor includes the imposed recording coverage; its reference is therefore not the underlying 0.5\% physical loss alone. We report bias, empirical coverage and interval width, rather than calling a wide interval reliable. Conditional on the observed regressors, the delta method includes estimation of both the slope and the energy reference. If $a_i$ is the slope row of the OLS pseudoinverse, $m=\bar Y$, $d=\bar D$, $E_0=m-\theta d$ and $\widehat\varepsilon_i$ is the residual, the rate influence contribution is
+\[
+ u_i=\left(-\frac{100m}{T E_0^2}a_i+\frac{100\theta}{T E_0^2 n}\right)\widehat\varepsilon_i.
+\]
+Bartlett HAC variances are computed from these contributions on the complete calendar, with zero contributions on absent dates, for lags 90 and 365 days. Intervals use the normal 1.96 multiplier. Numerical differentiation, the statsmodels sandwich on complete calendars and a direct calendar-lag calculation on incomplete calendars verify the implementation; they do not prove coverage under misspecification.
+\end{revision}
+
+\input{tab_closure_ols}
+
+\begin{revision}{R1.2; R2.1, R2.6, R2.7}
+For linear-loss scenarios, 365-day HAC coverage is 58--63\% for OLS at Alice Springs and 85--86\% at Yulara. Seasonal terms improve Alice Springs coverage to 82.5\%, but do not reach the nominal 95\%. The Monte Carlo standard error of any reported coverage proportion is at most 3.54 percentage points with 200 repetitions. The 90-day intervals sometimes cover more often than the 365-day intervals: increasing the bandwidth does not monotonically improve a finite-sample HAC estimate. In the outage scenario, 100\% coverage accompanies much wider intervals (mean OLS widths 2.62 and 12.37 points/year at the two sites); this is not evidence of general calibration. Sensor drift remains strongly misleading at Alice Springs. These results rule out recommending OLS as an inferential cure for this dataset. They support reporting descriptive rates, uncertainty diagnostics and explicit limits on physical attribution, without significance-based reliability labels.
+\end{revision}

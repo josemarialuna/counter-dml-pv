@@ -1,0 +1,55 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the comparison measures}
+\label{subsec:discussion-object}
+
+\rev{R1.1, R1.3; R2.5, R2.7, R2.17}{The daily regressions summarize weather-adjusted temporal change in recorded non-negative energy. With complete telemetry, low production can represent operational losses. With incomplete telemetry, the recorded sum also depends on which readings are available. The 80--95\% coverage checks quantify selection sensitivity but cannot reconstruct unrecorded generation. Restricting to full-production days changes the sample, weather distribution and reference level; the difference from an all-days rate is not a causal availability effect.}
+
+\rev{R1.3; R2.7, R2.10}{A fitted slope and the median of year-on-year changes summarize different features of a non-linear trajectory. Their disagreement after a step or outage is not the fraction of energy recovered by either estimator. The timing of an outage changes a slope even when its integrated energy deficit is unchanged. With exact normalization in the constant-loss simulations, RdTools YoY is nearly unbiased and at least as precise as the tested regression-based estimators. On real data, matching daily samples improves the comparison but leaves normalization, irradiance geometry and temporal-summary differences. This supports RdTools as an established benchmark; it does not demonstrate that our workflow improves physical degradation estimation.}
+
+\subsection{What the linear-regression comparison supports}
+\label{subsec:discussion-regression}
+
+\rev{R2.1, R2.3, R2.8}{Ordinary regression and DML give close main-panel point estimates: within 0.06 points in DS1--DS5 and 0.42 points over all systems. We find no clear point-estimation advantage for DML in this specification. Agreement can coexist with shared bias from incomplete telemetry, an unstable irradiance reference or an inadequate linear time summary. The historical counterfactual construction has an additional changing-reference artifact. Its system-by-system comparison is retained as an audit of the conference method; the fixed-reference and same-training results quantify that artifact without treating agreement among our estimators as independent validation.}
+
+\rev{R2.1; R2.6, R2.19}{DML residualizes both outcome and time to form its orthogonal score. Negative time-model $R^2$ can arise from extrapolation between chronological folds; it does not establish independence between weather and time. Numerical agreement with DoubleML checks the implementation, not model adequacy. The additional OLS simulations in Appendix~\ref{app:closure} also show undercoverage, including after seasonal terms are added. Regression is a useful simpler comparator for point estimation, but is not an inferential cure for these records.}
+
+\subsection{Moderate rates in the light of published values}
+\label{subsec:discussion-moderate}
+
+\rev{R2.5, R2.13, R2.14}{The main-panel DS1--DS5 rates are 0.72--1.71\%/year and span 0.44--1.72 across the irradiance-reference and seasonal variants. They can be compared descriptively with published system-level PLR distributions, including the median of 0.75\%/year and 90th percentile of 1.90 reported by \citet{jordan2022fleet}. This does not validate physical degradation in an individual plant. DS1--DS4 favour two-segment trajectories and have different period-specific rates; DS5 alone favours a line among the tested shapes. A single annual rate hides this distinction.}
+
+\rev{R2.12, R2.14}{Relative trends against clear-sky and satellite references raise a stability concern for the Alice Springs irradiance record. Satellite substitution is a sensitivity analysis, not an independent sensor calibration or a verified correction. The cause of the DS1--DS4 change remains unknown.}
+
+\subsection{Operational episodes and the alarm threshold}
+\label{subsec:discussion-threshold}
+
+\rev{R1.4; R2.5, R2.11, R2.13}{The 5\%/year threshold is an exploratory inspection trigger; its sensitivity and specificity have not been calibrated. The eight main-panel alarms include DS7 and DS10 with documented equipment/capacity changes, DS9 with a documented disconnection, and five Yulara plants with near-zero-output episodes. DS20 shares an episode but falls below the threshold at 4.88\%/year; it crosses it at 5.16 under the 90\% coverage/daytime-quality rule. Thresholds of 3 and 7\%/year produce ten and five main-panel alarms. These are descriptive bins, not physical-failure or degradation diagnoses.}
+
+\rev{R1.4; R2.1, R2.5, R2.17}{The Yulara analysis explains why removing apparent gaps does not yield one stable degradation estimate. A coverage filter retains measured low production. Removing 2020 leaves the 2021 episode in DS15/DS16; removing both common windows also changes DS17 from apparent gain to loss. OLS responds similarly. These fits identify influential episodes and the limitations of a full-window line. They cannot select a physically correct rate without operational information.}
+
+\subsection{Limitations}
+\label{subsec:discussion-limitations}
+
+\rev{R1.1; R2.1, R2.17}{\emph{Target and missing data.} Time is not an intervention. Factors changing with time remain in the association. The primary panel measures recorded non-negative energy; it does not identify net export or complete-day generation on partially recorded days. Finite negative readings count as telemetry but do not enter that energy target. Coverage and post-hoc window restrictions do not correct non-random missingness.}
+
+\rev{R2.8; R2.18}{\emph{Counterfactual reference.} The historical construction changes the weather sample with the training year. The fixed-reference sensitivity removes this particular mechanism, but some reference points fall outside annual training ranges. Marginal range checks do not establish joint support, and individual-day holdouts do not ensure temporal independence. Neither variant supplies independently validated physical degradation or calibrated uncertainty.}
+
+\rev{R1.2, R1.3; R2.6, R2.7, R2.10}{\emph{Validation and uncertainty.} Both DML and OLS intervals under-cover in the tested scenarios. Dependence-aware intervals can be wider without being calibrated. The simulated YoY normalization uses the generator itself, a favourable condition; the real-data injections involve five systems without repetitions and use a 99\% reduction rather than exactly zero output for the near-total outage. Matched daily benchmarking does not equate subdaily processing or reference denominators. DS9 demonstrates instability when a disconnected system supplies a small initial reference and few usable annual pairs.}
+
+\rev{R1.1; R2.11, R2.12, R2.14}{\emph{Weather and operational information.} One station supplies each site. Plane-of-array irradiance, module temperature and wind do not cover the full window, and Yulara rainfall is not informative for the proposed soiling proxy. Horizontal irradiance is an imperfect adjustment for different mounting configurations, especially concentrating PV. No maintenance or curtailment log establishes the cause of the Yulara episode; curtailment remains a hypothesis.}
+
+\rev{R1.5; R2.3, R2.5, R2.19}{\emph{Generalization.} The sample contains 21 systems at two sites, with short, noisy Yulara records. DS17's reference/window sensitivity, the matched DS4 benchmark gap and the DS1--DS4 regime change prevent a general claim of estimator reliability. Computational agreement with DoubleML on synthetic configurations and 42 real panels verifies the tested implementations, not their statistical assumptions.}
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+\rev{R1.1--R1.6; R2.1, R2.5--R2.8, R2.10, R2.13}{The revision provides a system-by-system audit of weather-adjusted drift in 21 PV systems. It identifies and reconciles two data-preparation defects, compares DML with ordinary regression and the historical counterfactual procedure, and adds known-loss experiments, exact daily-sample RdTools benchmarks and operational diagnostics. The evidence supports four conclusions.}
+
+\begin{enumerate}[leftmargin=*]
+\item \rev{R2.1; R2.3}{DML has no clear practical advantage for point estimation in the tested specification. This is not a claim of universal equivalence with ordinary regression.}
+\item \rev{R1.1, R1.3; R2.5, R2.7, R2.17}{A temporal slope is not cumulative energy loss. Telemetry gaps, observed low production and non-linear trajectories must be distinguished. Excluding episodes changes the question being estimated.}
+\item \rev{R1.4; R2.11, R2.13, R2.14}{Large rates can guide inspection when read with residual trajectories and operational records. Neither a moderate rate nor favourable individual diagnostics establishes module degradation.}
+\item \rev{R1.2; R2.6}{HAC, block resampling and a simpler regression do not by themselves guarantee calibrated uncertainty. We report the observed undercoverage and avoid significance-based reliability labels.}
+\end{enumerate}

@@ -13,16 +13,7 @@ The conference version of this work introduced a counterfactual simulation frame
 
 \rev{R1.1, R1.3; R2.10, R2.17}{We compare two selections of days: the existing all-days panel and a full-production subset. Their difference describes sensitivity to coverage and operating conditions; it does not identify an availability effect by itself. The RdTools comparison concerns the sensor-based workflow and YoY estimator evaluated here, not every analysis available in the library. Filtering and the temporal summary must be considered when interpreting disagreement between methods.}
 
-The main contributions of this paper are:
-\begin{enumerate}[leftmargin=*]
-    \item A weather-adjustment scheme for temporal performance drift, estimated with counterfactual simulation, DML and linear regression on the same daily panel and expressed in a common unit, \rev{R2.1; R2.8}{with close agreement of point estimates in several systems and explicit limits to their comparability.}
-    \item An evaluation on 21 Australian PV systems with a corrected and fully documented data preparation, including a reconciliation, system by system, between the submitted and the revised estimates.
-    \item A validation with known losses: 3,200 simulated series under eight scenarios and losses imposed on real series, also run through the complete RdTools chain. \rev{R2.7}{It quantifies bias relative to the imposed trend and tests sensitivity to non-linear performance changes.}
-    \item Dependence-aware uncertainty estimates, with coverage assessed for the tested estimator/interval combinations, \rev{R2.6; R2.13}{and diagnostic profiles that separate magnitude, fit, uncertainty and temporal shape.}
-    \item \rev{R1.4; R2.5, R2.14}{Operational evidence associated with the largest rates, and sensitivity of moderate rates to the irradiance reference, seasonal specification and observation window.}
-\end{enumerate}
-
-\rev{R2.7; R2.19}{The main panel corrects the two documented preparation defects. Other learners, covariates, coverage rules and calendar selections are reported as sensitivity analyses. Choices and their chronology are documented in the analysis scripts. Appendices~\ref{app:implementation-checks}--\ref{app:closure} report additional checks designed after the audit; the Yulara episode exclusions are explicitly post-hoc and are not used to select a preferred rate.}
+\rev{R2.1, R2.7, R2.8}{The study extends the conference analysis from four to 21 systems, compares weather-adjusted estimators with a simple regression and RdTools, and tests known-loss recovery, temporal dependence and operational sensitivity. Corrections to the submitted estimates are reconciled system by system. Additional specification and window checks are sensitivity analyses; the post-hoc Yulara exclusions do not select a preferred degradation rate.}
 
 The remainder of the paper is organized as follows. Section~\ref{sec:related-work} reviews PV degradation estimation, regression-based PLR methods, RdTools/YoY pipelines, machine learning for PV monitoring, and DML. Section~\ref{sec:data} describes the data and their preparation. Section~\ref{sec:methodology} presents the scheme, its three estimators, the inference and the validation design. Section~\ref{sec:results} reports the results. Section~\ref{sec:discussion} discusses interpretation and limitations. Section~\ref{sec:conclusions} concludes.
 

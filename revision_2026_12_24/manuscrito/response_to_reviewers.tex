@@ -25,12 +25,11 @@
 \begin{center}
 {\Large Response to the reviewers}\\[2mm]
 Submission 7 to the \emph{Logic Journal of the IGPL} (SOCO 2025 special issue)\\[1mm]
-Submitted title: ``Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems''\\[1mm]
-Revised title: ``Weather-Adjusted Performance Drift in Photovoltaic Systems: Counterfactual Simulation, Double Machine Learning and Linear Regression Compared''
+Manuscript: ``Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems''
 \end{center}
 \revisionlegend
 
-We thank both reviewers for their detailed comments. We have corrected the data preparation, expanded validation and narrowed the claims where the evidence does not support physical degradation or calibrated inference. The revised title reflects the comparison with ordinary regression and the audit of the counterfactual construction. References below refer to the revised manuscript. All 30 comments are answered individually; blue manuscript changes carry the corresponding reviewer and comment identifiers.
+We thank both reviewers for their detailed comments. We have corrected the data preparation, expanded validation and narrowed the claims where the evidence does not support physical degradation or calibrated inference. The original title and scope are retained; ordinary regression is added as the simpler comparator requested by Reviewer 2. References below refer to the revised manuscript. All 30 comments are answered individually; blue manuscript changes carry the corresponding reviewer and comment identifiers.
 
 \section*{Summary of the revision}
 \begin{enumerate}[leftmargin=*]
@@ -60,7 +59,7 @@ Appendix J now evaluates OLS and seasonal OLS on 3,200 simulated series (6,400 f
 
 \rcomment{R1.3}{Benchmarking: A comparison with established PV degradation tools such as RdTools would strengthen the evaluation.}
 \begin{reply}
-\rev{R1.3}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is explicitly distinguished from the new matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
+\rev{R1.3}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is retained in the repository; the paper reports the matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
 
 Matching does not equate intraday filtering, irradiance inputs or reference denominators, which are disclosed. In DS15, DML changes from 11.07 to 1.30\%/year between the two common-day selections, whereas RdTools changes from 1.30 to 1.26. The DS4 disagreement and extreme DS9 values remain visible. We do not infer superiority from these differences: a linear slope and a median annual change summarize an outage differently. The constant-loss simulation with exact normalization favours YoY.}
 \end{reply}
@@ -90,7 +89,7 @@ The revision package adds a 21-file input checksum manifest, daily panels and au
 
 \rcomment{R2.1}{The orthogonalization with respect to time does not seem to add anything. Calendar time cannot be predicted from the weather, and Table 6 confirms it (R is negative in 20 of the 21 systems), and the variance of the residual of D is even larger than that of D itself. In practice, the estimator reduces to a regression of the residuals on time. The authors should justify what DML adds compared with something simpler.}
 \begin{reply}
-\rev{R2.1}{We agree that DML needs a simpler comparator. Section 5.3 compares raw trends, ordinary weather-adjusted regression, regression of the same out-of-fold energy residuals on time, and DML. OLS differs from DML by less than 0.06 points in DS1--DS5 and at most 0.42 over all 21 main panels. We find no clear practical point-estimation advantage for DML in this specification and have revised the title, abstract and conclusions accordingly.
+\rev{R2.1}{We agree that DML needs a simpler comparator. Section 5.3 compares raw trends, ordinary weather-adjusted regression, regression of the same out-of-fold energy residuals on time, and DML. OLS differs from DML by less than 0.06 points in DS1--DS5 and at most 0.42 over all 21 main panels. We find no clear practical point-estimation advantage for DML in this specification and have revised the abstract and conclusions accordingly.
 
 Weather and time can be statistically associated through climate, sensor or sampling trends. Negative out-of-fold time-model $R^2$ may reflect chronological extrapolation; it does not establish independence. Section 4.3 distinguishes the fitted outcome nuisance $\ell_0=\mathbb E[Y\mid X]$ from the structural $g_0$. Residualizing both variables defines the DML score, but its difference from residual-on-time regression is not evidence of superiority over OLS. Appendix J also demonstrates that replacing DML by OLS does not resolve interval undercoverage or sensitivity to the Yulara episodes.}
 \end{reply}
@@ -118,7 +117,7 @@ These are point-estimate checks. They do not establish temporal independence or 
 \begin{reply}
 \rev{R2.5}{We agree. The revised DS7 rate is 9.45\%/year relative to a fitted initial level, but changing the denominator does not make an unconstrained line physically valid. Section 4.5 explains the exact normalization and states that multiplying a fitted rate by the window length is not a valid cumulative-loss calculation through abrupt changes.
 
-Figure 2 shows representative monthly residuals; Appendix I extends this to all 21 systems under two coverage selections. The diagnostic table compares a line, level shift and two connected segments. DS7 has documented tracker/inverter changes, and DS1--DS4 favour two segments. Appendix J adds identical Yulara calendar exclusions for DML and OLS. No system is labelled reliable solely because an interval excludes zero or a line beats one alternative shape.}
+Figure 2 shows representative monthly residuals; The repository figure extends this to all 21 systems under two coverage selections (described in Appendix I). The diagnostic table compares a line, level shift and two connected segments. DS7 has documented tracker/inverter changes, and DS1--DS4 favour two segments. Appendix J adds identical Yulara calendar exclusions for DML and OLS. No system is labelled reliable solely because an interval excludes zero or a line beats one alternative shape.}
 \end{reply}
 
 \rcomment{R2.6}{The confidence intervals do not take into account autocorrelation, and yet they are used to classify the systems. Computing HAC standard errors or a block bootstrap is not difficult and should already be done in this version.}
@@ -151,9 +150,9 @@ The nine sign disagreements remain. Yulara has a fall and recovery summarized di
 
 \rcomment{R2.10}{Why is there no comparison with RdTools, given that it is open source and the DKASC data are public?}
 \begin{reply}
-\rev{R2.10}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is explicitly distinguished from the new matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
+\rev{R2.10}{The revision includes the RdTools 3.1.1 sensor workflow on all 21 systems, known-loss simulation of YoY and injections into five real series. The native-workflow table is retained in the repository; the paper reports the matched comparison in Appendix J: RdTools, DML and OLS are recomputed on exactly the same finite daily dates for each system, both before and after applying the full-production indicator. Sample sizes, years, exact dates and usable annual-pair counts are recorded.
 
-Matching does not equate intraday filtering, irradiance inputs or reference denominators, which are disclosed. In DS15, DML changes from 11.07 to 1.30\%/year between the two common-day selections, whereas RdTools changes from 1.30 to 1.26. The DS4 disagreement and extreme DS9 values remain visible. We do not infer superiority from these differences: a linear slope and a median annual change summarize an outage differently. The constant-loss simulation with exact normalization favours YoY. The native-workflow uncertainty table is retained for provenance, with nominal circular-block intervals. Its intervals are not reused for the newly matched point estimates, and larger bootstrap width is not presented as evidence of correct coverage.}
+Matching does not equate intraday filtering, irradiance inputs or reference denominators, which are disclosed. In DS15, DML changes from 11.07 to 1.30\%/year between the two common-day selections, whereas RdTools changes from 1.30 to 1.26. The DS4 disagreement and extreme DS9 values remain visible. We do not infer superiority from these differences: a linear slope and a median annual change summarize an outage differently. The constant-loss simulation with exact normalization favours YoY. The native-workflow uncertainty table is retained in the repository for provenance, with nominal circular-block intervals. Its intervals are not reused for the newly matched point estimates, and larger bootstrap width is not presented as evidence of correct coverage.}
 \end{reply}
 
 \rcomment{R2.11}{Global horizontal irradiance is used, but according to Table 7 several systems have solar trackers (DS7, DS9--DS12, DS14), and DS14 is a concentrating system, which depends on direct irradiance. Interestingly, the largest alarms correspond to systems with trackers. This information is important and should appear in the main text, not only in the appendix.}
@@ -191,7 +190,7 @@ The Alice Springs station-to-reference ratios rise over time, raising a sensor-s
 
 \rcomment{R2.16}{The total mean in Table 2 is not correct.}
 \begin{reply}
-\rev{R2.16}{The arithmetic mean of the 21 submitted rates is 5.769, not 5.439. We removed a pooled mean across these heterogeneous systems and retain a system-by-system reconciliation in Appendix A. The nuisance-diagnostic table also corrects the DS8/DS9 residual variances. We do not replace the erroneous mean with another fleet-wide degradation claim.}
+\rev{R2.16}{The arithmetic mean of the 21 submitted rates is 5.769, not 5.439. We removed a pooled mean across these heterogeneous systems and retain a system-by-system reconciliation in Appendix C. The nuisance-diagnostic table also corrects the DS8/DS9 residual variances. We do not replace the erroneous mean with another fleet-wide degradation claim.}
 \end{reply}
 
 \rcomment{R2.17}{Preprocessing details are missing (resolution of the raw data, how daily energy is computed when records are missing, why 200 valid days, and units of the variables).}
@@ -226,7 +225,7 @@ Changing the denominator does not impose a physical 100\% bound or justify extra
 
 \rcomment{R2.21}{Figure 1 repeats Table 3; it would be more useful to add the confidence intervals. In Figure 2 the boxes overlap and the text is cut off, and the ``Alt text'' should be removed from the figure captions.}
 \begin{reply}
-\rev{R2.21}{Figure 1 now includes DML HAC intervals and labels them nominal 95\% intervals with inadequate simulated coverage. The historical counterfactual series is identified as such. The overlapping-box figure has been replaced by monthly residual trajectories; Appendix I extends those to all 21 plants. Appendix J adds a Yulara record audit separating low recorded production from missing energy. The original overlapping diagram and caption ``Alt text'' have been removed.}
+\rev{R2.21}{Figure 1 now includes DML HAC intervals and labels them nominal 95\% intervals with inadequate simulated coverage. The historical counterfactual series is identified as such. The overlapping-box figure has been replaced by monthly residual trajectories; The repository figure extends those to all 21 plants, as described in Appendix I. Appendix J adds a Yulara record audit separating low recorded production from missing energy. The original overlapping diagram and caption ``Alt text'' have been removed.}
 \end{reply}
 
 \rcomment{R2.22}{The paragraph describing the structure of the paper in the introduction does not mention Section 3.}

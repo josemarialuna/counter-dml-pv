@@ -1,4 +1,4 @@
-# Estado de cierre — 24/12/2026
+# Estado de revisión — 25/12/2026
 
 El manuscrito y la carta incorporan los cálculos nuevos. No se afirma que la infracobertura o la atribución física estén resueltas: se han evaluado y se han retirado las conclusiones que no sostienen.
 
@@ -10,7 +10,7 @@ El manuscrito y la carta incorporan los cálculos nuevos. No se afirma que la in
 | P04 · Inferencia | 3.200 series × dos regresiones = 6.400 ajustes; sesgo, cobertura y anchura de HAC90/HAC365. Verificación numérica contra statsmodels y suma directa sobre calendario con huecos. | Evaluación completada: **no** se consigue calibración nominal. Se retiran inferencias y etiquetas de fiabilidad que la requieren. |
 | P05 · Clasificación | Magnitud, ajuste, sensibilidad, intervalo nominal y forma temporal por separado. Sin pass/fail de fiabilidad. | Corregido. |
 | P06 · Publicación | Código, paneles y resultados publicados en el fork josemarialuna/counter-dml-pv, commit 32188bcd8367a7c0e1fda517410a90fb5e7e6343. Enlace incorporado en manuscrito y respuestas. | Cerrado. |
-| P07 · Editorial | Respuestas a los 30 comentarios; bibliografía contrastada con metadatos primarios; título alineado con el alcance comparativo; autoría y financiación existentes preservadas. | Compilado y revisado. |
+| P07 · Editorial | Respuestas a los 30 comentarios; bibliografía contrastada con metadatos primarios; título original recuperado; alcance comparativo explícito; autoría y financiación existentes preservadas. | Compilado y revisado. |
 
 ## Qué ocurre en Yulara
 
@@ -20,4 +20,10 @@ No se elige el recorte que produzca una degradación «normal». Se presentan la
 
 ## Entrega
 
-PDF conjunto actualizado: 9 páginas de respuestas y 45 de manuscrito (54 total). Sin notas P06 ni referencias sin resolver. Se mantienen los cambios azules y las limitaciones científicas descritas. No se ha realizado ningún envío editorial.
+PDF conjunto actualizado: 9 páginas de respuestas y 40 de manuscrito (49 total). Sin notas P06 ni referencias sin resolver. Se mantienen los cambios azules y las limitaciones científicas descritas. No se ha realizado ningún envío editorial.
+
+## Revisión adversarial final
+
+Se han corregido contradicciones sobre DS18, los modelos temporales de plantas con meteorología compartida, la interpretación de simulaciones y las referencias de las respuestas. Se han retirado repeticiones y detalles de implementación del PDF; permanecen en el repositorio. Véase `Auditoria_revisor_2_2026-12-25.md`.
+
+Permanecen riesgos científicos que podrían motivar otra major revision: infracobertura de los intervalos, ausencia de ventaja práctica demostrada de DML sobre OLS, atribución física no identificada y limitaciones del CF histórico. La compilación correcta y la coherencia editorial no equivalen a resolverlos.

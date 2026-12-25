@@ -1,7 +1,7 @@
 \section{Relation to the conference paper and to the submitted version}
 \label{app:extension}
 
-The conference paper \citep{sanchez2025counterfactual} introduced the cross-year counterfactual simulation and applied it to four DKASC arrays. With respect to it, this paper (i) places that estimator, DML and a linear regression in a common scheme and compares them on the same days and in the same unit; (ii) extends the evaluation from 4 to 21 systems and applies the counterfactual method to all of them; (iii) adds a validation with known losses and a comparison with the complete sensor-based workflow of RdTools; (iv) adds autocorrelation-robust inference and \rev{R2.5; R2.13}{separate diagnostic profiles}; and (v) diagnoses each large rate and the limits of the moderate ones.
+The conference paper \citep{sanchez2025counterfactual} introduced the cross-year counterfactual simulation and applied it to four DKASC arrays. With respect to it, this paper (i) places that estimator, DML and a linear regression in a common scheme and compares them on the same days and in the same unit; (ii) extends the evaluation from 4 to 21 systems and applies the counterfactual method to all of them; (iii) adds a validation with known losses and a comparison with the complete sensor-based workflow of RdTools; (iv) adds dependence-adjusted uncertainty diagnostics with empirical coverage checks and \rev{R2.5; R2.13}{separate diagnostic profiles}; and (v) diagnoses each large rate and the limits of the moderate ones.
 
 With respect to the first submitted version of this paper, the main specification changes in two points only, both corrections of errors in the data preparation (Section~\ref{subsec:defects}), and the rate is referred to the initial level instead of the mean energy of the window (Section~\ref{subsec:annualization}). Everything else that was added is reported as a sensitivity analysis or a validation. The submitted estimates are reproduced exactly and reconciled in Appendix~\ref{app:reconciliation}.
 
@@ -22,7 +22,7 @@ Table~\ref{tab:reconciliation} gives, for each system, the RF/RF rate of the thr
 
 \input{tablas/tab_nuisance}
 
-Table~\ref{tab:nuisance} replaces Table~6 of the submitted version. Since the weather covariates are common to the systems of a site, the time model is the same for all of them, and so is its out-of-fold $R^2$. The trivial $R^2_D$ is the value obtained by a model that predicts, for each held-out block, the mean time of the other four blocks; the random forest is somewhat worse than this trivial predictor in every system. The $R^2$ of the energy model is negative in the systems with large losses because that model does not see time: it predicts the mean level of the training years, which lies far from the level of the held-out years. The last column adds the estimated time term to the prediction.
+Table~\ref{tab:nuisance} replaces Table~6 of the submitted version. The site weather source is shared, but retained days, years and chronological folds can differ between systems. Their time-model diagnostics are therefore similar, not necessarily identical (for example DS18 and DS20). The trivial $R^2_D$ is the value obtained by a model that predicts, for each held-out block, the mean time of the other four blocks; the random forest is somewhat worse than this trivial predictor in every system. Negative energy-model $R^2$ can arise when a weather-only fit cannot reproduce a different level in held-out years. It is not inevitable for large losses, nor evidence that adjustment is adequate. The last column adds the estimated time term to the prediction.
 
 \section{Time-of-year terms in the simulation}
 \label{app:season}
@@ -60,11 +60,7 @@ These additional checks use synthetic inputs and the analysis code at commit \te
 \end{revision}
 
 \subsection{Agreement with DoubleML}
-\begin{revision}{R2.19}
-We compared our partialling-out estimator with \texttt{DoubleMLPLR}, using identical observations, learners and externally supplied folds. The synthetic panel contains 2,190 daily observations, three weather covariates, a time-related irradiance component, a non-linear energy term and additive noise (generator seed 73). Both implementations use the same normalized calendar-year regressor. We tested RF/RF and standardized Ridge/Ridge under three partitions: five consecutive blocks, whole calendar years, and whole calendar years with a 30-day exclusion gap in training. Model settings are those of Section~\ref{subsec:dml-formulation}.
-
-All six configurations agreed within an absolute tolerance of $10^{-10}$. Across configurations, the maximum difference was $1.22\times10^{-15}$ for the time coefficient, $3.12\times10^{-17}$ for its nominal standard error, and $3.55\times10^{-14}$ for the out-of-fold nuisance predictions. The standard-error comparison concerns the unadjusted partialling-out formula, not HAC or bootstrap inference. This establishes numerical agreement for these fixtures; it does not establish correct model specification, interval coverage or an advantage over OLS. The real-panel cross-check is reported separately in Appendix~\ref{app:real-validation}.
-\end{revision}
+\rev{R2.19}{Six synthetic learner/fold configurations and 42 real-panel RF/RF comparisons agree with DoubleML within $10^{-10}$ for the coefficient, unadjusted standard error and nuisance predictions. Identical observations, learners and folds are supplied to both implementations. Fixture definitions, versions and numerical differences are available in the repository. This verifies implementation, not interval coverage or model adequacy.}
 
 \subsection{A changing-reference artifact in the counterfactual estimator}
 \begin{revision}{R2.7, R2.8, R2.18}
@@ -74,9 +70,7 @@ The dependence identified in Section~\ref{subsec:counterfactual-baseline} can pr
 \end{equation}
 Thus, a linear increase in $\mu_y$ with slope $b$ induces a slope $-b/(J-1)$ in $\bar E_y$, without any performance loss. The artifact follows from changing the evaluation distribution, even with perfectly learned models.
 
-We tested this mechanism on 11 synthetic years (2011--2021), with 300 observations per year and two irradiance levels, 100 and 200. In year $j=0,\ldots,10$, the lower level occurs $150-7j$ times and the higher level $150+7j$ times; temperature and rainfall are constant. Energy is $G(1-rj/100)$, where $r$ is 0 or 1\%/year. There is no noise or change in weather support.
-
-The candidate correction reserves 20\% of each year's observations (seed 42) and pools their weather into one reference of 660 points, with equal total weight per year. Each yearly forest is fitted on the remaining 80\% and evaluated on that same reference; reference energy values are never used. Both constructions use 300-tree forests with seed 42. A line is fitted to the yearly levels and normalized by its fitted initial level, as in Eq.~\eqref{eq:cf-rate}.
+A noise-free 11-year control changes the proportions of two irradiance levels while keeping the production function fixed. A candidate evaluates each yearly forest on the same pooled 20\% held-out weather sample, equally weighted by year. The exact generator and model settings are retained in the repository.
 \end{revision}
 
 \begin{table}[htbp]
@@ -99,12 +93,8 @@ Table~\ref{tab:cf-negative-controls} confirms the induced trend in the no-loss c
 \end{revision}
 
 \subsection{Missing telemetry versus measured zero production}
-\begin{revision}{R1.1; R2.17}
-A candidate coverage filter constructs an explicit five-minute calendar in the Australia/Darwin time zone and sums observed valid energy without imputing or extrapolating missing readings. Weather aggregation is independent of valid power. A four-day synthetic fixture checks five properties: a complete production day is retained; a measured zero-output day is retained; a day missing half its daylight power readings is excluded; a day with entirely missing power remains missing rather than zero; and duplicate timestamps are rejected. All five checks passed, using 90\% power and weather coverage, daylight defined by irradiance above 50~W/m$^2$, and a one-day annual minimum only for this unit test.
+\rev{R1.1; R2.17}{Synthetic fixtures verify that measured zeros are retained, entirely missing energy remains missing, incomplete days fail the specified coverage rule and duplicate timestamps are rejected. Finite negative readings count as telemetry but do not enter the non-negative energy target. These checks do not recover unrecorded generation or select an optimal threshold. The complete fixtures and checks are in the repository; the plant sensitivity is summarized in Appendix~\ref{app:real-validation}.}
 
-These checks verify the intended distinction between telemetry and operation. They do not select a scientifically optimal coverage threshold, recover unrecorded energy or establish robustness of the plant rates. In particular, daylight coverage is conditional on valid irradiance, and accepted incomplete days still contain partial energy sums. Application to all 21 original files exposed a limitation of the initial coverage rule; Appendix~\ref{app:real-validation} reports that finding and the revised sensitivity analysis.
-\end{revision}
 \input{real_data_appendix}
 
-\clearpage
 \input{closure_validation}

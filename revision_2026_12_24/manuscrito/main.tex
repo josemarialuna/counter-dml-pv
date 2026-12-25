@@ -60,7 +60,7 @@
 % Blue revisions and orange pending actions are defined centrally.
 \input{revision_marks}
 
-\title{Weather-Adjusted Performance Drift in Photovoltaic Systems: Counterfactual Simulation, Double Machine Learning and Linear Regression Compared}
+\title{Counterfactual and Double Machine Learning for Weather-Adjusted Performance Drift in Photovoltaic Systems}
 
 \author{
 Jose E. Sanchez-Lopez,
@@ -79,7 +79,7 @@ and F. Javier Gal\'an-Sales\\[2mm]
 
 
 \begin{abstract}
-\rev{R1.1--R1.4; R2.1, R2.5--R2.8, R2.13}{Measured photovoltaic (PV) production changes with weather, aging, outages, soiling and measurement quality. We compare cross-year counterfactual simulation, Double Machine Learning (DML) and ordinary linear regression for weather-adjusted temporal drift in 21 Australian PV systems. The outcome is recorded daily energy; the controls are horizontal irradiance, ambient temperature and rainfall. Two data-preparation defects found during revision affected the submitted estimates. In the revised panel, DML and linear regression differ by less than 0.06 percentage points/year in DS1--DS5, whose DML rates range from 0.72 to 1.71\%/year. The historical counterfactual construction has a changing-reference artifact, quantified with fixed-reference and same-training comparisons. This DML--OLS agreement supports linear regression as a simple comparator for point estimation in these data, but does not establish correct model specification or calibrated inference. Simulations show bias and substantial undercoverage of nominal 95\% intervals, even after autocorrelation adjustment. Eight systems exceed an exploratory 5\%/year alarm threshold; their records indicate major operational interruptions or capacity changes. Such slopes cannot be interpreted as pure module degradation or cumulative energy loss. Exact daily-sample comparisons with RdTools and common calendar exclusions at Yulara show sensitivity to non-linear changes, filtering and the observation window. Direct simulation of ordinary-regression intervals confirms that replacing DML does not resolve undercoverage. The principal limits are incomplete telemetry, irradiance-reference uncertainty, non-linear trajectories and the calibration of uncertainty. Additional real-data checks assess telemetry selection, expose counterfactual-reference sensitivity and verify numerical agreement with DoubleML. Diagnostic quantities are reported separately, with physical attribution requiring additional operational evidence.}
+\rev{R1.1--R1.4; R2.1, R2.5--R2.8, R2.13}{We study weather-adjusted performance drift in 21 Australian photovoltaic systems using cross-year counterfactual simulation and Double Machine Learning (DML), with ordinary regression and RdTools as comparators. Daily recorded energy is adjusted for horizontal irradiance, ambient temperature and rainfall. Correcting two preprocessing defects changes several submitted estimates. In DS1--DS5, revised DML rates range from 0.72 to 1.71\%/year and differ from ordinary regression by less than 0.06 percentage points/year. Eight systems exceed an exploratory 5\%/year inspection threshold; production trajectories and available operator notes associate these large rates with interruptions or equipment changes. At Yulara, removing common low-output periods substantially changes both DML and regression estimates. Known-loss experiments reveal seasonal bias and undercoverage of nominal 95\% intervals, even with autocorrelation adjustment. A changing weather reference also affects the historical counterfactual construction. Comparisons with RdTools on common daily samples show that filtering, normalization and the temporal summary affect the result. These findings support descriptive monitoring of recorded performance, but do not establish an advantage of DML over regression or identify physical module degradation.}
 \end{abstract}
 
 \noindent\textbf{Keywords:} photovoltaic systems; performance loss rate; temporal drift; counterfactual simulation; Double Machine Learning; linear regression; RdTools; SCADA data.
@@ -92,6 +92,8 @@ and F. Javier Gal\'an-Sales\\[2mm]
 \section*{Acknowledgements}
 
 The authors would like to thank the Spanish Ministry of Science and Innovation for the support within the projects PID2020-117954RB-C22 and PID2023-146037OB-C21 funded by MICIU/AEI/10.13039/501100011033. This work is also supported by TED2021-131311B-C21 funded by MICIU/AEI/10.13039/501100011033 and the European Union NextGenerationEU/PRTR.
+
+During the revision, the authors used OpenAI ChatGPT to assist with manuscript editing, code preparation and data analysis.
 
 \section*{Data and code availability}
 

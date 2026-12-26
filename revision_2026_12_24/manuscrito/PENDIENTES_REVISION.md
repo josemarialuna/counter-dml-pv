@@ -29,4 +29,8 @@ Se han corregido contradicciones sobre DS18, los modelos temporales de plantas c
 Permanecen riesgos científicos que podrían motivar otra major revision: infracobertura de los intervalos, ausencia de ventaja práctica demostrada de DML sobre OLS, atribución física no identificada y limitaciones del CF histórico. La compilación correcta y la coherencia editorial no equivalen a resolverlos.
 ## Pasada de estilo — 26/12/2026
 
-Se han simplificado frases y eliminado explicaciones repetidas en ambos documentos, conservando resultados, ecuaciones, tablas, limitaciones y los 30 comentarios originales de los revisores. Las marcas azules y las referencias R1/R2 se conservan; `Style` identifica cambios de lenguaje adicionales. Esta pasada no incorpora nuevos cálculos ni modifica el estado de los riesgos científicos anteriores.
+Se han simplificado frases y eliminado explicaciones repetidas en ambos documentos, conservando resultados, ecuaciones, tablas, limitaciones y los 30 comentarios originales de los revisores. Las marcas azules y las referencias R1/R2 se conservan. Se retiraron las etiquetas internas `Style` de la versión para envío. Esta pasada no incorpora nuevos cálculos ni modifica el estado de los riesgos científicos anteriores.
+
+## Archivo para envío
+
+`Revision_IGPL_envio_2026-12-26.pdf`: 47 páginas, respuestas primero (9), manuscrito después (38). Sin etiquetas internas Style. Ambos documentos recompilados en Overleaf sin errores ni referencias sin resolver. No se ha realizado el envío editorial.

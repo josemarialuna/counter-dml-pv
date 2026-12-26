@@ -5,9 +5,10 @@
 \newif\ifrevisionmarks
 \revisionmarkstrue
 \DeclareRobustCommand{\rev}[2]{\ifrevisionmarks{\color{RevisionBlue}\textsuperscript{\scriptsize\textsf{[#1]}}\,#2}\else#2\fi}
+\DeclareRobustCommand{\revstyle}[1]{\ifrevisionmarks{\color{RevisionBlue}#1}\else#1\fi}
 \newenvironment{revision}[1]{\par\begingroup\ifrevisionmarks\color{RevisionBlue}\noindent\textsf{\small[#1]}\quad\fi}{\par\endgroup}
 \newcommand{\revnote}[2]{\par\smallskip\noindent{\color{PendingOrange}\small\textbf{AUTHOR ACTION PENDING [#1]:} #2}\par\smallskip}
 \newcommand{\pending}[1]{{\color{PendingOrange}\textbf{[AUTHOR CONFIRMATION:} #1\textbf{]}}}
-\newcommand{\revisionlegend}{\par\noindent{\small\textbf{Revised manuscript, 26 December 2026.} \textcolor{RevisionBlue}{Blue text marks revisions; R1.2 means Reviewer 1, comment 2.} Changes are linked to reviewer comments; Style marks language edits. Appendices H--J document additional validation.}\par\medskip}
+\newcommand{\revisionlegend}{\par\noindent{\small\textbf{Revised manuscript, 26 December 2026.} \textcolor{RevisionBlue}{Blue text marks revisions; R1.2 means Reviewer 1, comment 2.} Appendices H--J document additional validation.}\par\medskip}
 
 \setlength{\emergencystretch}{2em}

@@ -1,17 +1,9 @@
-# Revisión editorial — 26 de diciembre de 2026
+# Versión para envío — 26 de diciembre de 2026
 
-[PDF conjunto: respuestas y manuscrito](Revision_IGPL_estilo_2026-12-26.pdf) · 47 páginas (9 + 38).
+[PDF único para enviar](Revision_IGPL_envio_2026-12-26.pdf): **47 páginas**, con las respuestas a los 30 comentarios (9 páginas) seguidas del manuscrito revisado (38 páginas).
 
-Esta versión simplifica el lenguaje y elimina repeticiones de la revisión del 25 de diciembre. Los resultados y el alcance científico se mantienen. Las fuentes activas están en [../revision_2026_12_24/manuscrito/](../revision_2026_12_24/manuscrito/).
+Se han retirado las etiquetas internas `Style` y su explicación de la leyenda. Se conservan el color azul y las referencias R1/R2. El contenido científico y los resultados no cambian.
 
-Las modificaciones conservan el color azul y las referencias a los comentarios de los revisores. La marca `Style` identifica ajustes de lenguaje adicionales. Se preservan las versiones anteriores.
-
-## Comprobaciones
-
-- Los 30 comentarios originales de los revisores permanecen sin cambios y con respuesta individual.
-- Ecuaciones, tablas de resultados y referencias internas conservadas.
-- Ambos documentos compilados en Overleaf sin errores ni referencias sin resolver. Permanece un aviso tipográfico previo de `showhyphens`.
-- Manuscrito: 38 páginas, frente a las 40 anteriores. Respuestas: 9 páginas.
-- No se han ejecutado nuevos análisis ni modificado los resultados. Las limitaciones científicas descritas en la [auditoría anterior](../revision_2026_12_25/Auditoria_revisor_2_2026-12-25.md) siguen vigentes.
+Fuentes activas: [manuscrito](../revision_2026_12_24/manuscrito/). Ambos documentos compilados en Overleaf sin errores ni referencias sin resolver. La versión anterior con etiquetas se conserva como historial.
 
 No se ha realizado el envío editorial.

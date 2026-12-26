@@ -1,11 +1,11 @@
 \section{Introduction}
 \label{sec:introduction}
 
-\rev{Style}{Photovoltaic (PV) performance loss rates (PLRs), usually expressed as percentage loss per year, inform maintenance, warranties, asset valuation and energy forecasts. Estimating them from operational records is difficult because production changes with weather, equipment condition and operation.}
+\revstyle{Photovoltaic (PV) performance loss rates (PLRs), usually expressed as percentage loss per year, inform maintenance, warranties, asset valuation and energy forecasts. Estimating them from operational records is difficult because production changes with weather, equipment condition and operation.}
 
-\rev{Style}{Irradiance, temperature, rainfall and wind affect PV output, as do soiling, cleaning, inverter availability, clipping, curtailment, shading and maintenance. Sensor and data-acquisition changes also affect the recorded signal. A trend in raw energy therefore cannot distinguish physical degradation from these other sources of change.}
+\revstyle{Irradiance, temperature, rainfall and wind affect PV output, as do soiling, cleaning, inverter availability, clipping, curtailment, shading and maintenance. Sensor and data-acquisition changes also affect the recorded signal. A trend in raw energy therefore cannot distinguish physical degradation from these other sources of change.}
 
-\rev{Style}{PLR workflows typically normalize measured production, filter unreliable observations and estimate a trend. Established approaches include year-on-year (YoY) methods, clear-sky fitting, seasonal decomposition and RdTools pipelines \citep{jordan2018robust,lindig2022best,rdtools,meyers2019scsf}. Their estimates depend on the sensors, normalization and filtering choices. System-level PLR includes both recoverable and non-recoverable losses \citep{deceglie2023perspective}.}
+\revstyle{PLR workflows typically normalize measured production, filter unreliable observations and estimate a trend. Established approaches include year-on-year (YoY) methods, clear-sky fitting, seasonal decomposition and RdTools pipelines \citep{jordan2018robust,lindig2022best,rdtools,meyers2019scsf}. Their estimates depend on the sensors, normalization and filtering choices. System-level PLR includes both recoverable and non-recoverable losses \citep{deceglie2023perspective}.}
 
 The conference version of this work introduced a counterfactual simulation framework for estimating performance loss in PV systems \citep{sanchez2025counterfactual}. Separate regression models were trained on year-specific data and transferred across years to simulate how the same PV system would have performed under the weather observed in other periods. Applied to four PV arrays of the Desert Knowledge Australia Solar Centre (DKASC), the method produced annual losses between approximately 0.75\% and 1.75\%. The first submitted version of the present paper recast the problem as a Double Machine Learning (DML) task \citep{chernozhukov2018double,bach2022doubleml} and extended the evaluation to 21 systems.
 
@@ -15,7 +15,7 @@ The conference version of this work introduced a counterfactual simulation frame
 
 \rev{R2.1, R2.7, R2.8}{Known-loss experiments assess estimation error and uncertainty. Additional checks examine model choices and influential time windows, including the Yulara episodes. Corrections to the submitted estimates are reconciled system by system.}
 
-\rev{R2.22; Style}{Section~\ref{sec:related-work} reviews related work. Sections~\ref{sec:data} and~\ref{sec:methodology} describe the data, estimators and validation design. Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} discusses their interpretation and limitations, and Section~\ref{sec:conclusions} concludes.}
+\rev{R2.22}{Section~\ref{sec:related-work} reviews related work. Sections~\ref{sec:data} and~\ref{sec:methodology} describe the data, estimators and validation design. Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} discusses their interpretation and limitations, and Section~\ref{sec:conclusions} concludes.}
 
 \section{Related Work}
 \label{sec:related-work}
@@ -23,7 +23,7 @@ The conference version of this work introduced a counterfactual simulation frame
 \subsection{PV degradation and performance-loss-rate estimation}
 \label{subsec:related-plr}
 
-\rev{Style}{Module degradation includes physical aging processes such as encapsulant discoloration, corrosion, cell cracking, solder fatigue and potential-induced degradation. System-level PLR also reflects operation, recoverable losses and measurement changes.}
+\revstyle{Module degradation includes physical aging processes such as encapsulant discoloration, corrosion, cell cracking, solder fatigue and potential-induced degradation. System-level PLR also reflects operation, recoverable losses and measurement changes.}
 
 Deceglie et al.~\citep{deceglie2023perspective} emphasize that PLR is a high-level metric for changes in PV system output over time, without a single precise standard definition, and highlight the distinction between recoverable and non-recoverable losses. Lindig et al.~\citep{lindig2022best} review best practices for PLR calculations and show that the estimate can depend strongly on data quality, filtering, aggregation, and trend-estimation choices. Theristis et al.~\citep{theristis2023climate} show that PLR accuracy and uncertainty depend on climate zone, PV technology, data quality, and the analysis pipeline, and Romero-Fiances et al.~\citep{romerofiances2022impact} study the effect of record length and missing data. Nonlinear performance evolution has also been considered; Livera et al.~\citep{livera2023changepoint} compare change-point methods for PLR estimation in fielded systems.
 

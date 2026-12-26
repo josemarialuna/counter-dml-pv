@@ -56,7 +56,7 @@ This comparator is kept as a naive reference only. Its rank correlation with the
 \label{app:implementation-checks}
 
 \begin{revision}{R1.6; R2.7, R2.19}
-These additional checks use synthetic inputs and the analysis code at commit \texttt{64ad05f}. They were designed after the implementation audit. They test specific computational properties, not the accuracy of the 21 plant estimates or the coverage of their intervals. The executable script \texttt{validation\_additional.py} and its machine-readable results are included in the revision package. The check environment uses Python 3.12, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, DoubleML 0.11.1 and statsmodels 0.14.6. This is the environment of the additional checks; it is recorded separately from the preserved base workflow. The package retains both source provenance and the numerical-equivalence tests.
+These synthetic checks use the analysis code at commit \texttt{64ad05f}. They verify computational properties, not plant accuracy or interval coverage. The executable script \texttt{validation\_additional.py} and its machine-readable results are included in the revision package. The check environment uses Python 3.12, NumPy 2.3.5, pandas 2.2.3, scikit-learn 1.8.0, DoubleML 0.11.1 and statsmodels 0.14.6. The package records this check environment separately from the preserved base workflow.
 \end{revision}
 
 \subsection{Agreement with DoubleML}
@@ -89,7 +89,7 @@ Imposed loss & Existing reference & Fixed reference \\
 \end{table}
 
 \begin{revision}{R2.7, R2.8, R2.18}
-Table~\ref{tab:cf-negative-controls} confirms the induced trend in the no-loss control and its removal in this simple candidate implementation. Both fixed-reference errors are below $10^{-9}$ percentage points/year. This result is deliberately narrow: the candidate also changes the training sample, and these noise-free, two-level controls do not evaluate variance, temporal dependence, extrapolation or realistic model error. All reference values fall within each training sample's marginal ranges; that check is not a general guarantee of joint support. Appendix~\ref{app:real-validation} evaluates the candidate on the plant panels and isolates reference choice under identical training. Its limited controls do not establish accuracy under all realistic noise or support conditions; the historical construction remains explicitly labelled and is not used as independent validation.
+Table~\ref{tab:cf-negative-controls} confirms the induced trend in the no-loss control and its removal in this simple candidate implementation. Both fixed-reference errors are below $10^{-9}$ percentage points/year. These noise-free, two-level controls do not assess variance, temporal dependence, extrapolation or realistic model error. The candidate also changes the training sample. Reference values lie within marginal training ranges, which does not guarantee joint support. Appendix~\ref{app:real-validation} evaluates the plant panels and isolates reference choice under identical training. The historical construction remains a method audit, not independent validation.
 \end{revision}
 
 \subsection{Missing telemetry versus measured zero production}
